@@ -16,9 +16,9 @@ header{display:none}
 .brand{position:relative;display:block;width:min(370px,94vw);height:104px;margin-top:-8px;margin-bottom:18px;padding:0;line-height:1;color:#f5f5f5;font-size:clamp(52px,9vw,70px);font-weight:900;letter-spacing:8px;filter:drop-shadow(0 8px 26px #ffffff20);overflow:visible}
 .brand-b,.brand-rest{position:absolute;top:5px;white-space:nowrap;background:linear-gradient(180deg,#fff 0%,#e4e4e4 48%,#858585 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-b{left:50%;transform:translateX(-50%);z-index:2;opacity:0;animation:bEntrance 2s .25s cubic-bezier(.16,1,.3,1) both}
-.brand-rest{left:calc(50% - 61px);width:0;overflow:hidden;letter-spacing:8px;opacity:0;animation:restUnfold .95s 2.25s cubic-bezier(.16,1,.3,1) both}
+.brand-rest{left:calc(50% - 55px);width:0;overflow:hidden;letter-spacing:8px;opacity:0;animation:restUnfold .95s 2.25s cubic-bezier(.16,1,.3,1) both}
 .brand:after{content:"";position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:0;height:2px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 16px #ffffff90;animation:underlineIn .55s 3s ease-out forwards}
-@keyframes bEntrance{0%{left:50%;transform:translateX(-50%) scale(.82);opacity:0;filter:blur(5px) drop-shadow(0 0 0 #fff)}12%{opacity:1;transform:translateX(-50%) scale(1.08);filter:blur(0) drop-shadow(0 0 22px #ffffff95)}24%,48%{left:50%;transform:translateX(-50%) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff55)}100%{left:calc(50% - 132px);transform:translateX(0) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff35)}}
+@keyframes bEntrance{0%{left:50%;transform:translateX(-50%) scale(.82);opacity:0;filter:blur(5px) drop-shadow(0 0 0 #fff)}12%{opacity:1;transform:translateX(-50%) scale(1.08);filter:blur(0) drop-shadow(0 0 22px #ffffff95)}24%,48%{left:50%;transform:translateX(-50%) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff55)}100%{left:calc(50% - 120px);transform:translateX(0) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff35)}}
 @keyframes restUnfold{0%{width:0;opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-12px);filter:blur(7px)}22%{opacity:1}100%{width:205px;opacity:1;clip-path:inset(0 0 0 0);transform:translateX(0);filter:blur(0)}}
 @keyframes underlineIn{to{width:84px}}
 .symbol{display:none}
@@ -35,7 +35,7 @@ textarea::placeholder{color:#555}
 .app.writing .hint{opacity:0;height:0;margin:0}
 .app.writing textarea{height:58px}
 @media(max-width:600px){.center{width:calc(100% - 28px)}.app.writing .center{bottom:18px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:16px 17px}}
-@media(prefers-reduced-motion:reduce){header,.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 132px);transform:none}.brand-rest{left:calc(50% - 61px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
+@media(prefers-reduced-motion:reduce){header,.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 120px);transform:none}.brand-rest{left:calc(50% - 55px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
 </style>
 </head>
 <body>
