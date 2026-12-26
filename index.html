@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>BLACK — Writing Space</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050505;color:#f4f4f4}body{font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}.app{width:min(100%,920px);min-height:calc(100vh - 48px);display:flex;flex-direction:column;border:1px solid #222;border-radius:22px;background:linear-gradient(145deg,#101010,#080808 55%,#0c0c0c);box-shadow:0 18px 70px rgba(0,0,0,.55);overflow:hidden}header{padding:22px 25px;border-bottom:1px solid #202020;display:flex;align-items:center;gap:12px}.mark{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 16px #ffffff55}.brand{font-size:13px;font-weight:750;letter-spacing:3px;color:#eaeaea}main{flex:1;display:flex;flex-direction:column;padding:30px 28px 22px}.eyebrow{color:#777;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:15px}textarea{flex:1;width:100%;min-height:55vh;resize:none;border:0;outline:none;background:transparent;color:#f2f2f2;font:400 18px/1.8 Inter,"Segoe UI",Arial,sans-serif;caret-color:#fff}textarea::placeholder{color:#414141}footer{padding:15px 25px;border-top:1px solid #202020;color:#666;font-size:11px;letter-spacing:.6px;display:flex;justify-content:space-between;gap:12px}@media(max-width:600px){body{padding:10px}.app{min-height:calc(100vh - 20px);border-radius:16px}header{padding:18px}main{padding:24px 18px 16px}textarea{min-height:65vh;font-size:16px}footer{padding:14px 18px}}
+</style>
+</head>
+<body>
+<section class="app">
+<header><span class="mark"></span><div class="brand">BLACK</div></header>
+<main><div class="eyebrow">Your writing space</div><textarea id="writing" placeholder="Start writing..."></textarea></main>
+<footer><span>MINIMAL · FOCUSED · BLACK</span><span id="count">0 characters</span></footer>
+</section>
+<script>
+const writing=document.getElementById('writing'),count=document.getElementById('count');
+writing.addEventListener('input',()=>{const n=writing.value.length;count.textContent=n+' '+(n===1?'character':'characters')});
+</script>
+</body>
+</html>
