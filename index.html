@@ -15,10 +15,10 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:100svh;overflow:hi
 header{display:none}
 .brand{position:relative;display:block;width:min(320px,90vw);height:92px;margin-top:-12px;margin-bottom:22px;padding:0;line-height:1;color:#f5f5f5;font-size:clamp(54px,9vw,70px);font-weight:900;letter-spacing:10px;filter:drop-shadow(0 5px 24px #ffffff25)}
 .brand-b{position:absolute;left:50%;top:0;transform:translateX(-50%);background:linear-gradient(180deg,#fff 5%,#d9d9d9 52%,#777 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:bSlide 1s .35s cubic-bezier(.2,.85,.25,1) both}
-.brand-rest{position:absolute;left:calc(50% + 4px);top:0;width:0;overflow:hidden;white-space:nowrap;background:linear-gradient(180deg,#fff 5%,#d9d9d9 52%,#777 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:10px;animation:lettersReveal 1s .35s cubic-bezier(.2,.85,.25,1) both}
+.brand-rest{position:absolute;left:calc(50% - 75px);top:0;width:0;overflow:hidden;white-space:nowrap;background:linear-gradient(180deg,#fff 5%,#d9d9d9 52%,#777 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:10px;animation:lettersReveal 1s .35s cubic-bezier(.2,.85,.25,1) both}
 .brand:after{content:"";position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:0;height:2px;border-radius:4px;background:linear-gradient(90deg,transparent,#f5f5f5,transparent);box-shadow:0 0 14px #fff8;animation:underlineIn .45s 1.1s ease-out forwards}
-@keyframes bSlide{0%{left:50%;transform:translateX(-50%)}100%{left:calc(50% - 94px);transform:translateX(0)}}
-@keyframes lettersReveal{0%{width:0;opacity:0;filter:blur(5px)}18%{opacity:1}100%{width:190px;opacity:1;filter:blur(0)}}
+@keyframes bSlide{0%{left:50%;transform:translateX(-50%)}100%{left:calc(50% - 145px);transform:translateX(0)}}
+@keyframes lettersReveal{0%{width:0;opacity:0;filter:blur(5px)}18%{opacity:1}100%{width:230px;opacity:1;filter:blur(0)}}
 @keyframes underlineIn{to{width:72px}}
 .symbol{display:none}
 .center{position:absolute;top:50%;left:50%;width:min(620px,calc(100% - 36px));transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:top .65s cubic-bezier(.2,.75,.2,1),transform .65s cubic-bezier(.2,.75,.2,1),width .3s}
@@ -34,7 +34,7 @@ textarea::placeholder{color:#555}
 .app.writing .hint{opacity:0;height:0;margin:0}
 .app.writing textarea{height:58px}
 @media(max-width:600px){.center{width:calc(100% - 28px)}.app.writing .center{bottom:18px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:16px 17px}}
-@media(prefers-reduced-motion:reduce){header,.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 94px);transform:none}.brand-rest{width:190px;opacity:1}}
+@media(prefers-reduced-motion:reduce){header,.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 145px);transform:none}.brand-rest{left:calc(50% - 75px);width:230px;opacity:1}}
 </style>
 </head>
 <body>
