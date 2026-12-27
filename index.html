@@ -375,12 +375,11 @@ const CLASH_COLORS=[
 function clashParseScene(prompt){
  const t=clashNormalize(prompt),objects=[];
  CLASH_OBJECTS.forEach(def=>{
-   let best=-1;
-   def.words.forEach(word=>{const p=t.indexOf(clashNormalize(word));if(p>=0&&(best<0||p<best))best=p});
+   let best=-1,matchedWord='';
+   def.words.forEach(word=>{const normalized=clashNormalize(word),p=t.indexOf(normalized);if(p>=0&&(best<0||p<best)){best=p;matchedWord=normalized}});
    if(best>=0&&!objects.some(o=>o.id===def.id)){
-     const obj={...def,x:120+objects.length*155,y:390,z:1,colorName:'افتراضي',scale:1};
-     const color=CLASH_COLORS.filter(c=>c.words.some(w=>t.includes(clashNormalize(w))))
-       .sort((a,b)=>Math.abs(t.indexOf(clashNormalize(a.words.find(w=>t.includes(clashNormalize(w)))))-best)-Math.abs(t.indexOf(clashNormalize(b.words.find(w=>t.includes(clashNormalize(w)))))-best))[0];
+     const obj={...def,x:120+objects.length*155,y:390,z:1,colorName:'افتراضي',scale:1,_start:best,_end:best+matchedWord.length};
+     const color=CLASH_COLORS.map(c=>({color:c,word:c.words.map(clashNormalize).map(w=>({w,p:t.indexOf(w)})).filter(x=>x.p>=0).sort((a,b)=>a.p-b.p)[0]})).filter(x=>x.word).sort((a,b)=>Math.abs(a.word.p-best)-Math.abs(b.word.p-best))[0]?.color;
      if(color){obj.color=color.hex;obj.colorName=color.name}
      if(['sun','moon','cloud'].includes(obj.id)){obj.y=110;obj.z=0}
      if(obj.id==='tree')obj.y=330;
@@ -389,7 +388,7 @@ function clashParseScene(prompt){
  });
  const relations=[];
  for(let i=0;i<objects.length;i++)for(let j=i+1;j<objects.length;j++){
-   const a=objects[i],b=objects[j],between=t.slice(t.indexOf(clashNormalize(a.words[0]))+clashNormalize(a.words[0]).length,t.indexOf(clashNormalize(b.words[0])));
+   const a=objects[i],b=objects[j],between=t.slice(a._end,b._start);
    let rel=null;
    if(/بجانب|بجوار|جنب|قرب/.test(between))rel='beside';
    else if(/فوق|اعلي من/.test(between))rel='above';
@@ -413,7 +412,7 @@ function clashParseScene(prompt){
    if(r.type==='behind'){a.y=b.y-10;a.z=0}
    if(r.type==='inside'){a.x=b.x;a.y=b.y+10;a.scale=.45}
  });
- objects.forEach(o=>{o.x=Math.max(75,Math.min(825,o.x));o.y=Math.max(70,Math.min(430,o.y))});
+ objects.forEach(o=>{o.x=Math.max(75,Math.min(825,o.x));o.y=Math.max(70,Math.min(430,o.y));delete o._start;delete o._end});
  return {objects,relations};
 }
 function clashShape(o){
