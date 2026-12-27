@@ -111,6 +111,16 @@ textarea::-webkit-scrollbar-track{background:transparent}
 textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .menu-trigger{position:fixed;z-index:220;top:15px;right:17px;width:42px;height:42px;display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:transparent;color:#ededed;cursor:pointer;box-shadow:none;transition:color .2s,transform .2s}
 .menu-trigger:hover{background:transparent;color:#fff;transform:scale(1.08)}
+/* Hide the hamburger while a drawer or full-screen preview is active. */
+#app:has(#chatDrawer.open) #menuButton,
+#app:has(#previewOverlay.open) #menuButton,
+#app:has(#photoEditorOverlay.open) #menuButton{
+ opacity:0!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+ transform:translateY(-7px) scale(.92)!important;
+}
+.menu-trigger{transition:opacity .2s,visibility .2s,transform .2s,color .2s!important}
 .menu-trigger svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;fill:none}
 .drawer-backdrop{position:fixed;inset:0;z-index:180;background:#000a;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .drawer-backdrop.open{opacity:1;visibility:visible}
