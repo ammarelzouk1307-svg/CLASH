@@ -78,7 +78,7 @@ textarea::placeholder{color:#858585}
 .code-run{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid #3b3b3b;border-radius:9px;background:#252525;color:#ddd;font-size:11px;cursor:pointer}
 .code-run:hover{background:#333;border-color:#555;color:#fff}
 .code-run svg{width:14px;height:14px}
-.preview-overlay{position:fixed;inset:0;z-index:100;background:#000c;display:none;align-items:center;justify-content:center;padding:18px}
+.preview-overlay{position:fixed;inset:0;z-index:9998!important;background:#000e;display:none;align-items:center;justify-content:center;padding:18px}
 .preview-overlay.open{display:flex}
 .preview-dialog{width:min(940px,100%);height:min(720px,calc(100dvh - 36px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #3b3b3b;border-radius:18px;background:#111;box-shadow:0 24px 90px #000c}
 .preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;background:#191919;border-bottom:1px solid #303030}
@@ -211,7 +211,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .clash-image-card{width:100%;margin:12px 0 8px;border:1px solid #343434;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#171717,#0b0b0b);box-shadow:0 14px 35px #0007}
 .clash-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #303030}
 .clash-image-head strong{font-size:13px;color:#f2f2f2}.clash-image-head span{font-size:10px;color:#aaa;letter-spacing:.7px}
-.clash-image-art{display:block;width:100%;height:auto;max-height:760px;object-fit:contain;background:#111}
+.clash-image-art{display:block;width:100%;height:auto;max-height:760px;object-fit:contain;background:#111;cursor:zoom-in}
 .clash-image-meta{padding:11px 13px;color:#a9a9a9;font-size:11px;line-height:1.8}
 .clash-image-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 13px 13px}
 .clash-image-actions button{border:1px solid #414141;background:#222;color:#eee;border-radius:10px;padding:8px 12px;font-size:11px;cursor:pointer;transition:background .2s,border-color .2s}
@@ -367,7 +367,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .project-entry-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:11px}
 .project-entry-check{font-size:11px;color:#ddd}
 .chat-list{min-height:70px}
-.workspace-panel{display:none;position:fixed;z-index:130;left:16px;top:16px;bottom:16px;width:min(390px,34vw);min-width:300px;flex-direction:column;overflow:hidden;border:1px solid #333;border-radius:20px;background:radial-gradient(ellipse at 12% 0%,#ffffff0a,transparent 45%),linear-gradient(160deg,#19191b,#0b0b0d 78%);box-shadow:0 18px 65px #0009;color:#eee}
+.workspace-panel{display:none;position:fixed;z-index:5500;left:16px;top:16px;bottom:16px;width:min(390px,34vw);min-width:300px;flex-direction:column;overflow:hidden;border:1px solid #333;border-radius:20px;background:radial-gradient(ellipse at 12% 0%,#ffffff0a,transparent 45%),linear-gradient(160deg,#19191b,#0b0b0d 78%);box-shadow:0 18px 65px #0009;color:#eee}
 .workspace-head{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #ffffff12}
 .workspace-heading{display:flex;align-items:center;gap:10px;min-width:0}
 .workspace-symbol{width:36px;height:36px;display:grid;place-items:center;border:1px solid #414141;border-radius:11px;background:linear-gradient(145deg,#303034,#171719);font-size:19px;color:#eee}
@@ -431,7 +431,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 }
 @media(max-width:999px){
  .workspace-mobile-button:not([hidden]){display:grid}
- .workspace-panel.mobile-open{display:flex;z-index:350;inset:8px;left:8px;top:8px;bottom:8px;width:auto;min-width:0;border-radius:17px}
+ .workspace-panel.mobile-open{display:flex;z-index:5600;inset:8px;left:8px;top:8px;bottom:8px;width:auto;min-width:0;border-radius:17px}
  .workspace-panel.mobile-open .workspace-panel-close{display:block}
  .workspace-panel.mobile-open .workspace-heading small{max-width:220px}
  .project-list{max-height:110px}
@@ -540,6 +540,15 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .clash-pdf-document h1,.clash-pdf-document h2,.clash-pdf-document h3{page-break-after:avoid}
 .clash-pdf-document p,.clash-pdf-document li{font-size:16px;line-height:1.9;margin:8px 0}
 .clash-pdf-document footer{margin-top:40px;padding-top:12px;border-top:1px solid #ddd;color:#777;font-size:10px;text-align:center}
+.clash-image-lightbox{position:fixed;inset:0;z-index:10010;display:none;align-items:center;justify-content:center;padding:58px 18px 22px;background:#030303f5;backdrop-filter:blur(16px)}
+.clash-image-lightbox.open{display:flex}
+.clash-image-lightbox img{display:block;max-width:min(96vw,1500px);max-height:calc(100dvh - 100px);width:auto;height:auto;object-fit:contain;border:1px solid #ffffff20;border-radius:14px;box-shadow:0 25px 90px #000}
+.clash-image-lightbox-close{position:absolute;top:15px;right:17px;z-index:2;min-width:82px;height:40px;padding:0 14px;border:1px solid #555;border-radius:11px;background:#242424;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.clash-image-lightbox-title{position:absolute;top:25px;left:18px;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aaa;font-size:11px}
+.workspace-preview-actions{display:flex;align-items:center;gap:7px}
+.workspace-preview-bar button{min-height:30px;padding:0 10px;border:1px solid #424242;border-radius:8px;background:#202020;color:#ddd;font-size:10px;cursor:pointer}
+.workspace-preview-bar button:hover{background:#303030;color:#fff}
+body.clash-pdf-exporting:after{content:"CLASH بيجهز ملف PDF...";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#050505f2;color:#f4f4f4;font:700 15px Arial,sans-serif;letter-spacing:.4px}
 </style>
 </head>
 <body>
@@ -573,7 +582,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
   <div class="workspace-editor-foot"><span id="workspaceSaveState">جاهز لاستقبال الكود</span><span>تعديل مباشر · حفظ تلقائي</span></div>
  </section>
  <section class="workspace-view workspace-preview-view" id="workspacePreviewView" hidden>
-  <div class="workspace-preview-bar"><span>معاينة مباشرة</span><button id="workspaceRefreshButton" type="button">تحديث</button></div>
+  <div class="workspace-preview-bar"><span>معاينة مباشرة</span><div class="workspace-preview-actions"><button id="workspaceRefreshButton" type="button">تحديث</button><button id="workspaceFullPreviewButton" type="button">ملء الشاشة</button></div></div>
   <div class="workspace-preview-stage"><iframe id="workspacePreviewFrame" title="معاينة المشروع" sandbox="allow-scripts"></iframe><div class="workspace-preview-empty" id="workspacePreviewNote">اكتب أو اطلب كودًا من CLASH علشان تظهر المعاينة هنا.</div></div>
  </section>
  <footer class="workspace-footer"><span class="workspace-live-dot"></span><span>مساحة العمل مرتبطة بالمحادثة الحالية</span></footer>
@@ -658,11 +667,17 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 </div>
 </div>
 </div>
+<div class="clash-image-lightbox" id="clashImageLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="معاينة الصورة">
+ <div class="clash-image-lightbox-title" id="clashImageLightboxTitle">معاينة الصورة</div>
+ <button class="clash-image-lightbox-close" id="clashImageLightboxClose" type="button">إغلاق</button>
+ <img id="clashImageLightboxImage" alt="معاينة الصورة بالحجم الكامل">
+</div>
 <script>
 const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
 const voicePanel=document.getElementById('voicePanel'),voiceStatus=document.getElementById('voiceStatus'),voiceMeter=document.getElementById('voiceMeter'),voiceTranscript=document.getElementById('voiceTranscript'),voiceListenButton=document.getElementById('voiceListenButton'),voiceCloseButton=document.getElementById('voiceCloseButton');
 const previewOverlay=document.getElementById('previewOverlay'),previewFrame=document.getElementById('previewFrame'),previewNote=document.getElementById('previewNote'),previewTitle=document.getElementById('previewTitle'),previewDownload=document.getElementById('previewDownload'),previewClose=document.getElementById('previewClose');
+const clashImageLightbox=document.getElementById('clashImageLightbox'),clashImageLightboxImage=document.getElementById('clashImageLightboxImage'),clashImageLightboxTitle=document.getElementById('clashImageLightboxTitle'),clashImageLightboxClose=document.getElementById('clashImageLightboxClose');
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),newProjectChatButton=document.getElementById('newProjectChatButton'),exitProjectButton=document.getElementById('exitProjectButton'),chatList=document.getElementById('chatList'),chatListHeading=document.getElementById('chatListHeading'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
@@ -1405,7 +1420,7 @@ function renderSmartText(target,text){
 
 function clashWantsWebSearch(value){
  const text=String(value||'');
- return /(ابحث|دورلي|دور لي|على النت|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|مصادر حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
+ return /(ابحث|ابحثلي|ابحث لي|دورلي|دور لي|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
 }
 function extractClashArtifacts(value){
  const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
@@ -1473,12 +1488,15 @@ function clashMarkdownHTML(source){
  closeList();return out.join('');
 }
 async function clashCreatePDF(name,content){
+ const source=String(content||'').trim();
+ if(source.length<12)throw new Error('محتوى ملف PDF وصل فارغًا أو غير مكتمل. أعد طلب المستند ليتم إنشاؤه بالنص كاملًا.');
  await clashLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',()=>typeof window.html2pdf==='function');
  const page=document.createElement('article');page.dir='rtl';page.className='clash-pdf-document';
- page.innerHTML='<header><div class="clash-pdf-brand">CLASH</div><h1>'+clashEscapeHTML(name.replace(/\.pdf$/i,''))+'</h1></header><main>'+clashMarkdownHTML(content)+'</main><footer>تم الإنشاء بواسطة CLASH</footer>';
- page.style.cssText='position:fixed;left:-12000px;top:0;width:760px;min-height:900px;padding:58px 62px;background:#fff;color:#171717;font-family:Arial,"Segoe UI",sans-serif;font-size:17px;line-height:1.9;direction:rtl;text-align:right;z-index:-1';
- document.body.append(page);
- try{await window.html2pdf().set({margin:[12,12,14,12],filename:name,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',letterRendering:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(page).save()}finally{page.remove()}
+ page.innerHTML='<header><div class="clash-pdf-brand">CLASH</div><h1>'+clashEscapeHTML(name.replace(/\.pdf$/i,''))+'</h1></header><main>'+clashMarkdownHTML(source)+'</main><footer>تم الإنشاء بواسطة CLASH</footer>';
+ page.style.cssText='position:fixed;left:0;top:0;width:760px;min-height:900px;box-sizing:border-box;padding:58px 62px;background:#fff;color:#171717;font-family:Arial,"Segoe UI",sans-serif;font-size:17px;line-height:1.9;direction:rtl;text-align:right;z-index:2147483646;pointer-events:none';
+ document.body.classList.add('clash-pdf-exporting');document.body.append(page);
+ try{if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await window.html2pdf().set({margin:[12,12,14,12],filename:name,image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',letterRendering:true,scrollX:0,scrollY:0,windowWidth:820},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(page).save()}
+ finally{page.remove();document.body.classList.remove('clash-pdf-exporting')}
 }
 async function clashCreatePPTX(name,content){
  await clashLoadScript('https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs/dist/pptxgen.bundle.js',()=>typeof window.PptxGenJS==='function');
@@ -1512,6 +1530,7 @@ async function generateClashArtifact(item,button){
  button.disabled=true;button.textContent='جاري تجهيز الملف...';
  try{
   let name=clashSafeFilename(item.name,'clash-file'),type=String(item.type||'txt').toLowerCase(),content=String(item.content||'');
+  if(!content.trim())throw new Error('محتوى الملف وصل فارغًا. أعد طلب الملف ليتم إنشاؤه بالنص كاملًا.');
   if(type==='pdf'){if(!/\.pdf$/i.test(name))name+='.pdf';await clashCreatePDF(name,content)}
   else if(type==='pptx'){if(!/\.pptx$/i.test(name))name+='.pptx';await clashCreatePPTX(name,content)}
   else if(type==='docx'){if(!/\.docx$/i.test(name))name+='.docx';await clashCreateDOCX(name,content)}
@@ -1631,7 +1650,9 @@ function clashNormalize(value){
 }
 function clashWantsImage(value){
  const t=clashNormalize(value);
- return ['صوره','صور','ارسم','اعمل صوره','انشئ صوره','انشاء صوره','ولد صوره','توليد صوره','صمم صوره','خلفيه','لوحه فنيه','تخيل صوره','generate image','create image','create a picture','draw','make an image','make a picture','illustration','photo of'].some(k=>t.includes(clashNormalize(k)));
+ const imageIntent=['صوره','صور','ارسم','رسمه','ارسمها بالكود','رسم بالكود','اعمل صوره','انشئ صوره','انشاء صوره','ولد صوره','توليد صوره','صمم صوره','خلفيه','لوحه فنيه','شعار','لوجو','ايقونه','illustration','photo of','generate image','create image','create a picture','draw','make an image','make a picture'];
+ const explicit2D=/(2d|ثنائي الابعاد|ثنائيه الابعاد|بالكود|كود رسم|svg|vector)/i.test(t);
+ return imageIntent.some(k=>t.includes(clashNormalize(k)))||(explicit2D&&/(صوره|رسم|ارسم|لوحه|شعار|لوجو|ايقونه|image|draw|art)/i.test(t));
 }
 
 
@@ -1968,28 +1989,29 @@ voiceListenButton.addEventListener('click',()=>{if(voiceRecognition)stopVoiceRec
 
 function buildCrossChatContext(question){
  const normalized=clashNormalize(question);
- const asksAboutPast=/(محادث|شات|قبل كده|قبل ذلك|المرة اللي فاتت|فاكر|فاكرين|اتكلمنا|قولنا|قلنا|قلتلك|قولتلك|كنا|السابق|السابقة|التاني|التانية|قديم|عملناه|اشتغلنا|previous chat|other chat|past conversation|earlier conversation|last time)/i.test(normalized);
- if(!asksAboutPast)return '';
- const stop=new Set(['محادثه','محادثات','شات','الشات','كنا','قبل','كده','فاكر','فاكرين','اتكلمنا','قولنا','قلنا','قلتلك','قولتلك','ايه','اي','ازاي','عن','في','من','على','ده','دي','هو','هي','انا','انت','احنا','اللي','كان','كانت','عاوز','عايز','المرة','فاتت','السابقه','السابق','التاني','التانيه','قديم','قديمه','مع','لما','هل','what','which','about','chat','conversation','previous','earlier','last','time']);
- const terms=[...new Set(normalized.split(/\s+/).filter(word=>word.length>2&&!stop.has(word)))].slice(0,10);
- const scopedChats=chats.filter(chat=>currentProjectId?chat.projectId===currentProjectId:!chat.projectId);
- const ranked=scopedChats.filter(chat=>chat&&chat.id!==currentChatId&&Array.isArray(chat.history)&&chat.history.length).map(chat=>{
-  const title=clashNormalize(chat.title||'');
-  let score=terms.reduce((sum,term)=>sum+(title.includes(term)?4:0),0);
-  const messages=chat.history.map((item,index)=>({role:item.role==='assistant'?'CLASH':'المستخدم',content:String(item.content||''),index})).filter(item=>item.content.trim());
-  const scored=messages.map(item=>{const norm=clashNormalize(item.content);const hits=terms.reduce((sum,term)=>sum+(norm.includes(term)?1:0),0);return {...item,hits}});
+ const asksAboutPast=/(محادث|شات|باقي المحادثات|قبل كده|قبل ذلك|المرة اللي فاتت|فاكر|فاكرين|اتكلمنا|قولنا|قلنا|قلتلك|قولتلك|كنا|السابق|السابقة|التاني|التانية|قديم|عملناه|اشتغلنا|previous chat|other chat|past conversation|earlier conversation|last time)/i.test(normalized);
+ const stop=new Set(['محادثه','محادثات','محادثاتنا','الشات','شات','كنا','قبل','كده','فاكر','فاكرين','اتكلمنا','قولنا','قلنا','قلتلك','قولتلك','ايه','اي','ازاي','عن','في','من','على','ده','دي','هو','هي','انا','انت','احنا','اللي','كان','كانت','عاوز','عايز','المرة','فاتت','السابقه','السابق','التاني','التانيه','قديم','قديمه','مع','لما','هل','what','which','about','chat','conversation','previous','earlier','last','time']);
+ const terms=[...new Set(normalized.split(/\s+/).filter(word=>word.length>2&&!stop.has(word)))].slice(0,12);
+ const ranked=chats.filter(chat=>chat&&chat.id!==currentChatId&&Array.isArray(chat.history)&&chat.history.length).map(chat=>{
+  const title=clashNormalize(chat.title||''),project=projects.find(item=>item.id===chat.projectId),projectTitle=clashNormalize(project?.name||'');
+  let score=terms.reduce((sum,term)=>sum+(title.includes(term)?5:0)+(projectTitle.includes(term)?3:0),0);
+  const messages=chat.history.map((item,messageIndex)=>({role:item.role==='assistant'?'CLASH':'المستخدم',content:String(item.content||''),index:messageIndex})).filter(item=>item.content.trim());
+  const scored=messages.map(item=>{const norm=clashNormalize(item.content),hits=terms.reduce((sum,term)=>sum+(norm.includes(term)?(term.length>=6?1.5:1):0),0);return {...item,hits}});
   score+=scored.reduce((sum,item)=>sum+item.hits,0);
-  return {chat,score,messages:scored};
+  if(currentProjectId&&chat.projectId===currentProjectId)score+=1.5;
+  const age=Math.max(0,Date.now()-(chat.updatedAt||0));score+=Math.max(0,0.8-age/(1000*60*60*24*45));
+  return {chat,projectName:project?.name||'',score,messages:scored};
  }).sort((a,b)=>b.score-a.score||(b.chat.updatedAt||0)-(a.chat.updatedAt||0));
  if(!ranked.length)return '';
- let selected=ranked.filter(item=>item.score>0).slice(0,4);
- if(!selected.length)selected=ranked.slice(0,3);
- let output='[مقاطع مسترجعة من محادثات سابقة محفوظة محليًا على جهاز المستخدم]';
+ if(!asksAboutPast&&(!terms.length||ranked[0].score<2.2))return '';
+ let selected=ranked.filter(item=>item.score>0.35).slice(0,4);
+ if(!selected.length&&asksAboutPast)selected=ranked.slice(0,3);
+ if(!selected.length)return '';
+ let output='[مقاطع مسترجعة من المحادثات المحفوظة محليًا على هذا الجهاز، بما فيها محادثات المشاريع. استخدمها فقط إذا كانت مرتبطة بالسؤال الحالي.]';
  for(const item of selected){
-  const matches=item.messages.filter(message=>message.hits>0).sort((a,b)=>b.hits-a.hits||b.index-a.index).slice(0,5);
-  const chosen=matches.length?matches:[...item.messages].slice(-6);
-  output+='\n\nعنوان المحادثة: '+String(item.chat.title||'محادثة بدون عنوان').slice(0,80);
-  for(const message of [...chosen].sort((a,b)=>a.index-b.index))output+='\n'+message.role+': '+message.content.replace(/\s+/g,' ').trim().slice(0,900);
+  const matches=item.messages.filter(message=>message.hits>0).sort((a,b)=>b.hits-a.hits||b.index-a.index).slice(0,4),chosen=matches.length?matches:[...item.messages].slice(-4);
+  output+='\n\n'+(item.projectName?'المشروع: '+String(item.projectName).slice(0,70)+'\n':'')+'عنوان المحادثة: '+String(item.chat.title||'محادثة بدون عنوان').slice(0,80);
+  for(const message of [...chosen].sort((a,b)=>a.index-b.index))output+='\n'+message.role+': '+message.content.replace(/\s+/g,' ').trim().slice(0,780);
  }
  return output.slice(0,7800);
 }
@@ -2108,6 +2130,12 @@ previewClose.addEventListener('click',closePreview);
 previewOverlay.addEventListener('click',event=>{if(event.target===previewOverlay)closePreview()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&previewOverlay.classList.contains('open'))closePreview()});
 previewDownload.addEventListener('click',()=>{if(currentPreview){const ext=fileExtensionForLanguage(currentPreview.language);downloadSource(currentPreview.source,'clash-preview.'+ext)}});
+document.getElementById('workspaceFullPreviewButton')?.addEventListener('click',()=>{const source=String(workspaceEditor.value||'');if(!source.trim()){workspacePreviewNote.hidden=false;workspacePreviewNote.textContent='اكتب كودًا أولًا علشان نعرض المعاينة.';return}showPreview(source,workspaceLanguage)});
+function closeClashImageLightbox(){clashImageLightbox.classList.remove('open');clashImageLightbox.setAttribute('aria-hidden','true');clashImageLightboxImage.removeAttribute('src')}
+conversation.addEventListener('click',event=>{const image=event.target.closest('.clash-image-art');if(!image)return;clashImageLightboxImage.src=image.src;clashImageLightboxTitle.textContent=image.closest('.clash-image-card')?.querySelector('.clash-image-head strong')?.textContent||'معاينة الصورة';clashImageLightbox.classList.add('open');clashImageLightbox.setAttribute('aria-hidden','false')});
+clashImageLightboxClose.addEventListener('click',closeClashImageLightbox);
+clashImageLightbox.addEventListener('click',event=>{if(event.target===clashImageLightbox)closeClashImageLightbox()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&clashImageLightbox.classList.contains('open'))closeClashImageLightbox()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 scrollBottomButton.addEventListener('click',()=>scrollConversationToBottom(true));
 window.addEventListener('resize',refreshScrollBottomButton);
