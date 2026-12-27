@@ -537,6 +537,7 @@ async function askClashAboutPhotoCloud(file,question,reply){
  let data={};try{data=await response.json()}catch(error){}
  if(!response.ok)throw new Error(data.error||'فشل التحليل السحابي ('+response.status+').');
  const answer=String(data.reply||'لم يصل رد من نموذج الرؤية.').trim();
+ reply.style.color='';
  reply.textContent=answer||'لم يصل رد من نموذج الرؤية.';
  history.push({role:'assistant',content:reply.textContent});
 }
@@ -837,14 +838,14 @@ async function send(){
   catch(error){
    const localError=String(error&&error.message||error||'خطأ غير معروف');
    reply.textContent='تعذر التحليل المحلي ('+localError+'). لم يتم إرسال الصورة لأي خدمة. يمكنك تجربة التحليل السحابي اختياريًا.';
-   reply.style.color='#d99';
+   reply.style.color='';
    const note=document.createElement('div');note.className='photo-bubble-actions';
    const button=document.createElement('button');button.type='button';button.textContent='تحليل الصورة عبر Groq (اختياري)';
    button.addEventListener('click',async()=>{
     if(button.disabled)return;
     button.disabled=true;button.textContent='جارٍ التحليل...';busy=true;update();
     try{await askClashAboutPhotoCloud(photoContext,question,reply)}
-    catch(cloudError){reply.textContent='تعذر التحليل عبر Groq: '+String(cloudError&&cloudError.message||cloudError);reply.style.color='#d99';button.disabled=false;button.textContent='إعادة المحاولة عبر Groq'}
+    catch(cloudError){reply.textContent='تعذر التحليل عبر Groq: '+String(cloudError&&cloudError.message||cloudError);reply.style.color='';button.disabled=false;button.textContent='إعادة المحاولة عبر Groq'}
     finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}
    });
    note.append(button);
