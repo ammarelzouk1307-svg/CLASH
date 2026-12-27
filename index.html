@@ -459,6 +459,13 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 
 .line.ai .bubble.assistant-typing::after{content:"";display:inline-block;width:2px;height:1.05em;margin-inline-start:3px;vertical-align:-.14em;border-radius:2px;background:#ddd;animation:assistantCaret .7s steps(1,end) infinite}
 @keyframes assistantCaret{50%{opacity:0}}
+
+/* Keep the workbench strictly inside an active project. */
+.workspace-panel[hidden],#newChatButton[hidden],#newProjectChatButton[hidden],#exitProjectButton[hidden]{display:none!important}
+.project-new-chat-button{margin-top:8px;min-height:58px!important;border:1px solid #454545!important;background:linear-gradient(145deg,#242424,#151515)!important;color:#f1f1f1!important;box-shadow:inset 0 1px 0 #ffffff0a!important}
+.exit-project-button{width:100%;min-height:38px;margin:7px 0 4px;padding:0 12px;border:1px solid #383838;border-radius:10px;background:#111;color:#c9c9c9;font:600 11px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.exit-project-button:hover{background:#202020;border-color:#666}
+.exit-project-button:disabled{opacity:.45;cursor:wait}
 </style>
 </head>
 <body>
@@ -469,6 +476,8 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
  <div class="drawer-header"><div class="drawer-brand"><span class="drawer-brand-mark" aria-hidden="true">C</span><div class="drawer-brand-copy"><strong>CLASH</strong><span>مساحة محادثاتك</span></div></div><button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة" title="إغلاق القائمة">×</button></div>
  <button class="new-chat-button" id="newChatButton" type="button" aria-label="بدء محادثة جديدة" title="محادثة جديدة"><span class="new-chat-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 3.75h9.2L22 9.6v7.1"/><path d="M16.2 3.75V9.6H22"/><path d="M7 3.75v20.5h7.5"/><path d="M10.5 13h7M10.5 16.5h4"/><path d="m15 21.5 7.1-7.1 2.4 2.4-7.1 7.1-3.2.8z"/></svg></span><span class="new-chat-copy"><strong>محادثة جديدة</strong><small>ابدأ حوارًا جديدًا</small></span></button>
  <button class="new-project-button" id="newProjectButton" type="button"><span class="new-project-plus">＋</span><span><strong>مشروع جديد</strong><small>ابدأ مساحة عمل باسم تختاره</small></span></button>
+ <button class="new-chat-button project-new-chat-button" id="newProjectChatButton" type="button" hidden><span class="new-chat-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 4h14v20H7z"/><path d="M11 9h6M11 13h6M11 17h4"/></svg></span><span class="new-chat-copy"><strong>محادثة داخل المشروع</strong><small>تابع العمل في مساحة المشروع</small></span></button>
+ <button class="exit-project-button" id="exitProjectButton" type="button" hidden>←　العودة للمحادثات العادية</button>
  <div class="drawer-section-label projects-label">مشاريعك</div>
  <div class="project-list" id="projectList"><div class="project-list-empty">مشاريعك الجديدة هتظهر هنا.</div></div>
  <div class="drawer-section-label" id="chatListHeading">جميع المحادثات</div>
@@ -582,7 +591,7 @@ const voicePanel=document.getElementById('voicePanel'),voiceStatus=document.getE
 const previewOverlay=document.getElementById('previewOverlay'),previewFrame=document.getElementById('previewFrame'),previewNote=document.getElementById('previewNote'),previewTitle=document.getElementById('previewTitle'),previewDownload=document.getElementById('previewDownload'),previewClose=document.getElementById('previewClose');
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
-const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),chatList=document.getElementById('chatList'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
+const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),newProjectChatButton=document.getElementById('newProjectChatButton'),exitProjectButton=document.getElementById('exitProjectButton'),chatList=document.getElementById('chatList'),chatListHeading=document.getElementById('chatListHeading'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
 const scrollBottomButton=document.getElementById('scrollBottomButton');
 const workspacePanel=document.getElementById('workspacePanel'),workspaceEditor=document.getElementById('workspaceEditor'),workspaceCodeTab=document.getElementById('workspaceCodeTab'),workspacePreviewTab=document.getElementById('workspacePreviewTab'),workspaceCodeView=document.getElementById('workspaceCodeView'),workspacePreviewView=document.getElementById('workspacePreviewView'),workspacePreviewFrame=document.getElementById('workspacePreviewFrame'),workspacePreviewNote=document.getElementById('workspacePreviewNote'),workspaceLanguageLabel=document.getElementById('workspaceLanguage'),workspaceFileName=document.getElementById('workspaceFileName'),workspaceSaveState=document.getElementById('workspaceSaveState'),workspaceProjectLabel=document.getElementById('workspaceProjectLabel'),workspaceClearButton=document.getElementById('workspaceClearButton'),workspaceRefreshButton=document.getElementById('workspaceRefreshButton'),workspacePanelClose=document.getElementById('workspacePanelClose'),workspaceMobileButton=document.getElementById('workspaceMobileButton'),workspaceMobileMenu=document.getElementById('workspaceMobileMenu'),workspaceMobileCancel=document.getElementById('workspaceMobileCancel');
 const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
@@ -715,9 +724,19 @@ function workspaceFileExtension(language){
  const lang=String(language||'code').toLowerCase();
  return ({javascript:'js',typescript:'ts',python:'py',html:'html',htm:'html',css:'css',json:'json',bash:'sh',sql:'sql',cpp:'cpp',code:'txt'})[lang]||lang.replace(/[^a-z0-9]/g,'').slice(0,6)||'txt';
 }
+function updateProjectNavigationControls(){
+ const inProject=projects.some(project=>project.id===currentProjectId);
+ newChatButton.hidden=inProject;
+ newProjectChatButton.hidden=!inProject;
+ exitProjectButton.hidden=!inProject;
+ if(chatListHeading)chatListHeading.textContent=inProject?'محادثات هذا المشروع':'المحادثات العادية';
+}
 function refreshProjectWorkspaceVisibility(){
  const activeProject=projects.some(p=>p.id===currentProjectId);
  app.classList.toggle('project-active',activeProject);
+ workspacePanel.hidden=!activeProject;
+ workspaceMobileButton.hidden=!activeProject;
+ updateProjectNavigationControls();
  if(!activeProject){workspacePanel.classList.remove('mobile-open');workspaceMobileMenu.classList.remove('open');workspaceMobileMenu.setAttribute('aria-hidden','true')}
  return activeProject;
 }
@@ -871,12 +890,13 @@ function refreshScrollBottomButton(){
  app.classList.toggle('show-scroll-bottom',history.length>0&&distance>150&&!voiceMode);
 }
 function renderChatList(){
- renderProjectsList();newChatButton.disabled=busy;
+ renderProjectsList();newChatButton.disabled=busy;newProjectChatButton.disabled=busy;exitProjectButton.disabled=busy;
  chatList.replaceChildren();
- if(!chats.length){
-  const empty=document.createElement('div');empty.className='chat-list-empty';empty.textContent='محادثاتك هتظهر هنا بعد أول رسالة.';chatList.append(empty);return;
+ const visibleChats=chats.filter(chat=>currentProjectId?chat.projectId===currentProjectId:!chat.projectId);
+ if(!visibleChats.length){
+  const empty=document.createElement('div');empty.className='chat-list-empty';empty.textContent=currentProjectId?'محادثات هذا المشروع هتظهر هنا بعد أول رسالة.':'محادثاتك العادية هتظهر هنا بعد أول رسالة.';chatList.append(empty);return;
  }
- chats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(chat=>{
+ visibleChats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(chat=>{
   const entry=document.createElement('div');
   entry.className='chat-entry'+(chat.id===currentChatId?' active':'');
   const row=document.createElement('div');row.className='chat-item';
@@ -1057,6 +1077,18 @@ function openSavedConversation(id,skipWorkspaceFlush=false){
  persistLastLocation();
  renderChatList();update();loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();requestAnimationFrame(()=>scrollConversationToBottom(false));
 }
+function startRegularConversation(){
+ if(busy)return;
+ if(currentProjectId){flushWorkspaceSave();persistCurrentConversation();currentProjectId=null;persistProjects()}
+ startNewConversation(true);
+}
+function exitProjectToChats(){
+ if(busy)return;
+ flushWorkspaceSave();persistCurrentConversation();currentProjectId=null;persistProjects();
+ const latest=chats.filter(chat=>!chat.projectId&&Array.isArray(chat.history)&&chat.history.length).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+ if(latest)openSavedConversation(latest.id,true);else startNewConversation(true);
+ openChatDrawer();
+}
 function startNewConversation(skipWorkspaceFlush=false){
  if(busy)return;
  if(!skipWorkspaceFlush)flushWorkspaceSave();
@@ -1109,7 +1141,9 @@ function initializeChatManager(){
 menuButton.addEventListener('click',()=>chatDrawer.classList.contains('open')?closeChatDrawer():openChatDrawer());
 drawerClose.addEventListener('click',closeChatDrawer);
 drawerBackdrop.addEventListener('click',closeChatDrawer);
-newChatButton.addEventListener('click',startNewConversation);
+newChatButton.addEventListener('click',startRegularConversation);
+newProjectChatButton.addEventListener('click',()=>startNewConversation());
+exitProjectButton.addEventListener('click',exitProjectToChats);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&chatDrawer.classList.contains('open'))closeChatDrawer()});
 window.addEventListener('pagehide',persistCurrentConversation);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistCurrentConversation()});
@@ -1176,7 +1210,7 @@ function downloadSource(source,filename){const blob=new Blob([source],{type:'tex
 function makePreviewDocument(source,language){const lang=language.toLowerCase();let kind=lang;
 if(!kind||kind==='code'||kind==='text')kind=/<!doctype html|<html[\s>]/i.test(source)?'html':(/^[\s\S]*[{;][\s\S]*$/m.test(source)&&/\b(color|margin|padding|display|background|font-size)\s*:/.test(source)?'css':'js');
 if(['html','htm'].includes(kind)){const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';return {kind:'html',runnable:true,document:/<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,match=>match+csp):'<!doctype html><html><head>'+csp+'</head><body>'+source+'</body></html>'}}
-if(kind==='css'){return {kind:'css',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>'+source+'</style></head><body style="font-family:Arial;padding:24px"><h2>معاينة CSS</h2><p>غيّر المحددات في الكود لرؤية تأثيرها على هذه الصفحة.</p><button>زر تجريبي</button><div class="sample">عنصر تجريبي</div></body></html>'}}
+if(kind==='css'){return {kind:'css',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>'+source+'</style></head><body style="font-family:Arial;padding:24px"><h2>معاينة CSS</h2><p>عدّل التنسيقات وشاهد النتيجة مباشرة هنا.</p><button>زر تجريبي</button><div class="sample">عنصر تجريبي</div></body></html>'}}
 if(['js','javascript','mjs'].includes(kind)){const closingTag='</'+'script';const safe=source.replace(new RegExp(closingTag,'gi'),'<\\/script');return {kind:'js',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'"></head><body style="font-family:Arial;padding:24px"><h2>معاينة JavaScript</h2><div id="app">تم تشغيل الكود.</div><script>'+safe+'<\/script></body></html>'}}
 return {kind,runnable:false,document:''}}
 function showPreview(source,language){currentPreview={source,language};const preview=makePreviewDocument(source,language);previewTitle.textContent='معاينة '+(language||'الكود');previewNote.hidden=preview.runnable;previewFrame.hidden=!preview.runnable;previewFrame.srcdoc=preview.runnable?preview.document:'';previewNote.textContent=preview.runnable?'':'المعاينة المباشرة متاحة حاليًا لأكواد HTML وCSS وJavaScript. تقدر تحمّل الملف من الزر بالأعلى.';previewOverlay.classList.add('open');document.body.classList.add('preview-open')}
@@ -1708,7 +1742,8 @@ function buildCrossChatContext(question){
  if(!asksAboutPast)return '';
  const stop=new Set(['محادثه','محادثات','شات','الشات','كنا','قبل','كده','فاكر','فاكرين','اتكلمنا','قولنا','قلنا','قلتلك','قولتلك','ايه','اي','ازاي','عن','في','من','على','ده','دي','هو','هي','انا','انت','احنا','اللي','كان','كانت','عاوز','عايز','المرة','فاتت','السابقه','السابق','التاني','التانيه','قديم','قديمه','مع','لما','هل','what','which','about','chat','conversation','previous','earlier','last','time']);
  const terms=[...new Set(normalized.split(/\s+/).filter(word=>word.length>2&&!stop.has(word)))].slice(0,10);
- const ranked=chats.filter(chat=>chat&&chat.id!==currentChatId&&Array.isArray(chat.history)&&chat.history.length).map(chat=>{
+ const scopedChats=chats.filter(chat=>currentProjectId?chat.projectId===currentProjectId:!chat.projectId);
+ const ranked=scopedChats.filter(chat=>chat&&chat.id!==currentChatId&&Array.isArray(chat.history)&&chat.history.length).map(chat=>{
   const title=clashNormalize(chat.title||'');
   let score=terms.reduce((sum,term)=>sum+(title.includes(term)?4:0),0);
   const messages=chat.history.map((item,index)=>({role:item.role==='assistant'?'CLASH':'المستخدم',content:String(item.content||''),index})).filter(item=>item.content.trim());
