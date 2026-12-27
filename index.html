@@ -571,6 +571,14 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .clash-artifact-source{max-height:360px;overflow:auto;margin:0;padding:13px;border:1px solid #333;border-radius:10px;background:#090909;color:#e7e7e7;font:12px/1.9 Arial,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;text-align:start}
 .clash-artifact-source[hidden]{display:none!important}
 .line.ai .bubble.pdf-export-status{display:block;margin:8px 0;padding:10px 13px;border:1px solid #4c4c65;border-radius:11px;background:#171720;color:#e7e6ff;font-size:13px;line-height:1.8}
+
+.pdf-choice-prompt{width:100%;padding:14px!important;border:1px solid #383838!important;border-radius:15px!important;background:linear-gradient(145deg,#191919,#101010)!important;box-shadow:0 12px 32px #0005}
+.pdf-choice-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.pdf-choice-btn{min-height:40px;flex:1 1 145px;padding:0 13px;border:1px solid #484848;border-radius:11px;background:#242424;color:#eee;font:600 12px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
+.pdf-choice-btn:hover:not(:disabled){transform:translateY(-1px);background:#333;border-color:#777}
+.pdf-choice-btn.primary{background:linear-gradient(145deg,#ededed,#c9c9c9);border-color:#eee;color:#111}
+.pdf-choice-btn:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.pdf-choice-actions{flex-direction:column}.pdf-choice-btn{width:100%;flex-basis:auto}}
 </style>
 </head>
 <body>
@@ -2138,22 +2146,31 @@ async function startVoiceListening(){
  if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}
  stopVoiceBargeMonitor();
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){voiceStatus.textContent='المتصفح لا يدعم التعرف على الصوت. افتح CLASH من Chrome.';voicePanel.classList.add('voice-error');return}
+ if(!SpeechRecognition){voiceStatus.textContent='المتصفح لا يدعم التعرف على الصوت. افتح CLASH من Google Chrome.';voicePanel.classList.add('voice-error');return}
+ if(!window.isSecureContext){voiceStatus.textContent='لازم تفتح CLASH من رابط HTTPS آمن عشان المتصفح يسمح باستخدام الميكروفون.';voicePanel.classList.add('voice-error');return}
  stopVoiceRecognition();
- try{
-  voiceMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  if(!voiceMode){voiceMicStream.getTracks().forEach(track=>track.stop());voiceMicStream=null;return}
- }catch(micError){voiceStatus.textContent='الميكروفون محتاج إذن. اسمح بالوصول إليه من إعدادات الموقع ثم اضغط استئناف.';voiceListenButton.textContent='استئناف الاستماع';voicePanel.classList.add('voice-error');return}
- const AudioCtx=window.AudioContext||window.webkitAudioContext;
- if(AudioCtx){try{voiceAudioContext=new AudioCtx();await voiceAudioContext.resume();voiceAnalyser=voiceAudioContext.createAnalyser();voiceAnalyser.fftSize=256;voiceAudioContext.createMediaStreamSource(voiceMicStream).connect(voiceAnalyser);const samples=new Uint8Array(voiceAnalyser.fftSize),bars=[...voiceMeter.querySelectorAll('i')];const draw=()=>{if(!voiceAnalyser)return;voiceAnalyser.getByteTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v}const level=Math.sqrt(sum/samples.length);bars.forEach((bar,index)=>{const wave=Math.abs(samples[(index*13)%samples.length]-128)/128;bar.style.height=(3+Math.min(22,level*120+wave*11))+'px';bar.style.opacity=String(.45+Math.min(.55,level*3))});voiceAudioFrame=requestAnimationFrame(draw)};draw()}catch(audioError){if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null}}
+ // Let SpeechRecognition open the microphone itself. Opening a second getUserMedia stream here can lock the device and cause audio-capture errors.
  const recognition=new SpeechRecognition();voiceRecognition=recognition;recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
  let finalText='',fatalError='';
  const submitVoiceTurn=()=>{if(!voiceMode||busy)return;const spoken=writing.value.trim();if(!spoken)return;if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}voiceShouldSpeak=true;voiceStatus.textContent='وصل كلامك، CLASH بيجهز الرد...';stopVoiceRecognition();send()};
  recognition.onstart=()=>{if(voiceRecognition!==recognition)return;voicePanel.classList.remove('voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك دلوقتي... اتكلم براحتك';voiceListenButton.textContent='جارٍ الاستماع'};
  recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],part=String(result[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1650)};
- recognition.onerror=event=>{const code=String(event.error||'');if(['not-allowed','service-not-allowed','audio-capture'].includes(code)){fatalError=code;voiceStatus.textContent=code==='audio-capture'?'تعذر فتح الميكروفون. تأكد أنه غير مستخدم في تطبيق آخر.':'إذن الميكروفون مرفوض. اسمح للمتصفح باستخدامه ثم اضغط استئناف.';voicePanel.classList.add('voice-error');voiceListenButton.textContent='استئناف الاستماع'}else if(code!=='no-speech'&&code!=='aborted'){voiceStatus.textContent='الاتصال بالصوت اتقطع، بحاول أرجعه...'}};
+ recognition.onerror=event=>{
+  const code=String(event.error||'');
+  if(['not-allowed','service-not-allowed','audio-capture'].includes(code)){
+   fatalError=code;
+   voiceStatus.textContent=code==='audio-capture'
+    ?'Chrome مش قادر يوصل للميكروفون حاليًا. اقفل أي تطبيق أو تبويب تاني بيستخدمه، ثم اضغط إعادة المحاولة.'
+    :'Chrome منع الوصول للميكروفون. راجع إذن الموقع من رمز القفل بجوار الرابط ثم اضغط إعادة المحاولة.';
+   voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';
+  }else if(code==='network'){
+   voiceStatus.textContent='خدمة التعرف على الكلام مش متاحة دلوقتي. اتأكد من اتصال الإنترنت وجرب تاني.';
+  }else if(code!=='no-speech'&&code!=='aborted'){
+   voiceStatus.textContent='حصل انقطاع في التعرف على الكلام. اضغط إعادة المحاولة.';
+  }
+ };
  recognition.onend=()=>{if(voiceRecognition===recognition)voiceRecognition=null;voicePanel.classList.remove('listening');stopVoiceMeter();voiceListenButton.textContent='ابدأ الاستماع';if(!voiceMode||fatalError||busy)return;const spoken=writing.value.trim();if(spoken){submitVoiceTurn();return}voiceStatus.textContent='المحادثة الصوتية مفتوحة... مستني كلامك';voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening()},550)};
- try{recognition.start()}catch(startError){if(voiceRecognition===recognition)voiceRecognition=null;stopVoiceMeter();voiceStatus.textContent='تعذر تشغيل الميكروفون. اضغط استئناف وحاول مرة تانية.';voiceListenButton.textContent='استئناف الاستماع';voicePanel.classList.add('voice-error')}
+ try{recognition.start()}catch(startError){if(voiceRecognition===recognition)voiceRecognition=null;stopVoiceMeter();voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';voiceStatus.textContent=startError&&startError.name==='NotAllowedError'?'Chrome منع الوصول للميكروفون. راجع إذن الموقع من رمز القفل بجوار الرابط.':'تعذر بدء التعرف على الصوت. اقفل أي برنامج بيستخدم الميكروفون واضغط إعادة المحاولة.'}
 }
 function chooseArabicMaleVoice(){const all=speechSynthesis.getVoices();const arabic=all.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));const preferred=['male','hamed','hamid','maged','majed','majid','tarik','tariq','hisham','hesham','naif','nayef','fahd','omar','youssef','yousef','ahmed','mohamed'];const male=arabic.filter(v=>String(v.gender||'').toLowerCase()==='male'||preferred.some(word=>String(v.name).toLowerCase().includes(word)));return male.find(v=>/^ar[-_]EG$/i.test(v.lang))||male[0]||arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0]||null}
 async function speakClashReply(text){if(!voiceShouldSpeak)return;voiceShouldSpeak=false;stopVoicePlayback();const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL,controller=new AbortController();voiceTtsController=controller;try{const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text||'').slice(0,4800),voiceGender:selectedSonexVoiceGender()}),signal:controller.signal});if(!response.ok){const problem=await response.json().catch(()=>({}));throw new Error(problem.error||'تعذر إنشاء صوت Sonex.')}if(response.headers.get('X-TTS-Voice')!=='Sonex')throw new Error('الخادم لم يؤكد استخدام صوت Sonex؛ أوقفت تشغيل الصوت الافتراضي.');const blob=await response.blob();if(controller.signal.aborted||!voiceMode)return;voiceAudioUrl=URL.createObjectURL(blob);const player=new Audio(voiceAudioUrl);player.preload='auto';voiceAudioPlayer=player;player.onplay=()=>{voicePanel.classList.add('speaking');voiceStatus.textContent='CLASH بيرد بصوت Sonex...';startVoiceBargeMonitor()};player.onended=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},100)};player.onerror=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل ملف صوت Sonex.'}};await player.play()}catch(error){if(error&&error.name==='AbortError')return;voiceTtsController=null;if(voiceAudioPlayer){voiceAudioPlayer.pause();voiceAudioPlayer=null}if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}voicePanel.classList.remove('speaking');if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل صوت Sonex: '+String(error&&error.message||error)+'. راجع مفتاح Sonex ومعرّف الصوت في Cloudflare.'}}finally{if(voiceTtsController===controller)voiceTtsController=null}}
@@ -2189,11 +2206,36 @@ function buildCrossChatContext(question){
  }
  return output.slice(0,7800);
 }
-async function send(){
+async function send(artifactChoice=''){
  const text=writing.value.trim();
  if((!text&&!pendingAttachments.length&&!imageAttachment)||busy)return;
  const files=pendingAttachments.slice(),selectedImage=imageAttachment;
  const question=text||(selectedImage?'صف الصورة بالتفصيل.':'من فضلك راجع الملفات المرفقة.');
+ const normalizedPdfIntent=String(text||'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+ const requestsPDF=/\bpdf\b|بي\s*دي\s*اف|بدي\s*اف|ال?بدي\s*اف|ال?بدياف|بي\s*دي\s*أف/i.test(normalizedPdfIntent);
+ if(requestsPDF&&!artifactChoice&&!selectedImage){
+  const savedText=text,savedFiles=pendingAttachments.slice(),savedImage=imageAttachment;
+  writing.value='';pendingAttachments=[];imageAttachment=null;renderAttachmentChips();update();
+  writing.disabled=true;attachButton.disabled=true;sendButton.disabled=true;
+  const choiceBubble=addLine('ai','اختار طريقة تجهيز المحتوى قبل ما أبدأ:');
+  choiceBubble.classList.add('pdf-choice-prompt');
+  const choiceActions=document.createElement('div');choiceActions.className='pdf-choice-actions';
+  const codeChoice=document.createElement('button');codeChoice.type='button';codeChoice.className='pdf-choice-btn';codeChoice.textContent='عرض الكلام داخل كود';
+  const pdfChoice=document.createElement('button');pdfChoice.type='button';pdfChoice.className='pdf-choice-btn primary';pdfChoice.textContent='تحويل إلى PDF';
+  let picked=false;
+  const choose=(mode)=>{
+   if(picked)return;picked=true;codeChoice.disabled=true;pdfChoice.disabled=true;
+   writing.disabled=false;attachButton.disabled=false;sendButton.disabled=false;
+   writing.value=savedText;pendingAttachments=savedFiles;imageAttachment=savedImage;renderAttachmentChips();update();
+   pushHistory({role:'assistant',content:mode==='code'?'اختار المستخدم عرض نص المستند داخل صندوق كود.':'اختار المستخدم تجهيز المستند كملف PDF.'},{skipAiTitle:true});
+   send(mode);
+  };
+  codeChoice.addEventListener('click',()=>choose('code'));
+  pdfChoice.addEventListener('click',()=>choose('pdf'));
+  choiceActions.append(codeChoice,pdfChoice);choiceBubble.append(choiceActions);
+  return;
+ }
+
  const quickText=text.toLowerCase().replace(/[إأآ]/g,'ا').replace(/[؟?!.,،؛\s]/g,'').trim();
  if(quickText==='ايه'||quickText==='اية'){
   writing.value='';update();
@@ -2273,7 +2315,7 @@ async function send(){
    searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
    reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
   }
-  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId}),signal:activeRequestController.signal});
+  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
   const projectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
