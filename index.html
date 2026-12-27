@@ -528,6 +528,29 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .clash-artifact-editor{display:block;width:100%;min-height:260px;max-height:62vh;box-sizing:border-box;resize:vertical;padding:15px;border:1px solid #3d3d4b;border-radius:12px;outline:none;background:linear-gradient(180deg,#15151c,#101014);color:#eeeeF4;font:13px/2 Arial,"Segoe UI",sans-serif;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
 .clash-artifact-theme-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b9b8c8;font-size:11px}.clash-artifact-theme{min-width:150px;min-height:36px;padding:5px 10px;border:1px solid #4d4b72;border-radius:9px;outline:none;background:#17171e;color:#f5f5fa;font:12px Arial,"Segoe UI",sans-serif}.clash-artifact-theme:focus{border-color:#9188ff;box-shadow:0 0 0 3px #766bff20}
 .clash-artifact-editor-hint{color:#9998ad;font-size:10px;line-height:1.6}
+.clash-artifact-style-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.clash-artifact-style-field{display:flex;flex-direction:column;gap:6px;color:#b9b8c8;font-size:11px}
+.clash-artifact-font-size,.clash-artifact-layout,.clash-artifact-app-url,.clash-artifact-image-query{width:100%;min-width:0;min-height:38px;padding:7px 10px;border:1px solid #4d4b72;border-radius:9px;outline:none;background:#17171e;color:#f5f5fa;font:12px Arial,"Segoe UI",sans-serif}
+.clash-artifact-app-url{text-align:left;direction:ltr}
+.clash-artifact-image-search{display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid #353545;border-radius:12px;background:#14141a}
+.clash-artifact-image-title{color:#ddd;font-size:11px;font-weight:700}
+.clash-artifact-image-controls{display:flex;gap:7px}
+.clash-artifact-image-query{flex:1}
+.clash-artifact-image-search-button,.clash-artifact-image-remove{flex:none;min-height:38px;padding:0 11px;border:1px solid #555078;border-radius:9px;background:#2c2940;color:#f3f1ff;font-size:11px;cursor:pointer}
+.clash-artifact-image-search-button:disabled{opacity:.5;cursor:wait}
+.clash-artifact-image-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.clash-artifact-image-result{display:flex;min-width:0;flex-direction:column;gap:5px;padding:5px;border:1px solid #3a3a47;border-radius:9px;background:#202027;color:#ddd;text-align:right;cursor:pointer}
+.clash-artifact-image-result:hover{border-color:#8880dd}
+.clash-artifact-image-result img{width:100%;height:65px;object-fit:cover;border-radius:6px;background:#08080b}
+.clash-artifact-image-result span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.clash-artifact-image-selected{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #3d564b;border-radius:9px;background:#14211b}
+.clash-artifact-image-selected[hidden]{display:none!important}
+.clash-artifact-image-preview{width:74px;height:58px;flex:none;object-fit:cover;border-radius:7px;background:#08080b}
+.clash-artifact-image-preview-info{flex:1;min-width:0;color:#c5e6d5;font-size:10px}
+.clash-artifact-image-remove{border-color:#654348;background:#321e23;color:#f2d2d6}
+.clash-pdf-side-image figcaption{overflow-wrap:anywhere}
+.clash-pdf-code-block{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:520px){.clash-artifact-image-results{grid-template-columns:repeat(2,minmax(0,1fr))}.clash-artifact-style-grid{grid-template-columns:1fr 1fr}.clash-artifact-image-controls{flex-direction:column}}
 .clash-artifact-actions{display:flex;gap:8px;align-items:center}
 .clash-artifact-download{width:100%;min-height:43px;border:1px solid #938bff;border-radius:11px;background:linear-gradient(110deg,#7065e8,#4b8ee8);color:#fff;font-size:12px;font-weight:850;cursor:pointer;box-shadow:0 6px 18px #6258d933;transition:transform .18s,filter .18s}
 .clash-artifact-download:hover{transform:translateY(-1px);filter:brightness(1.08)}
@@ -1072,7 +1095,7 @@ function clashSaveArtifactCard(card){
  if(!card||!currentChatId)return;
  const id=card.dataset.clashArtifactId||clashMakeArtifactId();card.dataset.clashArtifactId=id;
  const button=card.querySelector('[data-clash-artifact-download]'),editor=card.querySelector('.clash-artifact-editor'),title=card.querySelector('.clash-artifact-title-input'),source=card.querySelector('.clash-artifact-source'),theme=card.querySelector('.clash-artifact-theme');
- const item={id,type:String(button?.dataset.artifactType||'txt'),name:String(title?.value||button?.dataset.artifactName||'مستند').trim(),content:String(editor?editor.value:source?.textContent||'').slice(0,90000),theme:theme?.value||'violet',fontSize:Number(card.querySelector('.clash-artifact-font-size')?.value||16),layout:card.querySelector('.clash-artifact-layout')?.value||'comfortable',appUrl:String(card.querySelector('.clash-artifact-app-url')?.value||''),image:card.dataset.pdfImageUrl?{url:card.dataset.pdfImageUrl,source:card.dataset.pdfImageSource||'',title:card.dataset.pdfImageTitle||'',domain:card.dataset.pdfImageDomain||''}:null,updatedAt:Date.now()};
+ const item={id,type:String(button?.dataset.artifactType||'txt'),name:String(title?.value||button?.dataset.artifactName||'مستند').trim(),content:String(editor?editor.value:source?.textContent||'').slice(0,90000),theme:theme?.value||'violet',fontSize:Number(card.querySelector('.clash-artifact-font-size')?.value||16),layout:card.querySelector('.clash-artifact-layout')?.value||'comfortable',appUrl:String(card.querySelector('.clash-artifact-app-url')?.value||''),imageQuery:String(card.querySelector('.clash-artifact-image-query')?.value||''),image:card.dataset.pdfImageUrl?{url:card.dataset.pdfImageUrl,source:card.dataset.pdfImageSource||'',title:card.dataset.pdfImageTitle||'',domain:card.dataset.pdfImageDomain||''}:null,updatedAt:Date.now()};
  try{
   const store=clashLoadArtifactStore(),list=Array.isArray(store[currentChatId])?store[currentChatId]:[];
   store[currentChatId]=[item,...list.filter(old=>old&&old.id!==id)].slice(0,30);
@@ -1572,7 +1595,7 @@ function appendClashArtifactCard(target,item,options={}){
     imagePreview.hidden=!image?.url;
     if(image?.url){selectedImage.src=image.url;selectedImageInfo.textContent='الصورة المختارة'+(image.domain?' · '+image.domain:'')}
     else{selectedImage.removeAttribute('src');selectedImageInfo.textContent=''}
-    clashSaveArtifactCard(card);
+    if(card.querySelector('.clash-artifact-editor'))clashSaveArtifactCard(card);
    };
    removeImage.addEventListener('click',()=>setChosenImage(null));
    imageSearchButton.addEventListener('click',async()=>{
