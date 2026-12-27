@@ -249,15 +249,38 @@ function appendCodeCard(target,source,language){
   if(lineCount>7||source.length>650){card.classList.add('collapsed');const foot=document.createElement('div');foot.className='code-foot';const more=document.createElement('button');more.type='button';more.className='code-more';more.textContent='عرض المزيد';more.addEventListener('click',()=>{const collapsed=card.classList.toggle('collapsed');more.textContent=collapsed?'عرض المزيد':'عرض أقل'});foot.append(more);card.append(foot)}
   target.append(card);
 }
+function looksLikeCodeLine(line){
+  const value=line.trim();
+  if(!value)return false;
+  return /^(?:[{}();]|<\/?[a-z][^>]*>|@media|@keyframes|(?:const|let|var|function|async|return|if|else|for|while|class|import|export|def|print|from|try|catch|finally|console\.|document\.|window\.|fetch\(|#include|SELECT\b|INSERT\b|CREATE\b)\b?|(?:[.#]?[\w*-]+\s*\{)|(?:[\w-]+\s*:\s*[^:]+;)|(?:["'][^"']+["']\s*:)|(?:[\w$.]+\s*(?:=|=>)\s*[^=]))/i.test(value);
+}
 function renderSmartText(target,text){
   const wholeCode=detectBareCodeBlock(text);
   if(wholeCode){appendCodeCard(target,wholeCode.source,wholeCode.language);target.classList.add('code-response');return}
-  const paragraphs=text.replace(/\r/g,'').split(/\n\s*\n+/);
-  paragraphs.forEach(block=>{
-    const code=detectBareCodeBlock(block);
-    if(code)appendCodeCard(target,code.source,code.language);
-    else renderFormattedText(target,block);
-  });
+  const lines=text.replace(/\r/g,'').split('\n');
+  let normal=[],code=[];
+  const flushNormal=()=>{if(normal.length){renderFormattedText(target,normal.join('\n'));normal=[]}};
+  const flushCode=()=>{
+    if(!code.length)return;
+    const source=code.join('\n').trim();
+    const detected=detectBareCodeBlock(source);
+    if(detected)appendCodeCard(target,detected.source,detected.language);
+    else renderFormattedText(target,source);
+    code=[];
+  };
+  for(const line of lines){
+    if(looksLikeCodeLine(line)){
+      flushNormal();
+      code.push(line);
+    }else if(!line.trim()&&code.length){
+      code.push('');
+    }else{
+      flushCode();
+      normal.push(line);
+    }
+  }
+  flushCode();
+  flushNormal();
 }
 function renderAssistantReply(target,text){
   target.replaceChildren();
