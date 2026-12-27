@@ -444,11 +444,11 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 }
 
 /* Latest-message jump control */
-.scroll-bottom-button{position:fixed;z-index:150;left:50%;bottom:99px;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #646464;border-radius:50%;background:linear-gradient(145deg,#f0f0f0,#c6c6c6);color:#111;box-shadow:0 6px 22px #000b,0 0 15px #ffffff16;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,9px) scale(.88);transition:opacity .18s,visibility .18s,transform .2s,bottom .2s}
+.scroll-bottom-button{position:fixed;z-index:2147483000;left:50%;bottom:99px;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #646464;border-radius:50%;background:linear-gradient(145deg,#f0f0f0,#c6c6c6);color:#111;box-shadow:0 6px 22px #000b,0 0 15px #ffffff16;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,9px) scale(.88);transition:opacity .18s,visibility .18s,transform .2s,bottom .2s}
 .scroll-bottom-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .scroll-bottom-button:hover{background:#fff;transform:translate(-50%,0) scale(1.05)}
-.app.show-scroll-bottom .scroll-bottom-button{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
-.app.voice-active .scroll-bottom-button{display:none}
+body.show-scroll-bottom .scroll-bottom-button{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+
 .project-entry-wrap{display:flex;align-items:center;gap:4px;min-width:0}
 .project-entry-wrap .project-entry{flex:1;min-width:0}
 .project-entry-actions{display:flex;align-items:center;gap:2px}
@@ -456,7 +456,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .project-entry-action:hover{border-color:#444;background:#292929;color:#eee}
 .project-entry-action.delete:hover{border-color:#60383c;background:#301f21;color:#ffc9ce}
 .project-entry-action:disabled{opacity:.35;cursor:default}
-@media(max-width:999px){.scroll-bottom-button{bottom:100px}.app.project-active .scroll-bottom-button{left:50%}}
+@media(max-width:999px){.scroll-bottom-button{bottom:calc(104px + env(safe-area-inset-bottom));left:50%}}
 
 .line.ai .bubble.assistant-typing::after{content:"";display:inline-block;width:2px;height:1.05em;margin-inline-start:3px;vertical-align:-.14em;border-radius:2px;background:#ddd;animation:assistantCaret .7s steps(1,end) infinite}
 @keyframes assistantCaret{50%{opacity:0}}
@@ -749,7 +749,7 @@ const clashImageLightbox=document.getElementById('clashImageLightbox'),clashImag
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),newProjectChatButton=document.getElementById('newProjectChatButton'),exitProjectButton=document.getElementById('exitProjectButton'),chatList=document.getElementById('chatList'),chatListHeading=document.getElementById('chatListHeading'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
-const scrollBottomButton=document.getElementById('scrollBottomButton');
+const scrollBottomButton=document.getElementById('scrollBottomButton');document.body.appendChild(scrollBottomButton);
 const workspacePanel=document.getElementById('workspacePanel'),workspaceEditor=document.getElementById('workspaceEditor'),workspaceCodeTab=document.getElementById('workspaceCodeTab'),workspacePreviewTab=document.getElementById('workspacePreviewTab'),workspaceCodeView=document.getElementById('workspaceCodeView'),workspacePreviewView=document.getElementById('workspacePreviewView'),workspacePreviewFrame=document.getElementById('workspacePreviewFrame'),workspacePreviewNote=document.getElementById('workspacePreviewNote'),workspaceLanguageLabel=document.getElementById('workspaceLanguage'),workspaceFileName=document.getElementById('workspaceFileName'),workspaceSaveState=document.getElementById('workspaceSaveState'),workspaceProjectLabel=document.getElementById('workspaceProjectLabel'),workspaceClearButton=document.getElementById('workspaceClearButton'),workspaceRefreshButton=document.getElementById('workspaceRefreshButton'),workspacePanelClose=document.getElementById('workspacePanelClose'),workspaceMobileButton=document.getElementById('workspaceMobileButton'),workspaceMobileMenu=document.getElementById('workspaceMobileMenu'),workspaceMobileCancel=document.getElementById('workspaceMobileCancel');
 const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
 let deferredInstallPrompt=null;
@@ -1074,7 +1074,7 @@ function scrollConversationToBottom(smooth=true){
 }
 function refreshScrollBottomButton(){
  const distance=conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop;
- app.classList.toggle('show-scroll-bottom',history.length>0&&distance>42&&!voiceMode);
+ document.body.classList.toggle('show-scroll-bottom',conversation.children.length>0&&distance>42);
 }
 function renderChatList(){
  renderProjectsList();newChatButton.disabled=busy;newProjectChatButton.disabled=busy;exitProjectButton.disabled=busy;
@@ -2269,23 +2269,23 @@ async function exportVectorPng(svgCode){
  }finally{URL.revokeObjectURL(sourceUrl)}
 }
 async function clashGenerateImage(prompt,reply,isEdit,options={}){
- reply.textContent=options.append?'CLASH بيجهّز الصورة '+(options.index||2)+'...':'CLASH بيحوّل وصفك إلى مخطط رسم ثنائي الأبعاد...';
+ reply.textContent=options.append?'جارٍ تجهيز الصورة '+(options.index||2)+'...':'جارٍ تجهيز صورتك...';
  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
  const response=await fetch(base+'/scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,messages:history.slice(-14),previousScene:isEdit?lastSceneData:null})});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||'تعذر فهم الرسم.');
  if(!data.scene||!Array.isArray(data.scene.shapes))throw new Error('لم يصل مخطط رسم ثنائي الأبعاد صالح.');
- reply.textContent=options.append?'تم تجهيز الصورة، جاري رسمها...':'تم تصميم العناصر. CLASH يرسم الصورة الآن باستخدام SVG...';
+ reply.textContent='الصورة قربت تجهز...';
  const rendered=clashRenderScene(data.scene);
  lastSceneData=data.scene;try{localStorage.setItem('clash_last_scene_v2',JSON.stringify(lastSceneData));}catch(error){}
  if(!options.append)reply.replaceChildren();
  if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تطوير الرسم السابق مع الحفاظ على فكرته والعناصر التي لم تطلب تغييرها.':'تم إنشاء رسمة متجهية متعددة الطبقات بتفاصيل منحنية قابلة للتعديل.';reply.append(intro);}
  const card=document.createElement('div');card.className='clash-image-card';
  const head=document.createElement('div');head.className='clash-image-head';
- const title=document.createElement('strong');title.textContent=String(data.scene.title||'CLASH · رسم ثنائي الأبعاد');
- const tag=document.createElement('span');tag.textContent='DETAILED VECTOR · SVG';head.append(title,tag);
- const image=document.createElement('img');image.className='clash-image-art';image.alt='رسم ثنائي الأبعاد أنشأه CLASH';image.src=rendered.url;
- const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='تم بناء المشهد من '+data.scene.shapes.length+' طبقة وشكلًا، مع دعم المنحنيات والتفاصيل. يمكنك عرض كود SVG أو تحميل الصورة.';
+ const title=document.createElement('strong');title.textContent=String(data.scene.title||'CLASH · صورة جديدة');
+ const tag=document.createElement('span');tag.textContent='CLASH IMAGE';head.append(title,tag);
+ const image=document.createElement('img');image.className='clash-image-art';image.alt='صورة أنشأها CLASH';image.src=rendered.url;
+ const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='الصورة جاهزة. يمكنك تكبيرها أو تحميلها.';
  const actions=document.createElement('div');actions.className='clash-image-actions';
  const showCode=document.createElement('button');showCode.type='button';showCode.textContent='عرض كود الرسم';
  const copyCode=document.createElement('button');copyCode.type='button';copyCode.textContent='نسخ الكود';
@@ -2298,7 +2298,7 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
  copyCode.addEventListener('click',async()=>{const ok=await copyText(rendered.svg);copyCode.textContent=ok?'تم نسخ الكود':'تعذر النسخ';setTimeout(()=>copyCode.textContent='نسخ الكود',1300)});
  downloadSvg.addEventListener('click',()=>{const blob=new Blob([rendered.svg],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='clash-2d-artwork.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});
  downloadPng.addEventListener('click',async()=>{downloadPng.disabled=true;downloadPng.textContent='جارٍ التجهيز...';try{await exportVectorPng(rendered.svg)}catch(error){alert(error.message)}finally{downloadPng.disabled=false;downloadPng.textContent='تحميل PNG'}});
- actions.append(showCode,copyCode,downloadSvg,downloadPng);card.append(head,image,meta,actions,codeWrap);reply.append(card);
+ actions.append(downloadPng);card.append(head,image,meta,actions);reply.append(card);
  return isEdit?'تم تحديث الرسم السابق.':'تم إنشاء الرسم ثنائي الأبعاد.';
 }
 
@@ -2577,7 +2577,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
  if(makeImage){
   busy=true;update();const imageReply=addLine('ai','جارٍ بناء المشهد...');
   try{const imageCount=imageEdit?1:clashRequestedImageCount(text);let resultText='';for(let imageIndex=0;imageIndex<imageCount;imageIndex++){const variation=imageCount>1?'\n\nأنشئ نسخة مستقلة مختلفة بصريًا عن الصور السابقة. الصورة رقم '+(imageIndex+1)+' من '+imageCount+'. غيّر التكوين والألوان وتوزيع العناصر مع الحفاظ على الفكرة الأساسية.':'';resultText=await clashGenerateImage(text+variation,imageReply,imageEdit,{append:imageIndex>0,index:imageIndex+1});}if(imageCount>1){const note=document.createElement('div');note.className='clash-image-meta';note.textContent='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';imageReply.append(note);resultText='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';}pushHistory({role:'assistant',content:resultText});}
-  catch(error){imageReply.textContent='تعذر إنشاء المشهد: '+error.message;imageReply.style.color='#d99';pushHistory({role:'assistant',content:'تعذر إنشاء المشهد: '+error.message});}
+  catch(error){imageReply.textContent='ماقدرتش أكمّل إنشاء الصورة المرة دي. جرّب تاني أو اكتب وصفًا أبسط شوية.';imageReply.style.color='#d99';pushHistory({role:'assistant',content:'تعذر إكمال إنشاء الصورة. جرّب مرة أخرى.'});}
   finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false);}
   return;
  }
