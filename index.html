@@ -297,8 +297,8 @@ function makeChatId(){
  return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'chat-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 }
 function deriveChatTitle(content){
- let value=String(content||'').split('\\n')[0].replace(/\\[[^\\]]*\\]/g,' ').replace(/[📷📎]/g,' ').replace(/\\s+/g,' ').trim();
- value=value.replace(/^(اكتب|من فضلك)\\s+/,'').trim();
+ let value=String(content||'').split('\n')[0].replace(/\[[^\]]*\]/g,' ').replace(/[📷📎]/g,' ').replace(/\s+/g,' ').trim();
+ value=value.replace(/^(اكتب|من فضلك)\s+/,'').trim();
  if(!value)return 'محادثة جديدة';
  const first=value.split(/[.!؟?؛;]/)[0].trim()||value;
  return first.length>34?first.slice(0,33).trim()+'…':first;
