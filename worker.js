@@ -263,7 +263,7 @@ export default {
           "You are CLASH, a professional TWO-DIMENSIONAL SVG illustrator. Create one polished, distinctive and editable vector artwork for the user's request. Do not claim it is a photograph or 3D render.",
           "Output one JSON object matching the exact JSON schema. No Markdown or commentary.",
           "Canvas 1000x700. Coordinates start at top-left. rect uses x,y,w,h,r; circle uses center x,y and radius r; ellipse uses center x,y and radii w,h; line goes from x,y to x+w,y+h; polygon uses points; path uses an SVG d string; text uses x,y and text.",
-          "Create a richly layered composition with about 28 to 48 purposeful shapes (never more than 80), including at least 8 smooth custom path shapes. Build background, atmosphere, midground and foreground separately.",
+          "Create a polished, recognizable composition with about 16 to 24 purposeful shapes (never more than 80). Include a clear main subject, background, supporting details, and a few smooth paths where useful. Prioritize a complete, attractive result over hitting a shape count.",
           "Give the main subject a recognizable silhouette, balanced proportions, secondary details, highlights, shadows, depth through overlapping layers, and a deliberate 5-8 color palette. Use varied sizes and avoid repetitive generic icons or empty compositions.",
           "For path shapes use only M, L, H, V, C, S, Q, T and Z commands with numeric coordinates; each d string under 1400 characters. Keep coordinates within the 1000x700 canvas. Never add scripts, links, filters or external references.",
           "For every shape fill all schema fields. Unused numbers are 0, unused points is [], unused d and text are ''. Use hex colors like #RRGGBB or 'none'.",
@@ -340,12 +340,12 @@ export default {
               if (shape.type === "path" && !/[Mm]/.test(item.d)) return null;
               return item;
             }).filter(Boolean) : [];
-            if (shapes.length < 12) { lastError = model + ": عناصر الرسم أقل من المطلوب."; continue; }
-            if (shapes.some(shape => shape.type === "polygon" && shape.points.length < 3)) { lastError = model + ": شكل متعدد الأضلاع غير مكتمل."; continue; }
+            const usableShapes = shapes.filter(shape => shape.type !== "polygon" || shape.points.length >= 3);
+            if (usableShapes.length < 4) { lastError = model + ": تفاصيل الصورة غير مكتملة."; continue; }
             finalScene = {
               title: String(candidate.title || "رسم CLASH ثنائي الأبعاد").replace(/[<>]/g,"").slice(0,80),
               background: /^#[0-9a-f]{6}$/i.test(String(candidate.background || "")) ? candidate.background : "#f1eee8",
-              shapes
+              shapes: usableShapes
             };
             break;
           } catch (modelFailure) {
