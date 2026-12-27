@@ -179,6 +179,45 @@ export default {
       }
     }
 
+    if (url.pathname === "/title" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === "/title" && request.method === "POST") {
+      if (!env.GROQ_API_KEY) return new Response(JSON.stringify({ error: "مفتاح GROQ_API_KEY غير موجود في إعدادات Worker." }), { status: 500, headers: cors });
+      try {
+        const body = await request.json();
+        const messages = Array.isArray(body.messages) ? body.messages.slice(0, 2) : [];
+        const dialogue = messages.map(message => {
+          const role = message?.role === "assistant" ? "CLASH" : "المستخدم";
+          return role + ": " + String(message?.content || "").slice(0, 1600);
+        }).join("\n").slice(0, 3200);
+        if (!dialogue.trim()) {
+          return new Response(JSON.stringify({ error: "لا توجد محادثة كافية لتسمية الحوار." }), { status: 400, headers: cors });
+        }
+        const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [
+              { role: "system", content: "أنت محرر عناوين لمحادثات. استنتج موضوع المحادثة من سؤال المستخدم ورد CLASH معًا. اكتب عنوانًا عربيًا قصيرًا وجذابًا من 2 إلى 5 كلمات، يصف الموضوع الحقيقي لا صيغة السؤال. لا تستخدم عبارة محادثة جديدة، ولا تذكر أن هذا عنوان، ولا تضف علامات اقتباس أو شرحًا. أخرج العنوان فقط." },
+              { role: "user", content: dialogue }
+            ],
+            temperature: 0.35,
+            max_tokens: 40
+          })
+        });
+        const data = await upstream.json();
+        if (!upstream.ok) throw new Error(String(data?.error?.message || "تعذر إنشاء عنوان المحادثة.").slice(0, 300));
+        let title = String(data?.choices?.[0]?.message?.content || "").trim();
+        title = title.replace(/^[\s"'“”`]+|[\s"'“”`]+$/g, "").replace(/^(العنوان|عنوان المحادثة)\s*[:：-]\s*/i, "").replace(/[\r\n]+/g, " ").trim().slice(0, 48);
+        if (!title) throw new Error("لم يرجع النموذج عنوانًا صالحًا.");
+        return new Response(JSON.stringify({ title }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
+      } catch (error) {
+        return new Response(JSON.stringify({ error: "تعذر إنشاء عنوان المحادثة: " + String(error?.message || "خطأ غير معروف").slice(0, 350) }), { status: 502, headers: cors });
+      }
+    }
+
     if (url.pathname === "/chat" && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
