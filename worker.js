@@ -70,6 +70,42 @@ export default {
       });
     }
 
+    if (url.pathname === "/image" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    if (url.pathname === "/image" && request.method === "POST") {
+      if (!env.AI) {
+        return new Response(JSON.stringify({ error: "فعّل Workers AI binding باسم AI في إعدادات Worker على Cloudflare." }), { status: 503, headers: cors });
+      }
+      try {
+        const body = await request.json();
+        const prompt = String(body.prompt || "").trim().slice(0, 7000);
+        if (!prompt) return new Response(JSON.stringify({ error: "وصف الصورة فارغ." }), { status: 400, headers: cors });
+        const form = new FormData();
+        form.append("prompt", prompt);
+        form.append("width", "1024");
+        form.append("height", "768");
+        form.append("guidance", "4");
+        const referenceImage = body.referenceImage;
+        if (referenceImage) {
+          if (typeof referenceImage !== "string" || referenceImage.length > 1200000) return new Response(JSON.stringify({ error: "الصورة المرجعية كبيرة جدًا." }), { status: 413, headers: cors });
+          const match = referenceImage.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
+          if (!match) return new Response(JSON.stringify({ error: "صيغة الصورة المرجعية غير مدعومة." }), { status: 400, headers: cors });
+          const mime = match[1].toLowerCase() === "jpg" ? "image/jpeg" : "image/" + match[1].toLowerCase();
+          const binary = atob(match[2]);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          form.append("input_image_0", new Blob([bytes], { type: mime }), "clash-reference.jpg");
+        }
+        const wrapped = new Request("https://clash.internal/image-model", { method: "POST", body: form });
+        const generated = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", { multipart: { body: wrapped.body, contentType: wrapped.headers.get("content-type") } });
+        if (!generated || typeof generated.image !== "string" || !generated.image) throw new Error("لم يرجع موديل الصور ملف صورة صالحًا.");
+        return new Response(JSON.stringify({ image: generated.image, mode: referenceImage ? "edit" : "generate" }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
+      } catch (error) {
+        return new Response(JSON.stringify({ error: "تعذر توليد الصورة: " + String(error?.message || "خطأ غير معروف").slice(0, 500) }), { status: 502, headers: cors });
+      }
+    }
     if (url.pathname === "/chat" && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
