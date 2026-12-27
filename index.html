@@ -2279,7 +2279,7 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
  const rendered=clashRenderScene(data.scene);
  lastSceneData=data.scene;try{localStorage.setItem('clash_last_scene_v2',JSON.stringify(lastSceneData));}catch(error){}
  if(!options.append)reply.replaceChildren();
- if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تطوير الرسم السابق مع الحفاظ على فكرته والعناصر التي لم تطلب تغييرها.':'تم إنشاء رسمة متجهية متعددة الطبقات بتفاصيل منحنية قابلة للتعديل.';reply.append(intro);}
+ if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تحديث الصورة مع الحفاظ على فكرتها الأساسية.':'تم إنشاء الصورة بنجاح.';reply.append(intro);}
  const card=document.createElement('div');card.className='clash-image-card';
  const head=document.createElement('div');head.className='clash-image-head';
  const title=document.createElement('strong');title.textContent=String(data.scene.title||'CLASH · صورة جديدة');
@@ -2287,19 +2287,10 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
  const image=document.createElement('img');image.className='clash-image-art';image.alt='صورة أنشأها CLASH';image.src=rendered.url;
  const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='الصورة جاهزة. يمكنك تكبيرها أو تحميلها.';
  const actions=document.createElement('div');actions.className='clash-image-actions';
- const showCode=document.createElement('button');showCode.type='button';showCode.textContent='عرض كود الرسم';
- const copyCode=document.createElement('button');copyCode.type='button';copyCode.textContent='نسخ الكود';
- const downloadSvg=document.createElement('button');downloadSvg.type='button';downloadSvg.textContent='تحميل SVG';
- const downloadPng=document.createElement('button');downloadPng.type='button';downloadPng.textContent='تحميل PNG';
- const codeWrap=document.createElement('div');codeWrap.className='clash-image-code';
- const codeLabel=document.createElement('div');codeLabel.className='clash-image-code-label';codeLabel.textContent='SVG SOURCE CODE';
- const pre=document.createElement('pre');const code=document.createElement('code');code.textContent=rendered.svg;pre.append(code);codeWrap.append(codeLabel,pre);
- showCode.addEventListener('click',()=>{const open=codeWrap.classList.toggle('open');showCode.textContent=open?'إخفاء الكود':'عرض كود الرسم'});
- copyCode.addEventListener('click',async()=>{const ok=await copyText(rendered.svg);copyCode.textContent=ok?'تم نسخ الكود':'تعذر النسخ';setTimeout(()=>copyCode.textContent='نسخ الكود',1300)});
- downloadSvg.addEventListener('click',()=>{const blob=new Blob([rendered.svg],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='clash-2d-artwork.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});
- downloadPng.addEventListener('click',async()=>{downloadPng.disabled=true;downloadPng.textContent='جارٍ التجهيز...';try{await exportVectorPng(rendered.svg)}catch(error){alert(error.message)}finally{downloadPng.disabled=false;downloadPng.textContent='تحميل PNG'}});
+ const downloadPng=document.createElement('button');downloadPng.type='button';downloadPng.textContent='تحميل الصورة';
+ downloadPng.addEventListener('click',async()=>{downloadPng.disabled=true;downloadPng.textContent='جارٍ التجهيز...';try{await exportVectorPng(rendered.svg)}catch(error){alert(error.message)}finally{downloadPng.disabled=false;downloadPng.textContent='تحميل الصورة'}});
  actions.append(downloadPng);card.append(head,image,meta,actions);reply.append(card);
- return isEdit?'تم تحديث الرسم السابق.':'تم إنشاء الرسم ثنائي الأبعاد.';
+ return isEdit?'تم تحديث الصورة.':'تم إنشاء الصورة.';
 }
 
 function unlockVoicePlayback(){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;try{if(!voicePlaybackContext||voicePlaybackContext.state==='closed')voicePlaybackContext=new AudioCtx();if(voicePlaybackContext.state==='suspended')voicePlaybackContext.resume().catch(()=>{})}catch(error){}}
