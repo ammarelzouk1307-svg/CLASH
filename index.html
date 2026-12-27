@@ -1499,15 +1499,6 @@ function detectBareCodeBlock(text){
   if(lines.length>=3&&ratio>=0.72&&language!=='code')return {source,language};
   return null;
 }
-function routeProjectCodeToWorkspace(target,source,language){
-  if(!projects.some(p=>p.id===currentProjectId)||!String(source||'').trim())return false;
-  setWorkspaceCode(source,language,true);
-  setWorkspaceTab('code',true);
-  target.replaceChildren();
-  target.classList.add('project-code-notice');
-  target.textContent='تم وضع الكود بالكامل في مساحة المشروع الجانبية.';
-  return true;
-}
 function appendCodeCard(target,source,language){
   const card=document.createElement('div');card.className='code-card';
   const head=document.createElement('div');head.className='code-head';
