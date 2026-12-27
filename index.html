@@ -1050,7 +1050,7 @@ function clashRenderScene(data){
   }
   svg.append(el);
  });
- const code='<?xml version="1.0" encoding="UTF-8"?>\\n'+new XMLSerializer().serializeToString(svg);
+ const code='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(svg);
  return {svg:code,url:URL.createObjectURL(new Blob([code],{type:'image/svg+xml;charset=utf-8'}))};
 }
 async function exportVectorPng(svgCode){
