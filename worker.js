@@ -98,14 +98,48 @@ export default {
         const context = recent.map(m => String(m?.role || "user").toUpperCase() + ": " + String(m?.content || "").slice(0, 520)).join("\n").slice(-6500);
         const previousScene = body.previousScene && typeof body.previousScene === "object" ? JSON.stringify(body.previousScene).slice(0, 4500) : "";
         const instruction = [
-          "You are CLASH 2D Vector Illustrator. Convert the user's request and conversation into a beautiful, polished TWO-DIMENSIONAL vector illustration made from editable geometric SVG primitives. Never make a 3D scene, camera view, meshes, or perspective.",
-          "Return only one valid JSON object, without Markdown. Schema: {title:string,background:#RRGGBB,shapes:[{type:rect|circle|ellipse|line|polygon|text,x:number,y:number,w:number,h:number,r:number,fill:#RRGGBB|none,stroke:#RRGGBB|none,strokeWidth:number,rotation:number,points:[[x,y]],text:string,fontSize:number,fontWeight:normal|bold,anchor:start|middle|end,opacity:number}]}",
-          "Canvas is 1000 by 700 pixels, origin at top-left. rect uses x,y,w,h,r; circle uses x,y as center and r radius; ellipse uses x,y as center and w,h as radii; line uses x,y and x+w,y+h as its endpoints; polygon uses points with 3-12 coordinate pairs; text uses x,y and text.",
-          "Create 10-45 shapes, drawn from background to foreground. Use layered shapes and tasteful outlines, carefully balanced composition, clear silhouettes, rich details, colors and visual hierarchy. Coordinates must fit the canvas. Shapes may overlap naturally to form complex objects.",
-          "Use #RRGGBB colors or 'none'. Stroke width 0-18, opacity 0.1-1, rotation -180 to 180. Text must be concise and appear only when requested or required by the illustration. Don't add a title or user-interface outside the art.",
-          "When modifying a previous illustration, preserve the subject and layout and change only what the user requested. The previous illustration may be supplied as 2D shape data.",
-          "Return a genuinely attractive 2D illustration, not a wireframe, icon collection, storyboard, or 3D rendering unless those are specifically requested."
+          "You are CLASH 2D Vector Illustrator. Convert the user's request and conversation into a polished TWO-DIMENSIONAL vector illustration using editable SVG primitives. Never create 3D, meshes, cameras, or perspective.",
+          "Return exactly one JSON object matching the response schema. Do not use Markdown, comments, trailing commas, or extra text. All property names and string values must use double quotes.",
+          "Canvas: 1000 by 700 pixels, origin at top-left. rect uses x,y,w,h,r; circle uses x,y as center and r radius; ellipse uses x,y as center and w,h as radii; line uses x,y and x+w,y+h as endpoints; polygon uses points; text uses x,y and text.",
+          "Create 10-24 shapes from background to foreground. Use layered shapes, clear silhouettes, balanced composition, rich details, and tasteful colors. Keep all coordinates inside the canvas.",
+          "For every shape, include every schema field. Use 0 for unused numeric fields, an empty array for unused points, and an empty string for unused text. Use '#RRGGBB' or 'none' for fill and stroke. Use concise text only when requested. Do not add a title or interface inside the artwork.",
+          "When editing a previous illustration, preserve its subject and layout and only change what the user requested. Return an attractive finished illustration, not a wireframe or icon collection."
         ].join("\n");
+        const responseSchema = {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            background: { type: "string" },
+            shapes: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  type: { type: "string", enum: ["rect","circle","ellipse","line","polygon","text"] },
+                  x: { type: "number" },
+                  y: { type: "number" },
+                  w: { type: "number" },
+                  h: { type: "number" },
+                  r: { type: "number" },
+                  fill: { type: "string" },
+                  stroke: { type: "string" },
+                  strokeWidth: { type: "number" },
+                  rotation: { type: "number" },
+                  points: { type: "array", items: { type: "array", items: { type: "number" } } },
+                  text: { type: "string" },
+                  fontSize: { type: "number" },
+                  fontWeight: { type: "string", enum: ["normal","bold"] },
+                  anchor: { type: "string", enum: ["start","middle","end"] },
+                  opacity: { type: "number" }
+                },
+                required: ["type","x","y","w","h","r","fill","stroke","strokeWidth","rotation","points","text","fontSize","fontWeight","anchor","opacity"],
+                additionalProperties: false
+              }
+            }
+          },
+          required: ["title","background","shapes"],
+          additionalProperties: false
+        };
         const userContent = "Conversation context:\n" + context + "\n\nPrevious 2D illustration data:\n" + previousScene + "\n\nLatest request:\n" + prompt + "\n\nBuild the complete 2D vector illustration JSON now.";
         const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -113,17 +147,27 @@ export default {
           body: JSON.stringify({
             model: MODEL,
             messages: [{ role: "system", content: instruction }, { role: "user", content: userContent }],
-            temperature: 0.35,
-            max_tokens: 2600
+            temperature: 0.25,
+            reasoning_format: "hidden",
+            response_format: {
+              type: "json_schema",
+              json_schema: { name: "clash_vector_scene", strict: true, schema: responseSchema }
+            },
+            max_tokens: 3600
           })
         });
         const responseData = await upstream.json();
         if (!upstream.ok) throw new Error(String(responseData?.error?.message || "تعذر إنشاء الرسم عبر Groq.").slice(0, 420));
-        const raw = String(responseData?.choices?.[0]?.message?.content || "");
-        const first = raw.indexOf("{");
-        const last = raw.lastIndexOf("}");
-        if (first < 0 || last <= first) throw new Error("لم يرجع مخطط الرسم بصيغة JSON.");
-        const scene = JSON.parse(raw.slice(first, last + 1));
+        const choice = responseData?.choices?.[0];
+        if (choice?.finish_reason === "length") throw new Error("الرسم كبير ولم يكتمل الرد. جرّب وصفًا أقصر.");
+        const raw = String(choice?.message?.content || "").trim();
+        if (!raw) throw new Error("لم يرجع النموذج بيانات الرسم.");
+        let scene;
+        try {
+          scene = JSON.parse(raw);
+        } catch (parseError) {
+          throw new Error("وصلت بيانات الرسم بصيغة غير مكتملة. أعد المحاولة.");
+        }
         const allowed = new Set(["rect","circle","ellipse","line","polygon","text"]);
         const color = value => /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value) : "none";
         const clamp = (value,min,max,fallback=0) => {
