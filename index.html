@@ -786,23 +786,56 @@ function activateProject(id){
  if(busy)return;
  const project=projects.find(p=>p.id===id);if(!project)return;
  flushWorkspaceSave();
- currentProjectId=project.id;persistProjects();
+ currentProjectId=project.id;persistProjects();persistLastLocation();
  const latest=chats.filter(chat=>chat.projectId===project.id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
  closeChatDrawer();
  if(latest)openSavedConversation(latest.id,true);else startNewConversation(true);
  loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();renderProjectsList();renderChatList();
+}
+function renameProject(id){
+ if(busy)return;
+ const project=projects.find(item=>item.id===id);if(!project)return;
+ const answer=window.prompt('اكتب الاسم الجديد للمشروع:',project.name);
+ if(answer===null)return;
+ const name=String(answer).trim().slice(0,48);if(!name){window.alert('اكتب اسمًا صالحًا للمشروع.');return}
+ project.name=name;project.updatedAt=Date.now();persistProjects();persistLastLocation();updateWorkspaceProjectLabel();renderProjectsList();
+}
+function deleteProject(id){
+ if(busy)return;
+ const project=projects.find(item=>item.id===id);if(!project)return;
+ if(!window.confirm('هل أنت متأكد من حذف مشروع «'+project.name+'» وكل محادثاته وملف الكود المحفوظ فيه؟'))return;
+ flushWorkspaceSave();
+ const deletingActive=id===currentProjectId;
+ chats=chats.filter(chat=>chat.projectId!==id);
+ delete workspaceFiles['project:'+id];
+ try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chats));localStorage.setItem(WORKSPACE_FILES_KEY,JSON.stringify(workspaceFiles))}catch(error){}
+ projects=projects.filter(item=>item.id!==id);
+ if(deletingActive){
+  currentProjectId=null;
+  persistProjects();
+  history=[];currentChatId=null;titleResolvedForCurrent=false;titleRequestInFlight=false;
+  conversation.replaceChildren();
+  try{localStorage.removeItem(CURRENT_CHAT_KEY)}catch(error){}
+  startNewConversation(true);
+ }else{persistProjects();persistLastLocation()}
+ renderProjectsList();renderChatList();updateWorkspaceProjectLabel();updateWorkspaceMobileButton();
 }
 function renderProjectsList(){
  if(!projectList)return;
  projectList.replaceChildren();
  if(!projects.length){const empty=document.createElement('div');empty.className='project-list-empty';empty.textContent='مشاريعك الجديدة هتظهر هنا.';projectList.append(empty);return}
  projects.slice().sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)).forEach(project=>{
+  const row=document.createElement('div');row.className='project-entry-wrap';
   const button=document.createElement('button');button.type='button';button.className='project-entry'+(project.id===currentProjectId?' active':'');button.title=project.name;button.disabled=busy;
   const icon=document.createElement('span');icon.className='project-entry-icon';icon.textContent='▱';
   const name=document.createElement('span');name.className='project-entry-name';name.textContent=project.name;
   button.append(icon,name);
   if(project.id===currentProjectId){const check=document.createElement('span');check.className='project-entry-check';check.textContent='✓';button.append(check)}
-  button.addEventListener('click',()=>activateProject(project.id));projectList.append(button);
+  button.addEventListener('click',()=>activateProject(project.id));
+  const actions=document.createElement('div');actions.className='project-entry-actions';
+  const edit=document.createElement('button');edit.type='button';edit.className='project-entry-action';edit.textContent='✎';edit.title='تعديل اسم المشروع';edit.setAttribute('aria-label','تعديل اسم '+project.name);edit.disabled=busy;edit.addEventListener('click',()=>renameProject(project.id));
+  const remove=document.createElement('button');remove.type='button';remove.className='project-entry-action delete';remove.textContent='×';remove.title='حذف المشروع';remove.setAttribute('aria-label','حذف '+project.name);remove.disabled=busy;remove.addEventListener('click',()=>deleteProject(project.id));
+  actions.append(edit,remove);row.append(button,actions);projectList.append(row);
  });
 }
 function openProjectCreate(){
@@ -907,6 +940,7 @@ function persistCurrentConversation(){
    localStorage.setItem(CURRENT_CHAT_KEY,currentChatId);
   }catch(secondError){}
  }
+ persistLastLocation();
  renderChatList();
 }
 function pushHistory(entry,options={}){
@@ -1016,7 +1050,8 @@ function openSavedConversation(id,skipWorkspaceFlush=false){
  lastPhotoFile=null;imageAttachment=null;pendingAttachments=[];renderAttachmentChips();
  writing.value='';closeChatDrawer();
  try{localStorage.setItem(CURRENT_CHAT_KEY,currentChatId)}catch(error){}
- renderChatList();update();loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();conversation.scrollTop=Number.isFinite(Number(chat.scrollTop))?Math.max(0,Number(chat.scrollTop)):conversation.scrollHeight;
+ persistLastLocation();
+ renderChatList();update();loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();requestAnimationFrame(()=>scrollConversationToBottom(false));
 }
 function startNewConversation(skipWorkspaceFlush=false){
  if(busy)return;
@@ -1028,6 +1063,7 @@ function startNewConversation(skipWorkspaceFlush=false){
  displayedImageFile=null;photoAttachmentThumb.removeAttribute('src');photoAttachmentName.textContent='صورة';
  writing.value='';conversation.replaceChildren();renderAttachmentChips();closeChatDrawer();update();
  try{localStorage.removeItem(CURRENT_CHAT_KEY)}catch(error){}
+ persistLastLocation();
  if(!currentProjectId)setWorkspaceCode('','html',false);else loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();
  renderChatList();writing.focus();
 }
@@ -1036,15 +1072,34 @@ function initializeChatManager(){
   const saved=JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)||'[]');
   if(Array.isArray(saved))chats=saved.filter(item=>item&&typeof item.id==='string'&&Array.isArray(item.history)).slice(0,25);
  }catch(error){chats=[]}
- let wanted=null;try{wanted=localStorage.getItem(CURRENT_CHAT_KEY)}catch(error){}
- const selected=chats.find(item=>item.id===wanted)||chats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+ let lastLocation=null,hasLastLocation=false,legacyChatId=null;
+ try{lastLocation=JSON.parse(localStorage.getItem(LAST_LOCATION_KEY)||'null');hasLastLocation=!!(lastLocation&&typeof lastLocation==='object')}catch(error){}
+ try{legacyChatId=localStorage.getItem(CURRENT_CHAT_KEY)}catch(error){}
+ let savedProjectId=projects.some(project=>project.id===lastLocation?.projectId)?lastLocation.projectId:null;
+ if(!savedProjectId&&projects.some(project=>project.id===currentProjectId))savedProjectId=currentProjectId;
+ let selected=null;
+ const preferredChatId=typeof lastLocation?.chatId==='string'?lastLocation.chatId:legacyChatId;
+ if(preferredChatId)selected=chats.find(chat=>chat.id===preferredChatId)||null;
+ if(savedProjectId&&selected&&selected.projectId!==savedProjectId)selected=null;
+ if(!selected&&savedProjectId){
+  selected=chats.filter(chat=>chat.projectId===savedProjectId).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]||null;
+ }
+ if(!selected&&!savedProjectId&&!hasLastLocation){
+  selected=chats.find(chat=>chat.id===legacyChatId)||chats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]||null;
+ }
  if(selected){
-  currentChatId=selected.id;currentProjectId=selected.projectId||null;persistProjects();history=selected.history.slice();titleResolvedForCurrent=selected.titleMode!=='pending';titleRequestInFlight=false;conversation.innerHTML=selected.html||'';
+  currentChatId=selected.id;currentProjectId=selected.projectId||null;history=selected.history.slice();titleResolvedForCurrent=selected.titleMode!=='pending';titleRequestInFlight=false;conversation.innerHTML=selected.html||'';
   if(!selected.html)renderSavedHistoryFallback(history);
   try{localStorage.setItem(CURRENT_CHAT_KEY,currentChatId)}catch(error){}
-  requestAnimationFrame(()=>{const savedTop=Number(selected.scrollTop);conversation.scrollTop=Number.isFinite(savedTop)&&savedTop>0?savedTop:conversation.scrollHeight;});
+ }else{
+  currentChatId=null;history=[];titleResolvedForCurrent=false;titleRequestInFlight=false;conversation.replaceChildren();
+  try{localStorage.removeItem(CURRENT_CHAT_KEY)}catch(error){}
+  if(savedProjectId)currentProjectId=savedProjectId;
+  else if(hasLastLocation)currentProjectId=null;
  }
+ persistProjects();persistLastLocation();
  renderChatList();loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();
+ requestAnimationFrame(()=>scrollConversationToBottom(false));
 }
 menuButton.addEventListener('click',()=>chatDrawer.classList.contains('open')?closeChatDrawer():openChatDrawer());
 drawerClose.addEventListener('click',closeChatDrawer);
@@ -1054,6 +1109,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&chatDrawer.
 window.addEventListener('pagehide',persistCurrentConversation);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistCurrentConversation()});
 conversation.addEventListener("scroll",()=>{
+ refreshScrollBottomButton();
  if(!currentChatId)return;
  if(resumeScrollTimer)clearTimeout(resumeScrollTimer);
  resumeScrollTimer=setTimeout(()=>{
@@ -1085,6 +1141,7 @@ function update(){
   }
  }
  if(chatDrawer.classList.contains('open'))renderChatList();
+ refreshScrollBottomButton();
 }
 function renderAttachmentChips(){attachmentChips.replaceChildren();attachmentChips.hidden=!pendingAttachments.length;pendingAttachments.forEach((file,index)=>{const chip=document.createElement('div');chip.className='attachment-chip';const label=document.createElement('span');label.textContent=file.name;const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='×';remove.setAttribute('aria-label','إزالة المرفق');remove.addEventListener('click',()=>{pendingAttachments.splice(index,1);renderAttachmentChips();update()});chip.append(label,remove);attachmentChips.append(chip)})}
 async function readPickedFiles(files){
@@ -1730,6 +1787,7 @@ previewOverlay.addEventListener('click',event=>{if(event.target===previewOverlay
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&previewOverlay.classList.contains('open'))closePreview()});
 previewDownload.addEventListener('click',()=>{if(currentPreview){const ext=fileExtensionForLanguage(currentPreview.language);downloadSource(currentPreview.source,'clash-preview.'+ext)}});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+scrollBottomButton.addEventListener('click',()=>scrollConversationToBottom(true));
 newProjectButton.addEventListener('click',openProjectCreate);
 projectCreateCancel.addEventListener('click',closeProjectCreate);
 projectCreateOverlay.addEventListener('click',event=>{if(event.target===projectCreateOverlay)closeProjectCreate()});
