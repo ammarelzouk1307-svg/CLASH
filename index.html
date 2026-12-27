@@ -208,7 +208,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .photo-bubble-actions button:hover{border-color:#72cbd5}
 .photo-edited-preview{display:block;width:min(420px,100%);max-height:420px;object-fit:contain;border-radius:12px;margin-top:9px;border:1px solid #303030;background:#080808}
 
-/* CLASH AI geometric image prototype */
+/* CLASH AI photorealistic image generation */
 .clash-image-card{width:100%;margin:12px 0 8px;border:1px solid #343434;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#171717,#0b0b0b);box-shadow:0 14px 35px #0007}
 .clash-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #303030}
 .clash-image-head strong{font-size:13px;color:#f2f2f2}.clash-image-head span{font-size:10px;color:#aaa;letter-spacing:.7px}
@@ -812,7 +812,7 @@ let projects=[],currentProjectId=null,workspaceFiles={},workspaceSource='',works
 let imageAttachment=null,lastPhotoFile=null,photoThumbUrl=null,displayedImageFile=null;
 let visionProcessor=null,visionModel=null,visionLibrary=null,visionLoadPromise=null;
 let photoEditorFile=null,photoEditorUrl=null,lamaRuntime=null,lamaSession=null,lamaSessionPromise=null,photoMaskDrawing=false,photoLastPointer=null;
-let lastSceneData=null;
+let lastSceneData=null;\ntry{const savedPhoto=JSON.parse(localStorage.getItem('clash_last_photo_scene_v1')||'null');if(savedPhoto&&savedPhoto.imageUrl)lastSceneData=savedPhoto;}catch(error){}
 try{const savedScene=JSON.parse(localStorage.getItem('clash_last_scene_v2')||'null');if(savedScene&&Array.isArray(savedScene.shapes))lastSceneData=savedScene;}catch(error){}
 let lastGeneratedImage=null,lastReferenceImage=null,lastImagePrompt='';
 try{
@@ -2269,30 +2269,43 @@ async function exportVectorPng(svgCode){
  }finally{URL.revokeObjectURL(sourceUrl)}
 }
 async function clashGenerateImage(prompt,reply,isEdit,options={}){
- reply.textContent=options.append?'جارٍ تجهيز الصورة '+(options.index||2)+'...':'جارٍ تجهيز صورتك...';
  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
- const response=await fetch(base+'/scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,messages:history.slice(-14),previousScene:isEdit?lastSceneData:null})});
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||'تعذر فهم الرسم.');
- if(!data.scene||!Array.isArray(data.scene.shapes))throw new Error('لم يصل مخطط رسم ثنائي الأبعاد صالح.');
- reply.textContent='الصورة قربت تجهز...';
- const rendered=clashRenderScene(data.scene);
- lastSceneData=data.scene;try{localStorage.setItem('clash_last_scene_v2',JSON.stringify(lastSceneData));}catch(error){}
+ const setStatus=(message)=>{reply.textContent=message;};
+ setStatus(options.append?'جارٍ إرسال طلب الصورة '+(options.index||2)+'...':'جارٍ إرسال طلب إنشاء الصورة...');
+ const submit=await fetch(base+'/scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(prompt||'').slice(0,2400),isEdit:!!isEdit,previousImageUrl:lastSceneData?.imageUrl||''})});
+ const submitted=await submit.json().catch(()=>({}));
+ if(!submit.ok||!submitted.requestId)throw new Error(submitted.error||'خدمة إنشاء الصور غير متاحة حاليًا.');
+ const requestId=String(submitted.requestId);
+ let result=null;
+ for(let attempt=0;attempt<90;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,3000));
+  const checkResponse=await fetch(base+'/scene-status?id='+encodeURIComponent(requestId),{cache:'no-store'});
+  const check=await checkResponse.json().catch(()=>({}));
+  if(!checkResponse.ok)throw new Error(check.error||'تعذر متابعة إنشاء الصورة.');
+  if(check.done&&check.imageUrl){result=check;break;}
+  if(check.faulted)throw new Error(check.error||'تعذر إكمال إنشاء الصورة.');
+  const seconds=Number(check.waitTime||0);
+  const queue=Number(check.queuePosition||0);
+  setStatus('جاري إنشاء صورتك الواقعية... '+(queue>0?'ترتيب الانتظار: '+queue:seconds>0?'الوقت المتوقع: '+Math.ceil(seconds)+' ثانية':'يتم تجهيز الصورة الآن')+' · '+Math.min(attempt+1,90)+'/90');
+ }
+ if(!result)throw new Error('الطلب أخذ وقتًا أطول من المتوقع بسبب ضغط الخدمة. جرّب مرة أخرى بعد قليل.');
+ lastSceneData={type:'photorealistic',imageUrl:result.imageUrl,prompt:String(prompt||'')};
+ try{localStorage.setItem('clash_last_photo_scene_v1',JSON.stringify(lastSceneData));}catch(error){}
  if(!options.append)reply.replaceChildren();
- if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تحديث الصورة مع الحفاظ على فكرتها الأساسية.':'تم إنشاء الصورة بنجاح.';reply.append(intro);}
+ if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم إنشاء نسخة معدّلة من الصورة.':'تم إنشاء الصورة الواقعية بنجاح.';reply.append(intro);}
  const card=document.createElement('div');card.className='clash-image-card';
  const head=document.createElement('div');head.className='clash-image-head';
- const title=document.createElement('strong');title.textContent=String(data.scene.title||'CLASH · صورة جديدة');
+ const title=document.createElement('strong');title.textContent=String(prompt||'صورة جديدة').replace(/\s+/g,' ').slice(0,58)||'صورة جديدة';
  const tag=document.createElement('span');tag.textContent='CLASH IMAGE';head.append(title,tag);
- const image=document.createElement('img');image.className='clash-image-art';image.alt='صورة أنشأها CLASH';image.src=rendered.url;
- const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='الصورة جاهزة. يمكنك تكبيرها أو تحميلها.';
+ const image=document.createElement('img');image.className='clash-image-art';image.alt='صورة واقعية أنشأها CLASH';image.loading='eager';image.src=result.imageUrl;
+ image.addEventListener('error',()=>{meta.textContent='الصورة اتولدت لكن رابط العرض انتهت صلاحيته. جرّب إنشاءها مرة أخرى.';});
+ const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='الصورة جاهزة. يمكنك تكبيرها أو تحميلها. قد يختلف وقت الإنشاء حسب توفر المتطوعين.';
  const actions=document.createElement('div');actions.className='clash-image-actions';
- const downloadPng=document.createElement('button');downloadPng.type='button';downloadPng.textContent='تحميل الصورة';
- downloadPng.addEventListener('click',async()=>{downloadPng.disabled=true;downloadPng.textContent='جارٍ التجهيز...';try{await exportVectorPng(rendered.svg)}catch(error){alert(error.message)}finally{downloadPng.disabled=false;downloadPng.textContent='تحميل الصورة'}});
- actions.append(downloadPng);card.append(head,image,meta,actions);reply.append(card);
- return isEdit?'تم تحديث الصورة.':'تم إنشاء الصورة.';
+ const download=document.createElement('button');download.type='button';download.textContent='تحميل الصورة';
+ download.addEventListener('click',async()=>{download.disabled=true;download.textContent='جارٍ التحميل...';try{const response=await fetch(base+'/scene-image?url='+encodeURIComponent(result.imageUrl));if(!response.ok)throw new Error('تعذر تنزيل الصورة');const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download='CLASH-realistic-image.webp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),2000);}catch(error){window.open(result.imageUrl,'_blank','noopener');}finally{download.disabled=false;download.textContent='تحميل الصورة';}});
+ actions.append(download);card.append(head,image,meta,actions);reply.append(card);
+ return isEdit?'تم إنشاء نسخة معدّلة من الصورة.':'تم إنشاء الصورة الواقعية.';
 }
-
 function unlockVoicePlayback(){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;try{if(!voicePlaybackContext||voicePlaybackContext.state==='closed')voicePlaybackContext=new AudioCtx();if(voicePlaybackContext.state==='suspended')voicePlaybackContext.resume().catch(()=>{})}catch(error){}}
 function voiceOutputIsActive(){return voiceBrowserFallback?('speechSynthesis'in window&&speechSynthesis.speaking):(voicePlaybackActive||!!(voiceAudioPlayer&&!voiceAudioPlayer.paused&&!voiceAudioPlayer.ended))}
 function stopVoicePlayback(){if(voiceTtsController){voiceTtsController.abort();voiceTtsController=null}if('speechSynthesis'in window)speechSynthesis.cancel();voiceBrowserFallback=false;if(voicePlaybackSource){const source=voicePlaybackSource;voicePlaybackSource=null;source.onended=null;try{source.stop()}catch(error){}try{source.disconnect()}catch(error){}}voicePlaybackActive=false;if(voiceAudioPlayer){try{voiceAudioPlayer.pause();voiceAudioPlayer.removeAttribute('src');voiceAudioPlayer.load()}catch(error){}voiceAudioPlayer=null}if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}}
@@ -2566,7 +2579,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
   const imageEdit=!files.length&&clashWantsImageEdit(text);
  const makeImage=!files.length&&(clashWantsImage(text)||imageEdit);
  if(makeImage){
-  busy=true;update();const imageReply=addLine('ai','جارٍ بناء المشهد...');
+  busy=true;update();const imageReply=addLine('ai','جارٍ تجهيز الصورة الواقعية...');
   try{const imageCount=imageEdit?1:clashRequestedImageCount(text);let resultText='';for(let imageIndex=0;imageIndex<imageCount;imageIndex++){const variation=imageCount>1?'\n\nأنشئ نسخة مستقلة مختلفة بصريًا عن الصور السابقة. الصورة رقم '+(imageIndex+1)+' من '+imageCount+'. غيّر التكوين والألوان وتوزيع العناصر مع الحفاظ على الفكرة الأساسية.':'';resultText=await clashGenerateImage(text+variation,imageReply,imageEdit,{append:imageIndex>0,index:imageIndex+1});}if(imageCount>1){const note=document.createElement('div');note.className='clash-image-meta';note.textContent='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';imageReply.append(note);resultText='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';}pushHistory({role:'assistant',content:resultText});}
   catch(error){imageReply.textContent='ماقدرتش أكمّل إنشاء الصورة المرة دي. جرّب تاني أو اكتب وصفًا أبسط شوية.';imageReply.style.color='#d99';pushHistory({role:'assistant',content:'تعذر إكمال إنشاء الصورة. جرّب مرة أخرى.'});}
   finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false);}
