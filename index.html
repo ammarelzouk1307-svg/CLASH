@@ -221,7 +221,7 @@ function guessCodeLanguage(source,provided=''){
   if(/(^|\n)\s*(#include|int main\s*\(|using namespace std)/m.test(s))return 'cpp';
   if(/(^|\n)\s*(@media|@import|[.#]?[\w*-]+(?:\s+[.#]?[\w*-]+)*\s*\{)[\s\S]*?\b(color|margin|padding|display|background|font-size)\s*:/m.test(s))return 'css';
   if(/(^|\n)\s*(const |let |var |function |async function |export |import .* from |document\.|console\.|=>)/m.test(s))return 'javascript';
-  if(/(^|\n)\s*(echo |#!/|npm |node |python )/m.test(s))return 'bash';
+  if(/(^|\n)\s*(echo |#!|npm |node |python )/m.test(s))return 'bash';
   return 'code';
 }
 function detectBareCodeBlock(text){
