@@ -21,8 +21,8 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:100svh;overflow:hi
 @keyframes underlineIn{to{width:84px}}
 .center{position:absolute;top:50%;left:50%;width:min(680px,calc(100% - 36px));transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:top .65s cubic-bezier(.2,.75,.2,1),transform .65s cubic-bezier(.2,.75,.2,1),width .3s}
 .prompt{font-size:clamp(19px,4vw,27px);font-weight:400;letter-spacing:-.5px;color:#777;margin-bottom:25px;transition:opacity .3s,transform .4s}
-.input-wrap{width:100%;position:relative;display:flex;align-items:flex-end;gap:11px;padding:9px 10px 9px 18px;border:1px solid #3a3a3a;border-radius:27px;background:linear-gradient(155deg,#232323 0%,#1a1a1a 48%,#151515 100%);box-shadow:0 12px 38px #0009,inset 0 1px 0 #ffffff0d,inset 0 -1px 0 #0008;transition:border-color .25s,background .25s,box-shadow .25s}
-.input-wrap:focus-within{border-color:#555;background:linear-gradient(155deg,#262626 0%,#1c1c1c 48%,#161616 100%);box-shadow:0 14px 42px #000a,0 0 0 2px #ffffff08,inset 0 1px 0 #ffffff10}
+.input-wrap{width:100%;position:relative;display:flex;align-items:flex-end;gap:11px;padding:9px 10px 9px 18px;border:1px solid #3a3a3a;border-radius:27px;background:linear-gradient(155deg,#242424 0%,#1d1d1d 48%,#191919 100%);box-shadow:0 12px 38px #0009,inset 0 1px 0 #ffffff0d,inset 0 -1px 0 #0008;transition:border-color .25s,background .25s,box-shadow .25s}
+.input-wrap:focus-within{border-color:#555;background:linear-gradient(155deg,#292929 0%,#202020 48%,#1b1b1b 100%);box-shadow:0 14px 42px #000a,0 0 0 2px #ffffff08,inset 0 1px 0 #ffffff10}
 textarea{display:block;flex:1;min-width:0;width:100%;height:45px;min-height:45px;max-height:170px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#f5f5f5;padding:11px 2px;font:400 16px/1.55 Inter,"Segoe UI",Arial,sans-serif;caret-color:white;scrollbar-width:none}
 textarea::-webkit-scrollbar{display:none}
 textarea::placeholder{color:#858585}
@@ -41,6 +41,21 @@ textarea::placeholder{color:#858585}
 .app.has-chat .conversation{display:block}
 .line{display:flex;flex-direction:column;gap:7px;margin:0 0 20px;animation:appear .3s ease both}
 .line.user{align-items:flex-start}.line.ai{align-items:flex-end}
+.attachment-chips{display:flex;flex-wrap:wrap;gap:7px;width:100%;padding:2px 3px 7px}
+.attachment-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 9px;border:1px solid #3b3b3b;border-radius:9px;background:#252525;color:#d7d7d7;font-size:11px}
+.attachment-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.attachment-remove{border:0;background:transparent;color:#aaa;padding:0 2px;font-size:16px;line-height:1;cursor:pointer}
+.attach-button{flex:none;width:34px;height:38px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#aaa;cursor:pointer;transition:background .2s,color .2s}
+.attach-button:hover{background:#343434;color:#fff}
+.attach-button svg{width:20px;height:20px}
+.input-wrap{flex-wrap:wrap;position:relative;background:linear-gradient(155deg,#242424 0%,#1d1d1d 48%,#191919 100%)}
+.input-wrap textarea{order:2}
+.attach-button{order:1}
+.send-button{order:3}
+.attachment-chips{order:0}
+.file-hint{font-size:11px;color:#999;margin:0 0 9px}
+.line.user .bubble .user-attachments{display:block;margin-top:5px;color:#aaa;font-size:12px}
+
 .line .tag{font-size:10px;letter-spacing:1px;color:#626262}
 .line .bubble{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:15px;color:#eee;background:transparent;border:0;border-radius:0;padding:0}
 .line.user .bubble{display:inline-block;background:#171717;border:1px solid #333;border-radius:15px;padding:11px 15px}
@@ -53,8 +68,29 @@ textarea::placeholder{color:#858585}
 .line.ai .bubble .reply-list li{padding-inline-start:3px;margin:3px 0}
 .inline-code{padding:2px 6px;border-radius:5px;background:#202020;border:1px solid #333;color:#e5e5e5;font:13px ui-monospace,Consolas,monospace}
 .code-card{width:100%;min-width:0;margin:10px 0;border:1px solid #303030;border-radius:13px;overflow:hidden;background:#070707}
-.code-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 11px;background:linear-gradient(90deg,#171717,#101010);border-bottom:1px solid #292929}
+.code-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 11px;background:linear-gradient(90deg,#171717,#101010);border-bottom:1px solid #292929}
 .code-lang{font-size:10px;letter-spacing:1.2px;color:#aaa;text-transform:uppercase}
+.code-tools{display:flex;align-items:center;gap:7px}
+.code-card.collapsed pre{max-height:190px;overflow:hidden}
+.code-card pre{transition:max-height .25s ease}
+.code-foot{display:flex;justify-content:center;padding:7px 10px;border-top:1px solid #252525;background:#0c0c0c}
+.code-more{border:0;background:transparent;color:#a7a7a7;font-size:12px;padding:4px 12px;cursor:pointer}
+.code-more:hover{color:#fff}
+.code-run{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid #3b3b3b;border-radius:9px;background:#252525;color:#ddd;font-size:11px;cursor:pointer}
+.code-run:hover{background:#333;border-color:#555;color:#fff}
+.code-run svg{width:14px;height:14px}
+.preview-overlay{position:fixed;inset:0;z-index:100;background:#000c;display:none;align-items:center;justify-content:center;padding:18px}
+.preview-overlay.open{display:flex}
+.preview-dialog{width:min(940px,100%);height:min(720px,calc(100dvh - 36px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #3b3b3b;border-radius:18px;background:#111;box-shadow:0 24px 90px #000c}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;background:#191919;border-bottom:1px solid #303030}
+.preview-title{font-size:13px;color:#eee;font-weight:600}
+.preview-actions{display:flex;gap:8px}
+.preview-download,.preview-close{height:34px;padding:0 12px;border:1px solid #414141;border-radius:9px;background:#292929;color:#eee;font-size:12px;cursor:pointer}
+.preview-download:hover,.preview-close:hover{background:#383838}
+.preview-frame-wrap{position:relative;flex:1;min-height:0;background:#fff}
+.preview-frame{width:100%;height:100%;border:0;background:#fff}
+.preview-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:#ddd;background:#111;line-height:1.8}
+body.preview-open{overflow:hidden}
 .code-copy,.assistant-copy{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid #393939;border-radius:9px;background:#202020;color:#bdbdbd;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
 .code-copy svg,.assistant-copy svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .code-copy:hover,.assistant-copy:hover{background:#303030;border-color:#555;color:#fff}
@@ -78,7 +114,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .install-button svg{width:14px;height:14px}
 [hidden]{display:none!important}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(max-width:600px){.center{width:calc(100% - 28px)}.app.writing .center{bottom:14px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:10px 3px}.input-wrap{padding:7px 8px 7px 13px;border-radius:23px}.send-button{width:38px;height:38px}.conversation{top:8%;bottom:82px;width:calc(100% - 28px);max-height:none}}
+@media(max-width:600px){.preview-overlay{padding:8px}.preview-dialog{height:calc(100dvh - 16px);border-radius:13px}.preview-head{padding:9px 10px}.preview-download,.preview-close{height:32px;padding:0 9px}.code-run{padding:0 8px}.code-tools{gap:5px}.attachment-chip span{max-width:160px}.center{width:calc(100% - 28px)}.app.writing .center{bottom:14px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:10px 3px}.input-wrap{padding:7px 8px 7px 13px;border-radius:23px}.send-button{width:38px;height:38px}.conversation{top:8%;bottom:82px;width:calc(100% - 28px);max-height:none}}
 @media(prefers-reduced-motion:reduce){.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after,.line{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 110px);transform:none}.brand-rest{left:calc(50% - 55px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
 </style>
 </head>
@@ -89,6 +125,11 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <div class="brand" aria-label="CLASH"><span class="brand-b">C</span><span class="brand-rest">LASH</span></div>
 <div class="prompt">What’s on your mind?</div>
 <div class="input-wrap">
+<div class="attachment-chips" id="attachmentChips" hidden></div>
+<button class="attach-button" id="attachButton" type="button" aria-label="إرفاق ملف" title="إرفاق ملف">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+<input id="fileInput" type="file" multiple hidden accept=".txt,.md,.html,.htm,.css,.js,.mjs,.json,.py,.csv,.xml,.yaml,.yml,.log,.sql,.java,.c,.cpp,.h,.sh">
 <textarea id="writing" aria-label="اكتب رسالتك" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
 <button class="send-button" id="sendButton" type="button" aria-label="إرسال" title="إرسال">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
@@ -97,12 +138,41 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <div class="hint">A QUIET SPACE FOR YOUR THOUGHTS</div>
 </section>
 <section class="conversation" id="conversation" aria-live="polite"></section>
+<div class="preview-overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-label="معاينة الكود">
+<div class="preview-dialog">
+<div class="preview-head">
+<div class="preview-title" id="previewTitle">معاينة الكود</div>
+<div class="preview-actions">
+<button class="preview-download" id="previewDownload" type="button">تحميل الملف</button>
+<button class="preview-close" id="previewClose" type="button" aria-label="إغلاق">إغلاق</button>
+</div>
+</div>
+<div class="preview-frame-wrap">
+<iframe class="preview-frame" id="previewFrame" sandbox="allow-scripts" title="معاينة الكود"></iframe>
+<div class="preview-note" id="previewNote" hidden></div>
+</div>
+</div>
+</div>
 </div>
 <script>
 const WORKER_URL=window.location.origin;
-const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton');
-let history=[],busy=false;
-function update(){const hasText=writing.value.trim().length>0||history.length>0;app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);writing.style.height='44px';writing.style.height=Math.max(44,Math.min(writing.scrollHeight,170))+'px';sendButton.disabled=!writing.value.trim()||busy}
+const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
+const previewOverlay=document.getElementById('previewOverlay'),previewFrame=document.getElementById('previewFrame'),previewNote=document.getElementById('previewNote'),previewTitle=document.getElementById('previewTitle'),previewDownload=document.getElementById('previewDownload'),previewClose=document.getElementById('previewClose');
+let history=[],busy=false,pendingAttachments=[],currentPreview=null;
+function update(){const hasText=writing.value.trim().length>0||pendingAttachments.length>0||history.length>0;app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);writing.style.height='45px';writing.style.height=Math.max(45,Math.min(writing.scrollHeight,170))+'px';sendButton.disabled=(!writing.value.trim()&&!pendingAttachments.length)||busy}
+function renderAttachmentChips(){attachmentChips.replaceChildren();attachmentChips.hidden=!pendingAttachments.length;pendingAttachments.forEach((file,index)=>{const chip=document.createElement('div');chip.className='attachment-chip';const label=document.createElement('span');label.textContent=file.name;const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='×';remove.setAttribute('aria-label','إزالة المرفق');remove.addEventListener('click',()=>{pendingAttachments.splice(index,1);renderAttachmentChips();update()});chip.append(label,remove);attachmentChips.append(chip)})}
+async function readPickedFiles(files){for(const file of files){if(pendingAttachments.length>=3){alert('يمكن إرفاق 3 ملفات كحد أقصى في الرسالة الواحدة.');break}if(file.size>256*1024){alert('الملف كبير جدًا. الحد الأقصى 256 كيلوبايت لكل ملف.');continue}try{const content=await file.text();const already=pendingAttachments.some(item=>item.name===file.name);if(!already)pendingAttachments.push({name:file.name,content,ext:(file.name.split('.').pop()||'txt').toLowerCase()})}catch(error){alert('تعذرت قراءة الملف: '+file.name)}}renderAttachmentChips();update()}
+function fileExtensionForLanguage(language){const map={html:'html',htm:'html',css:'css',js:'js',javascript:'js',mjs:'mjs',typescript:'ts',ts:'ts',tsx:'tsx',jsx:'jsx',python:'py',py:'py',json:'json',xml:'xml',sql:'sql',java:'java',c:'c',cpp:'cpp',bash:'sh',sh:'sh',markdown:'md',md:'md',yaml:'yaml',yml:'yaml',text:'txt',plaintext:'txt'};return map[language.toLowerCase()]||'txt'}
+function downloadSource(source,filename){const blob=new Blob([source],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function makePreviewDocument(source,language){const lang=language.toLowerCase();let kind=lang;
+if(!kind||kind==='code'||kind==='text')kind=/<!doctype html|<html[\s>]/i.test(source)?'html':(/^[\s\S]*[{;][\s\S]*$/m.test(source)&&/\b(color|margin|padding|display|background|font-size)\s*:/.test(source)?'css':'js');
+if(['html','htm'].includes(kind)){const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';return {kind:'html',runnable:true,document:/<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,match=>match+csp):'<!doctype html><html><head>'+csp+'</head><body>'+source+'</body></html>'}}
+if(kind==='css'){return {kind:'css',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>'+source+'</style></head><body style="font-family:Arial;padding:24px"><h2>معاينة CSS</h2><p>غيّر المحددات في الكود لرؤية تأثيرها على هذه الصفحة.</p><button>زر تجريبي</button><div class="sample">عنصر تجريبي</div></body></html>'}}
+if(['js','javascript','mjs'].includes(kind)){const safe=source.replace(/<\/script/gi,'<\\/script');return {kind:'js',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'"></head><body style="font-family:Arial;padding:24px"><h2>معاينة JavaScript</h2><div id="app">تم تشغيل الكود.</div><script>'+safe+'<\\/script></body></html>'}}
+return {kind,runnable:false,document:''}}
+function showPreview(source,language){currentPreview={source,language};const preview=makePreviewDocument(source,language);previewTitle.textContent='معاينة '+(language||'الكود');previewNote.hidden=preview.runnable;previewFrame.hidden=!preview.runnable;previewFrame.srcdoc=preview.runnable?preview.document:'';previewNote.textContent=preview.runnable?'':'المعاينة المباشرة متاحة حاليًا لأكواد HTML وCSS وJavaScript. تقدر تحمّل الملف من الزر بالأعلى.';previewOverlay.classList.add('open');document.body.classList.add('preview-open')}
+function closePreview(){previewOverlay.classList.remove('open');document.body.classList.remove('preview-open');previewFrame.srcdoc='';currentPreview=null}
+
 function addLine(role,text){app.classList.add('has-chat');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);conversation.scrollTop=conversation.scrollHeight;return bubble}
 function appendInlineFormatted(parent,text){
   const tokenPattern=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
@@ -146,15 +216,17 @@ function renderAssistantReply(target,text){
   while((match=pattern.exec(text))!==null){
     found=true;
     if(match.index>last)renderFormattedText(target,text.slice(last,match.index));
-    const language=(match[1]||'code').trim()||'code';
-    const source=match[2].replace(/\r?\n$/,'');
+    const language=(match[1]||'code').trim()||'code',source=match[2].replace(/\r?\n$/,'');
     const card=document.createElement('div');card.className='code-card';
     const head=document.createElement('div');head.className='code-head';
     const label=document.createElement('span');label.className='code-lang';label.textContent=language;
-    const copy=createCopyButton(source,'code-copy','نسخ الكود');
-    head.append(label,copy);
-    const pre=document.createElement('pre');const code=document.createElement('code');code.textContent=source;pre.append(code);
-    card.append(head,pre);target.append(card);last=pattern.lastIndex;
+    const tools=document.createElement('div');tools.className='code-tools';
+    const run=document.createElement('button');run.type='button';run.className='code-run';run.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7z"/></svg><span>معاينة</span>';run.addEventListener('click',()=>showPreview(source,language));
+    const copy=createCopyButton(source,'code-copy','نسخ الكود');tools.append(run,copy);head.append(label,tools);
+    const pre=document.createElement('pre');const code=document.createElement('code');code.textContent=source;pre.append(code);card.append(head,pre);
+    const lineCount=source.split('\n').length;
+    if(lineCount>7||source.length>650){card.classList.add('collapsed');const foot=document.createElement('div');foot.className='code-foot';const more=document.createElement('button');more.type='button';more.className='code-more';more.textContent='عرض المزيد';more.addEventListener('click',()=>{const collapsed=card.classList.toggle('collapsed');more.textContent=collapsed?'عرض المزيد':'عرض أقل'});foot.append(more);card.append(foot)}
+    target.append(card);last=pattern.lastIndex;
   }
   if(!found){renderFormattedText(target,text);return}
   if(last<text.length)renderFormattedText(target,text.slice(last));
@@ -186,8 +258,18 @@ function addAssistantCopy(line,text){
   const actions=document.createElement('div');actions.className='assistant-actions';
   actions.append(createCopyButton(text,'assistant-copy','نسخ الرد'));line.append(actions);
 }
-async function send(){const text=writing.value.trim();if(!text||busy)return;writing.value='';update();addLine('user',text);history.push({role:'user',content:text});update();busy=true;update();const reply=addLine('ai','جاري التفكير...');try{if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');const response=await fetch(WORKER_URL.replace(/\/$/, '')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');history.push({role:'assistant',content:data.reply||''})}catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99'}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}}
+async function send(){const text=writing.value.trim();if((!text&&!pendingAttachments.length)||busy)return;
+const files=pendingAttachments.slice();const displayText=[text,files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
+const attachmentText=files.map(file=>'\n\n[محتوى الملف المرفق: '+file.name+']\n```'+file.ext+'\n'+file.content.slice(0,10000)+'\n```').join('');
+const requestText=(text||'من فضلك راجع الملفات المرفقة.')+attachmentText;
+writing.value='';pendingAttachments=[];renderAttachmentChips();update();addLine('user',displayText);history.push({role:'user',content:requestText});update();busy=true;update();const reply=addLine('ai','جاري التفكير...');try{if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');const response=await fetch(WORKER_URL.replace(/\/$/, '')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');history.push({role:'assistant',content:data.reply||''})}catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99'}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}}
 sendButton.addEventListener('click',send);writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
+attachButton.addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',event=>{readPickedFiles([...event.target.files]);fileInput.value=''});
+previewClose.addEventListener('click',closePreview);
+previewOverlay.addEventListener('click',event=>{if(event.target===previewOverlay)closePreview()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&previewOverlay.classList.contains('open'))closePreview()});
+previewDownload.addEventListener('click',()=>{if(currentPreview){const ext=fileExtensionForLanguage(currentPreview.language);downloadSource(currentPreview.source,'clash-preview.'+ext)}});
 let installPromptEvent=null;const installButton=document.getElementById('installButton');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPromptEvent=event;installButton.hidden=false});
 installButton.addEventListener('click',async()=>{if(!installPromptEvent)return;installPromptEvent.prompt();await installPromptEvent.userChoice;installPromptEvent=null;installButton.hidden=true});
