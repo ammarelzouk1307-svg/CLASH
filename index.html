@@ -116,6 +116,19 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:600px){.preview-overlay{padding:8px}.preview-dialog{height:calc(100dvh - 16px);border-radius:13px}.preview-head{padding:9px 10px}.preview-download,.preview-close{height:32px;padding:0 9px}.code-run{padding:0 8px}.code-tools{gap:5px}.attachment-chip span{max-width:160px}.center{width:calc(100% - 28px)}.app.writing .center{bottom:14px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:10px 3px}.input-wrap{padding:7px 8px 7px 13px;border-radius:23px}.send-button{width:38px;height:38px}.conversation{top:8%;bottom:82px;width:calc(100% - 28px);max-height:none}}
 @media(prefers-reduced-motion:reduce){.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after,.line{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 110px);transform:none}.brand-rest{left:calc(50% - 55px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
+
+/* CLASH AI geometric image prototype */
+.clash-image-card{width:100%;margin:12px 0 8px;border:1px solid #35434b;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#101b23,#090e14);box-shadow:0 14px 35px #0007}
+.clash-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #28343d}
+.clash-image-head strong{font-size:13px;color:#e8f6fa}.clash-image-head span{font-size:10px;color:#7fcbd4}
+.clash-image-art{display:block;width:100%;height:auto;background:#10202b}
+.clash-image-meta{padding:11px 13px;color:#b8c9d2;font-size:11px;line-height:1.8}
+.clash-image-actions{display:flex;gap:8px;padding:0 13px 13px}
+.clash-image-actions button{border:1px solid #3a4a54;background:#18232c;color:#dcebf0;border-radius:9px;padding:7px 11px;font-size:11px;cursor:pointer}
+.clash-image-actions button:hover{border-color:#72cbd5}
+.clash-image-steps{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 12px}
+.clash-image-steps span{border:1px solid #29444b;background:#102128;color:#a5dce1;border-radius:999px;padding:5px 8px;font-size:10px}
+
 </style>
 </head>
 <body>
@@ -324,11 +337,144 @@ function addAssistantCopy(line,text){
   const actions=document.createElement('div');actions.className='assistant-actions';
   actions.append(createCopyButton(text,'assistant-copy','نسخ الرد'));line.append(actions);
 }
+
+function clashNormalize(value){
+ return String(value||'').toLowerCase().normalize('NFKC')
+ .replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+ .replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+}
+function clashWantsImage(value){
+ const t=clashNormalize(value);
+ return ['صوره','صور','ارسم','اعمل صوره','انشئ صوره','انشاء صوره','ولد صوره','توليد صوره','صمم صوره','خلفيه','لوحه فنيه','تخيل صوره','generate image','create image','create a picture','draw','make an image','make a picture','illustration','photo of'].some(k=>t.includes(clashNormalize(k)));
+}
+const CLASH_OBJECTS=[
+ {id:'house',name:'منزل',words:['منزل','المنزل','بيت','البيت'],color:'#e7e1d5',w:150,h:150},
+ {id:'car',name:'سيارة',words:['سياره','السياره','عربيه','العربيه'],color:'#d94d4d',w:150,h:82},
+ {id:'tree',name:'شجرة',words:['شجره','الشجره','شجر'],color:'#4ba66a',w:100,h:140},
+ {id:'sun',name:'شمس',words:['شمس','الشمس'],color:'#f4c44e',w:88,h:88},
+ {id:'ball',name:'كرة',words:['كره','الكوره','كرة'],color:'#4f83d8',w:80,h:80},
+ {id:'table',name:'طاولة',words:['طاوله','الطاوله','ترابيزه'],color:'#9b704b',w:145,h:85},
+ {id:'cat',name:'قطة',words:['قطه','القطة','قط'],color:'#c49a72',w:90,h:85},
+ {id:'dog',name:'كلب',words:['كلب','الكلب'],color:'#b58c65',w:100,h:90},
+ {id:'moon',name:'قمر',words:['قمر','القمر'],color:'#e9e5c7',w:82,h:82},
+ {id:'cloud',name:'سحابة',words:['سحابه','السحابه','غيوم'],color:'#dbe8f2',w:120,h:70},
+ {id:'person',name:'شخص',words:['شخص','ولد','بنت','رجل','راجل'],color:'#789ab8',w:72,h:140},
+ {id:'flower',name:'زهرة',words:['زهره','ورده','وردة'],color:'#df78a5',w:70,h:85}
+];
+const CLASH_COLORS=[
+ {words:['حمراء','احمر','الحمراء'],name:'أحمر',hex:'#d94d4d'},
+ {words:['زرقاء','ازرق','الزرقاء'],name:'أزرق',hex:'#4e8bd8'},
+ {words:['خضراء','اخضر','الخضراء'],name:'أخضر',hex:'#4ba66a'},
+ {words:['صفراء','اصفر','الصفراء'],name:'أصفر',hex:'#f4c44e'},
+ {words:['بيضاء','ابيض','البيضاء'],name:'أبيض',hex:'#e7e1d5'},
+ {words:['سوداء','اسود','السوداء'],name:'أسود',hex:'#303943'},
+ {words:['بني','بنية'],name:'بني',hex:'#9b704b'},
+ {words:['وردي','وردية'],name:'وردي',hex:'#df78a5'},
+ {words:['بنفسجي','بنفسجية'],name:'بنفسجي',hex:'#9872cf'}
+];
+function clashParseScene(prompt){
+ const t=clashNormalize(prompt),objects=[];
+ CLASH_OBJECTS.forEach(def=>{
+   let best=-1;
+   def.words.forEach(word=>{const p=t.indexOf(clashNormalize(word));if(p>=0&&(best<0||p<best))best=p});
+   if(best>=0&&!objects.some(o=>o.id===def.id)){
+     const obj={...def,x:120+objects.length*155,y:390,z:1,colorName:'افتراضي',scale:1};
+     const color=CLASH_COLORS.filter(c=>c.words.some(w=>t.includes(clashNormalize(w))))
+       .sort((a,b)=>Math.abs(t.indexOf(clashNormalize(a.words.find(w=>t.includes(clashNormalize(w)))))-best)-Math.abs(t.indexOf(clashNormalize(b.words.find(w=>t.includes(clashNormalize(w)))))-best))[0];
+     if(color){obj.color=color.hex;obj.colorName=color.name}
+     if(['sun','moon','cloud'].includes(obj.id)){obj.y=110;obj.z=0}
+     if(obj.id==='tree')obj.y=330;
+     objects.push(obj);
+   }
+ });
+ const relations=[];
+ for(let i=0;i<objects.length;i++)for(let j=i+1;j<objects.length;j++){
+   const a=objects[i],b=objects[j],between=t.slice(t.indexOf(clashNormalize(a.words[0]))+clashNormalize(a.words[0]).length,t.indexOf(clashNormalize(b.words[0])));
+   let rel=null;
+   if(/بجانب|بجوار|جنب|قرب/.test(between))rel='beside';
+   else if(/فوق|اعلي من/.test(between))rel='above';
+   else if(/تحت|اسفل/.test(between))rel='below';
+   else if(/يسار|شمال/.test(between))rel='left';
+   else if(/يمين/.test(between))rel='right';
+   else if(/امام|قدام/.test(between))rel='front';
+   else if(/خلف|وراء|ورا/.test(between))rel='behind';
+   else if(/داخل|جوا/.test(between))rel='inside';
+   if(rel)relations.push({a:a.id,b:b.id,type:rel});
+ }
+ const map=Object.fromEntries(objects.map(o=>[o.id,o]));
+ relations.forEach(r=>{
+   const a=map[r.a],b=map[r.b];if(!a||!b)return;
+   if(r.type==='beside')a.x=b.x-145;
+   if(r.type==='above')a.y=b.y-125;
+   if(r.type==='below')a.y=b.y+125;
+   if(r.type==='left')a.x=b.x-165;
+   if(r.type==='right')a.x=b.x+165;
+   if(r.type==='front'){a.y=b.y+10;a.z=3}
+   if(r.type==='behind'){a.y=b.y-10;a.z=0}
+   if(r.type==='inside'){a.x=b.x;a.y=b.y+10;a.scale=.45}
+ });
+ objects.forEach(o=>{o.x=Math.max(75,Math.min(825,o.x));o.y=Math.max(70,Math.min(430,o.y))});
+ return {objects,relations};
+}
+function clashShape(o){
+ const x=o.x,y=o.y,c=o.color,s=o.scale||1;let shape='';
+ if(o.id==='house')shape='<path d="M-82 -5 L0 -82 L82 -5Z" fill="'+c+'" stroke="#182634" stroke-width="6"/><rect x="-68" y="-5" width="136" height="100" fill="'+c+'" stroke="#182634" stroke-width="5"/><rect x="-15" y="42" width="30" height="53" fill="#795b46"/><rect x="-51" y="15" width="23" height="23" fill="#9bdce9"/><rect x="28" y="15" width="23" height="23" fill="#9bdce9"/>';
+ else if(o.id==='car')shape='<path d="M-78 22L-65 -12Q-58 -30 -37 -30H27Q45 -30 57 -8L76 8V34H-78Z" fill="'+c+'" stroke="#172a39" stroke-width="6"/><path d="M-39 -25H24Q37 -25 46 -6H-49Z" fill="#9bdce9"/><circle cx="-47" cy="34" r="17" fill="#111a24" stroke="#aab6c0" stroke-width="6"/><circle cx="49" cy="34" r="17" fill="#111a24" stroke="#aab6c0" stroke-width="6"/>';
+ else if(o.id==='tree')shape='<rect x="-12" y="0" width="24" height="78" rx="6" fill="#8c6041"/><circle cy="-35" r="51" fill="'+c+'" stroke="#17392c" stroke-width="5"/><circle cx="-30" cy="-8" r="27" fill="'+c+'"/><circle cx="29" cy="-8" r="28" fill="'+c+'"/>';
+ else if(o.id==='sun')shape='<g stroke="'+c+'" stroke-width="8" stroke-linecap="round">'+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return '<line x1="'+Math.cos(a)*48+'" y1="'+Math.sin(a)*48+'" x2="'+Math.cos(a)*65+'" y2="'+Math.sin(a)*65+'"/>'}).join('')+'</g><circle r="39" fill="'+c+'"/>';
+ else if(o.id==='ball')shape='<circle r="40" fill="'+c+'" stroke="#172a39" stroke-width="5"/><path d="M-14 -12L0 -28L16 -13L10 8H-10Z" fill="none" stroke="#fff" stroke-width="4"/>';
+ else if(o.id==='table')shape='<rect x="-73" y="-13" width="146" height="23" rx="5" fill="'+c+'"/><path d="M-55 10L-49 62M55 10L49 62" stroke="'+c+'" stroke-width="12"/>';
+ else if(o.id==='cat'||o.id==='dog')shape='<path d="M-38 8Q-55 -40 -25 -45L-10 -28Q10 -42 27 -27L42 -43Q58 -12 38 13Q20 40 -18 34Z" fill="'+c+'" stroke="#263544" stroke-width="5"/><circle cx="-13" cy="-7" r="4" fill="#111"/><circle cx="17" cy="-7" r="4" fill="#111"/>';
+ else if(o.id==='moon')shape='<circle r="42" fill="'+c+'"/><circle cx="19" cy="-15" r="39" fill="#10202b"/>';
+ else if(o.id==='cloud')shape='<path d="M-55 15Q-70 -15 -40 -29Q-27 -59 6 -42Q35 -55 45 -21Q76 -18 62 15Z" fill="'+c+'" stroke="#71899b" stroke-width="4"/>';
+ else if(o.id==='person')shape='<circle cy="-53" r="21" fill="'+c+'"/><path d="M0 -29V35M0 -9L-30 18M0 -9L30 18M0 35L-23 74M0 35L23 74" stroke="'+c+'" stroke-width="15" stroke-linecap="round"/>';
+ else shape='<path d="M0 -32C-25 -54 -43 -22 -20 -4L0 12L20 -4C43 -22 25 -54 0 -32Z" fill="'+c+'"/><path d="M0 10V58" stroke="#438a59" stroke-width="7"/>';
+ return '<g transform="translate('+x+' '+y+') scale('+s+')">'+shape+'<text x="0" y="'+(o.h/2+26)+'" text-anchor="middle" fill="#e4edf2" font-size="17" font-family="Tahoma,Arial">'+o.name+'</text></g>';
+}
+function clashBuildSvg(scene){
+ const {objects,relations}=scene,map=Object.fromEntries(objects.map(o=>[o.id,o]));
+ const links=relations.map(r=>{const a=map[r.a],b=map[r.b];return a&&b?'<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#74dce6" stroke-width="2.5" stroke-dasharray="8 8" opacity=".55"/>':''}).join('');
+ const sorted=[...objects].sort((a,b)=>a.z-b.z);
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500"><defs><linearGradient id="clashSky" x2="0" y2="1"><stop stop-color="#10283a"/><stop offset="1" stop-color="#1b3740"/></linearGradient></defs><rect width="900" height="500" fill="url(#clashSky)"/><path d="M0 405Q220 380 450 405T900 400V500H0Z" fill="#142c29"/>'+links+sorted.map(clashShape).join('')+'</svg>';
+}
+async function clashGenerateImage(prompt,reply,line){
+ reply.textContent='CLASH AI يفهم الوصف ويستخرج العناصر...';
+ await new Promise(r=>setTimeout(r,180));
+ const scene=clashParseScene(prompt);
+ reply.textContent='تم تحليل الوصف. يجري بناء خريطة العلاقات والقواعد الهندسية...';
+ await new Promise(r=>setTimeout(r,180));
+ const svg=clashBuildSvg(scene);
+ const valid=scene.objects.length>0;
+ reply.replaceChildren();
+ const intro=document.createElement('div');intro.className='reply-paragraph';
+ intro.textContent=valid?'حوّلت وصفك إلى مشهد هندسي، وطبّقت العلاقات التي تعرّف عليها CLASH AI.':'اكتشف CLASH أنك تريد صورة، لكن قاموس العناصر التجريبي لم يتعرّف على عناصر واضحة في الوصف. جرّب سيارة أو منزل أو شجرة أو شمس أو كرة.';
+ reply.append(intro);
+ if(valid){
+   const card=document.createElement('div');card.className='clash-image-card';
+   const head=document.createElement('div');head.className='clash-image-head';
+   const title=document.createElement('strong');title.textContent='CLASH Visual · هندسة المشهد';
+   const tag=document.createElement('span');tag.textContent='CORE 0.1';
+   head.append(title,tag);
+   const image=document.createElement('img');image.className='clash-image-art';image.alt='رسم هندسي تجريبي أنشأه CLASH AI';image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+   const meta=document.createElement('div');meta.className='clash-image-meta';
+   meta.textContent='العناصر: '+scene.objects.map(o=>o.name).join('، ')+' · العلاقات المكتشفة: '+scene.relations.length+' · نظام الإحداثيات: 900 × 500';
+   const steps=document.createElement('div');steps.className='clash-image-steps';
+   ['فهم الوصف','استخراج العناصر','خريطة العلاقات','حل هندسي','تحقق أولي'].forEach(x=>{const chip=document.createElement('span');chip.textContent=x;steps.append(chip)});
+   const actions=document.createElement('div');actions.className='clash-image-actions';
+   const download=document.createElement('button');download.type='button';download.textContent='تحميل الصورة SVG';download.addEventListener('click',()=>{const blob=new Blob([svg],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='clash-ai-image.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)});
+   actions.append(download);card.append(head,image,meta,steps,actions);reply.append(card);
+ }
+ const note=document.createElement('p');note.className='reply-paragraph';note.style.color='#a8b7c2';note.style.fontSize='12px';
+ note.textContent='هذه نسخة تجريبية تعتمد على قواعد هندسية وأشكال SVG ثابتة؛ ليست بعدُ مولّد صور واقعية مدرّبًا. الخطوة التالية هي تطوير فهم اللغة، ثم محرك أشكال وتفاصيل أكثر تقدمًا.';
+ reply.append(note);
+ return valid?'تم إنشاء مخطط هندسي تجريبي لعناصر المشهد.':'تعذر استخراج عناصر مدعومة من الوصف.';
+}
+
 async function send(){const text=writing.value.trim();if((!text&&!pendingAttachments.length)||busy)return;
 const files=pendingAttachments.slice();const displayText=[text,files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
 const attachmentText=files.map(file=>'\n\n[محتوى الملف المرفق: '+file.name+']\n```'+file.ext+'\n'+file.content.slice(0,2600)+(file.content.length>2600?'\n[ملاحظة: تم اختصار بقية الملف لتناسب حد الإرسال.]':'')+'\n```').join('');
 const requestText=(text||'من فضلك راجع الملفات المرفقة.')+attachmentText;
-writing.value='';pendingAttachments=[];renderAttachmentChips();update();addLine('user',displayText);history.push({role:'user',content:requestText});update();busy=true;update();const reply=addLine('ai','جاري التفكير...');try{if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');const response=await fetch(WORKER_URL.replace(/\/$/, '')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');history.push({role:'assistant',content:data.reply||''})}catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99'}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}}
+writing.value='';pendingAttachments=[];renderAttachmentChips();update();addLine('user',displayText);if(!files.length&&clashWantsImage(text)){history.push({role:'user',content:text});busy=true;update();const imageReply=addLine('ai','جارٍ تجهيز الصورة...');try{const resultText=await clashGenerateImage(text,imageReply,imageReply.parentElement);history.push({role:'assistant',content:resultText})}catch(error){imageReply.textContent='تعذر إنشاء المخطط: '+error.message}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}return;}history.push({role:'user',content:requestText});update();busy=true;update();const reply=addLine('ai','جاري التفكير...');try{if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');const response=await fetch(WORKER_URL.replace(/\/$/, '')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');history.push({role:'assistant',content:data.reply||''})}catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99'}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}}
 sendButton.addEventListener('click',send);writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
 attachButton.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',event=>{readPickedFiles([...event.target.files]);fileInput.value=''});
