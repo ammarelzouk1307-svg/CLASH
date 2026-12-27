@@ -76,6 +76,85 @@ export default {
     }
 
 
+    if (url.pathname === "/image-search" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === "/image-search" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const query = String(body.query || "").trim().slice(0, 180);
+        if (!query) return new Response(JSON.stringify({ error: "اكتب وصف الصورة أولًا." }), { status: 400, headers: cors });
+        const response = await fetch("https://www.bing.com/images/search?q=" + encodeURIComponent(query) + "&form=HDRSC2", {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          signal: request.signal
+        });
+        if (!response.ok) throw new Error("محرك الصور رجع الحالة " + response.status);
+        const html = await response.text();
+        const decodeHtml = value => String(value || "")
+          .replace(/&quot;/g, '"').replace(/&#34;/g, '"').replace(/&#39;|&apos;/g, "'")
+          .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+          .replace(/\\u0026/gi, "&").replace(/\\u003d/gi, "=").replace(/\\\//g, "/");
+        const results = [], seen = new Set();
+        const anchors = /<a\b([^>]*\bclass=["'][^"']*\biusc\b[^"']*["'][^>]*)>/gi;
+        let match;
+        while ((match = anchors.exec(html)) && results.length < 10) {
+          const rawMeta = match[1].match(/\bm=["']([^"']+)["']/i)?.[1] || "";
+          if (!rawMeta) continue;
+          try {
+            const meta = JSON.parse(decodeHtml(rawMeta));
+            const thumbnail = String(meta.turl || "").trim();
+            const imageUrl = new URL(thumbnail);
+            if (imageUrl.protocol !== "https:" || !/^(tse\d*\.mm\.bing\.net|th\.bing\.com)$/i.test(imageUrl.hostname)) continue;
+            if (seen.has(imageUrl.href)) continue;
+            seen.add(imageUrl.href);
+            let source = "";
+            try {
+              const parsedSource = new URL(String(meta.purl || ""));
+              if (["http:", "https:"].includes(parsedSource.protocol)) source = parsedSource.href;
+            } catch (error) {}
+            let domain = "";
+            try { domain = source ? new URL(source).hostname.replace(/^www\./, "") : "Bing Images"; } catch (error) {}
+            results.push({ thumbnail: imageUrl.href, title: String(meta.t || meta.desc || "صورة من الإنترنت").slice(0, 120), source, domain });
+          } catch (error) {}
+        }
+        if (!results.length) throw new Error("محرك الصور لم يرجع صورًا قابلة للعرض. جرّب وصفًا أبسط.");
+        return new Response(JSON.stringify({ query, results }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
+      } catch (error) {
+        if (error?.name === "AbortError") throw error;
+        return new Response(JSON.stringify({ error: "تعذر البحث عن الصور الآن: " + String(error?.message || "خطأ غير معروف").slice(0, 220) }), { status: 502, headers: cors });
+      }
+    }
+
+    if (url.pathname === "/image-proxy" && request.method === "GET") {
+      try {
+        const source = new URL(url.searchParams.get("src") || "");
+        if (source.protocol !== "https:" || !/^(tse\d*\.mm\.bing\.net|th\.bing\.com)$/i.test(source.hostname)) {
+          return new Response("Invalid image source", { status: 400, headers: { "Access-Control-Allow-Origin": url.origin, "Cache-Control": "no-store" } });
+        }
+        const upstream = await fetch(source.href, {
+          headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36" },
+          signal: request.signal
+        });
+        if (!upstream.ok) return new Response("Image unavailable", { status: 502, headers: { "Access-Control-Allow-Origin": url.origin } });
+        const contentType = String(upstream.headers.get("Content-Type") || "").toLowerCase();
+        if (!contentType.startsWith("image/")) return new Response("Not an image", { status: 415, headers: { "Access-Control-Allow-Origin": url.origin } });
+        const bytes = await upstream.arrayBuffer();
+        if (!bytes.byteLength || bytes.byteLength > 5 * 1024 * 1024) return new Response("Image too large", { status: 413, headers: { "Access-Control-Allow-Origin": url.origin } });
+        return new Response(bytes, { status: 200, headers: {
+          "Content-Type": contentType,
+          "Access-Control-Allow-Origin": url.origin,
+          "Cache-Control": "public, max-age=86400",
+          "X-Content-Type-Options": "nosniff"
+        }});
+      } catch (error) {
+        if (error?.name === "AbortError") throw error;
+        return new Response("Unable to load image", { status: 502, headers: { "Access-Control-Allow-Origin": url.origin } });
+      }
+    }
+
     if (url.pathname === "/tts" && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
