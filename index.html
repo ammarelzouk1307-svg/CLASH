@@ -424,9 +424,10 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .project-create-actions button[type=submit]{border-color:#eee;background:linear-gradient(145deg,#f2f2f2,#c9c9c9);color:#111;font-weight:750}
 .brand:after{display:none!important;content:none!important}
 @media(min-width:1000px){
- .workspace-panel{display:flex}
- .center,.conversation{left:calc(50% + 205px);width:min(680px,calc(100% - 455px))}
- .app.writing .center{left:calc(50% + 205px)}
+ .app.project-active .workspace-panel{display:flex}
+ .app.project-active .center,.app.project-active .conversation{left:calc(50% + 205px);width:min(680px,calc(100% - 455px))}
+ .app.project-active.writing .center{left:calc(50% + 205px)}
+ .app.project-active .scroll-bottom-button{left:calc(50% + 205px)}
 }
 @media(max-width:999px){
  .workspace-mobile-button:not([hidden]){display:grid}
@@ -440,6 +441,21 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
  .workspace-mobile-card{padding:13px}
  .workspace-editor-foot{font-size:8px}
 }
+
+/* Latest-message jump control */
+.scroll-bottom-button{position:fixed;z-index:150;left:50%;bottom:99px;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #646464;border-radius:50%;background:linear-gradient(145deg,#f0f0f0,#c6c6c6);color:#111;box-shadow:0 6px 22px #000b,0 0 15px #ffffff16;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,9px) scale(.88);transition:opacity .18s,visibility .18s,transform .2s,bottom .2s}
+.scroll-bottom-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.scroll-bottom-button:hover{background:#fff;transform:translate(-50%,0) scale(1.05)}
+.app.show-scroll-bottom .scroll-bottom-button{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.app.voice-active .scroll-bottom-button{display:none}
+.project-entry-wrap{display:flex;align-items:center;gap:4px;min-width:0}
+.project-entry-wrap .project-entry{flex:1;min-width:0}
+.project-entry-actions{display:flex;align-items:center;gap:2px}
+.project-entry-action{width:27px;height:29px;display:grid;place-items:center;border:1px solid transparent;border-radius:7px;background:transparent;color:#777;font-size:13px;cursor:pointer}
+.project-entry-action:hover{border-color:#444;background:#292929;color:#eee}
+.project-entry-action.delete:hover{border-color:#60383c;background:#301f21;color:#ffc9ce}
+.project-entry-action:disabled{opacity:.35;cursor:default}
+@media(max-width:999px){.scroll-bottom-button{bottom:100px}.app.project-active .scroll-bottom-button{left:50%}}
 </style>
 </head>
 <body>
@@ -525,6 +541,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <div class="hint">A QUIET SPACE FOR YOUR THOUGHTS</div>
 </section>
 <section class="conversation" id="conversation" aria-live="polite"></section>
+<button class="scroll-bottom-button" id="scrollBottomButton" type="button" aria-label="الانتقال لآخر رسالة" title="آخر رسالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></button>
 <div class="photo-editor-overlay" id="photoEditorOverlay" aria-hidden="true">
  <div class="photo-editor-dialog">
   <div class="photo-editor-head"><div><strong>CLASH PHOTO LAB</strong><span>محرر الصور المحلي</span></div><button class="photo-editor-close" id="photoEditorClose" type="button">إغلاق</button></div>
@@ -563,6 +580,7 @@ const previewOverlay=document.getElementById('previewOverlay'),previewFrame=docu
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),chatList=document.getElementById('chatList'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
+const scrollBottomButton=document.getElementById('scrollBottomButton');
 const workspacePanel=document.getElementById('workspacePanel'),workspaceEditor=document.getElementById('workspaceEditor'),workspaceCodeTab=document.getElementById('workspaceCodeTab'),workspacePreviewTab=document.getElementById('workspacePreviewTab'),workspaceCodeView=document.getElementById('workspaceCodeView'),workspacePreviewView=document.getElementById('workspacePreviewView'),workspacePreviewFrame=document.getElementById('workspacePreviewFrame'),workspacePreviewNote=document.getElementById('workspacePreviewNote'),workspaceLanguageLabel=document.getElementById('workspaceLanguage'),workspaceFileName=document.getElementById('workspaceFileName'),workspaceSaveState=document.getElementById('workspaceSaveState'),workspaceProjectLabel=document.getElementById('workspaceProjectLabel'),workspaceClearButton=document.getElementById('workspaceClearButton'),workspaceRefreshButton=document.getElementById('workspaceRefreshButton'),workspacePanelClose=document.getElementById('workspacePanelClose'),workspaceMobileButton=document.getElementById('workspaceMobileButton'),workspaceMobileMenu=document.getElementById('workspaceMobileMenu'),workspaceMobileCancel=document.getElementById('workspaceMobileCancel');
 const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
 let deferredInstallPrompt=null;
@@ -620,7 +638,7 @@ let voiceMode=false,voiceRecognition=null,voiceShouldSpeak=false,activeRequestCo
 let editingChatId=null,pendingDeleteChatId=null,actionChatId=null,titleResolvedForCurrent=false,titleRequestInFlight=false;
 let resumeScrollTimer=null;
 const CHAT_STORAGE_KEY='clash_saved_conversations_v1',CURRENT_CHAT_KEY='clash_current_conversation_v1';
-const PROJECTS_STORAGE_KEY='clash_projects_v1',CURRENT_PROJECT_KEY='clash_current_project_v1',WORKSPACE_FILES_KEY='clash_workspace_files_v1';
+const PROJECTS_STORAGE_KEY='clash_projects_v1',CURRENT_PROJECT_KEY='clash_current_project_v1',WORKSPACE_FILES_KEY='clash_workspace_files_v1',LAST_LOCATION_KEY='clash_last_location_v1';
 let projects=[],currentProjectId=null,workspaceFiles={},workspaceSource='',workspaceLanguage='html',workspaceTab='code',workspaceSaveTimer=null,workspacePreviewTimer=null;
 let imageAttachment=null,lastPhotoFile=null,photoThumbUrl=null,displayedImageFile=null;
 let visionProcessor=null,visionModel=null,visionLibrary=null,visionLoadPromise=null;
@@ -678,6 +696,9 @@ function renderSavedHistoryFallback(items){
 function persistProjects(){
  try{localStorage.setItem(PROJECTS_STORAGE_KEY,JSON.stringify(projects.slice(0,40)));if(currentProjectId)localStorage.setItem(CURRENT_PROJECT_KEY,currentProjectId);else localStorage.removeItem(CURRENT_PROJECT_KEY)}catch(error){}
 }
+function persistLastLocation(){
+ try{localStorage.setItem(LAST_LOCATION_KEY,JSON.stringify({projectId:currentProjectId||null,chatId:currentChatId||null,updatedAt:Date.now()}))}catch(error){}
+}
 function initializeProjects(){
  try{const saved=JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY)||'[]');if(Array.isArray(saved))projects=saved.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string').slice(0,40)}catch(error){projects=[]}
  try{const savedId=localStorage.getItem(CURRENT_PROJECT_KEY);currentProjectId=projects.some(p=>p.id===savedId)?savedId:null}catch(error){currentProjectId=null}
@@ -691,14 +712,22 @@ function workspaceFileExtension(language){
  const lang=String(language||'code').toLowerCase();
  return ({javascript:'js',typescript:'ts',python:'py',html:'html',htm:'html',css:'css',json:'json',bash:'sh',sql:'sql',cpp:'cpp',code:'txt'})[lang]||lang.replace(/[^a-z0-9]/g,'').slice(0,6)||'txt';
 }
+function refreshProjectWorkspaceVisibility(){
+ const activeProject=projects.some(p=>p.id===currentProjectId);
+ app.classList.toggle('project-active',activeProject);
+ if(!activeProject){workspacePanel.classList.remove('mobile-open');workspaceMobileMenu.classList.remove('open');workspaceMobileMenu.setAttribute('aria-hidden','true')}
+ return activeProject;
+}
 function updateWorkspaceProjectLabel(){
  const project=projects.find(p=>p.id===currentProjectId);
  workspaceProjectLabel.textContent=project?project.name:'CLASH · محرر ذكي';
+ refreshProjectWorkspaceVisibility();
 }
 function updateWorkspaceMobileButton(){
  const hasCode=!!workspaceSource.trim();
- workspaceMobileButton.hidden=!hasCode;
+ workspaceMobileButton.hidden=!projects.some(p=>p.id===currentProjectId)||!hasCode;
  app.classList.toggle('has-workspace-code',hasCode);
+ refreshProjectWorkspaceVisibility();
 }
 function setWorkspacePreview(){
  if(!workspaceSource.trim()){workspacePreviewFrame.srcdoc='';workspacePreviewFrame.hidden=true;workspacePreviewNote.hidden=false;workspacePreviewNote.textContent='اكتب أو اطلب كودًا من CLASH علشان تظهر المعاينة هنا.';return}
@@ -793,6 +822,17 @@ function handleWorkspaceEditorInput(){
  workspaceSaveTimer=setTimeout(persistWorkspace,260);
  if(workspacePreviewTimer)clearTimeout(workspacePreviewTimer);
  if(workspaceTab==='preview')workspacePreviewTimer=setTimeout(setWorkspacePreview,450);
+}
+function isConversationNearBottom(){
+ return conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop<130;
+}
+function scrollConversationToBottom(smooth=true){
+ conversation.scrollTo({top:conversation.scrollHeight,behavior:smooth?'smooth':'auto'});
+ setTimeout(refreshScrollBottomButton,220);
+}
+function refreshScrollBottomButton(){
+ const distance=conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop;
+ app.classList.toggle('show-scroll-bottom',history.length>0&&distance>150&&!voiceMode);
 }
 function renderChatList(){
  renderProjectsList();newChatButton.disabled=busy;
