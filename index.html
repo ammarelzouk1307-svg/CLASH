@@ -466,6 +466,30 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .exit-project-button{width:100%;min-height:38px;margin:7px 0 4px;padding:0 12px;border:1px solid #383838;border-radius:10px;background:#111;color:#c9c9c9;font:600 11px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
 .exit-project-button:hover{background:#202020;border-color:#666}
 .exit-project-button:disabled{opacity:.45;cursor:wait}
+
+/* Refined project cards and clearly labeled controls */
+.project-list{gap:9px!important;max-height:230px!important;padding:3px 2px 9px!important;scrollbar-width:thin;scrollbar-color:#4a4a4a transparent}
+.project-list-empty{display:flex!important;align-items:center;justify-content:center;min-height:68px;padding:14px 12px!important;border:1px dashed #444!important;border-radius:14px!important;background:linear-gradient(145deg,#1a1a1d,#101012)!important;color:#a0a0a5!important;font-size:11px!important;line-height:1.7}
+.project-entry-wrap{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid #343438;border-radius:15px;background:linear-gradient(145deg,#202023 0%,#111113 100%);box-shadow:inset 0 1px 0 #ffffff0a,0 7px 17px #0004;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.project-entry-wrap:hover{border-color:#5e5e65;background:linear-gradient(145deg,#27272b,#151517);transform:translateY(-1px);box-shadow:inset 0 1px 0 #ffffff0d,0 10px 22px #0006}
+.project-entry-wrap:has(.project-entry.active){border-color:#85858d;background:linear-gradient(145deg,#2a2a2f,#171719);box-shadow:inset 0 1px 0 #ffffff12,0 0 0 1px #ffffff08,0 9px 20px #0006}
+.project-entry-wrap .project-entry{flex:1;min-width:0;min-height:48px;padding:4px 6px;border:1px solid transparent;border-radius:11px;background:transparent;color:#ededf0;transition:background .2s,color .2s}
+.project-entry-wrap .project-entry:hover{background:#ffffff08;color:#fff}
+.project-entry-icon{width:36px!important;height:36px!important;display:grid;place-items:center;flex:none;border:1px solid #505056;border-radius:11px!important;background:linear-gradient(145deg,#414147,#222226)!important;color:#f0f0f2!important;font-size:17px!important;box-shadow:inset 0 1px 0 #ffffff15,0 3px 9px #0005}
+.project-entry-wrap:has(.project-entry.active) .project-entry-icon{border-color:#919199;background:linear-gradient(145deg,#5a5a62,#303036)!important;color:#fff!important}
+.project-entry-name{font-size:12px!important;font-weight:750;letter-spacing:.1px;color:inherit}
+.project-entry-check{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:43px;padding:5px 7px;border:1px solid #74747c;border-radius:999px;background:#ffffff0d;color:#f3f3f5;font-size:9px!important;font-weight:750;white-space:nowrap}
+.project-entry-actions{display:flex;align-items:center;gap:5px;flex:none}
+.project-entry-action{position:relative;width:auto!important;min-width:53px;height:34px!important;display:flex!important;align-items:center;justify-content:center;padding:0 8px!important;border:1px solid #46464c!important;border-radius:9px!important;background:linear-gradient(145deg,#2a2a2f,#19191c)!important;color:#d2d2d7!important;font-size:0!important;box-shadow:inset 0 1px 0 #ffffff0b,0 2px 6px #0004;transition:transform .18s,border-color .18s,background .18s,color .18s}
+.project-entry-action::after{content:"تعديل";font-size:9px;font-weight:750;letter-spacing:.1px}
+.project-entry-action.delete{border-color:#54383c!important;background:linear-gradient(145deg,#302125,#1e1719)!important;color:#efbfc4!important}
+.project-entry-action.delete::after{content:"حذف"}
+.project-entry-action:hover{border-color:#88888f!important;background:#38383e!important;color:#fff!important;transform:translateY(-1px)}
+.project-entry-action.delete:hover{border-color:#9b6068!important;background:linear-gradient(145deg,#4a292f,#2d1b1f)!important;color:#ffe7e9!important}
+.project-entry-action:disabled{opacity:.4;cursor:default;transform:none}
+@media(max-width:999px){.project-list{max-height:230px!important}}
+@media(max-width:430px){.project-entry-wrap{gap:4px;padding:6px}.project-entry-actions{gap:3px}.project-entry-action{min-width:45px;padding:0 6px!important}.project-entry{gap:7px!important}.project-entry-icon{width:33px!important;height:33px!important}}
+@media(hover:none){.project-entry-wrap:hover{transform:none}}
 </style>
 </head>
 <body>
