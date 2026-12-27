@@ -17,7 +17,7 @@
   "theme_color": "#090909",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/icon.svg?v=clash-exact-upload-20261227-v3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
