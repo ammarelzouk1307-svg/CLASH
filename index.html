@@ -1646,7 +1646,7 @@ function clashMarkdownHTML(source){
  }
  closeList();return out.join('');
 }
-async function clashCreatePDF(name,content,themeName='violet'){
+async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
  const source=String(content||'').trim();
  if(source.replace(/\s/g,'').length<8)throw new Error('اكتب محتوى المستند قبل التحويل إلى PDF.');
  await clashLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>typeof window.html2canvas==='function');
@@ -1656,18 +1656,25 @@ async function clashCreatePDF(name,content,themeName='violet'){
  let bodySource=source;
  const firstLine=bodySource.split(/\r?\n/)[0]||'';
  if(/^#{1,3}\s+/.test(firstLine)&&firstLine.replace(/^#{1,3}\s+/,'').trim().toLowerCase()===title.toLowerCase())bodySource=bodySource.slice(firstLine.length).replace(/^\r?\n/,'').trim();
- const bodyHTML=clashMarkdownHTML(bodySource);
- if(!bodyHTML.replace(/<[^>]*>/g,'').trim())throw new Error('لم يتم العثور على نص قابل للطباعة داخل المستند.');
+ const fontSize=Math.max(14,Math.min(20,Number(pdfOptions.fontSize)||16));
+ const compact=pdfOptions.layout==='compact';
+ const bodyHTML=pdfOptions.code?'':clashMarkdownHTML(bodySource);
+ if(!pdfOptions.code&&!bodyHTML.replace(/<[^>]*>/g,'').trim())throw new Error('لم يتم العثور على نص قابل للطباعة داخل المستند.');
  const page=document.createElement('article');page.dir='rtl';page.className='clash-pdf-document';
- page.innerHTML='<div class="clash-pdf-topline"><span class="clash-pdf-brand">CLASH</span><span class="clash-pdf-label">DOCUMENT</span></div><header><h1></h1><div class="clash-pdf-title-rule"></div></header><main></main><footer><span>CLASH</span><span>تم إعداد هذا المستند إلكترونيًا</span></footer>';
- page.querySelector('header h1').textContent=title;page.querySelector('main').innerHTML=bodyHTML;
- page.style.cssText='position:fixed;display:block;visibility:visible;opacity:1;left:0;top:0;width:760px;min-height:900px;height:auto;box-sizing:border-box;margin:0;padding:38px 56px 46px;background:#fff;color:#202235;font-family:Arial,"Segoe UI",sans-serif;font-size:17px;line-height:1.95;direction:rtl;text-align:right;z-index:2147483646;pointer-events:none;transform:none;overflow:visible;border-top:12px solid '+theme.accent;
- page.querySelector('.clash-pdf-brand').style.color=theme.accent;
- page.querySelector('.clash-pdf-label').style.cssText='padding:5px 10px;border-radius:20px;background:'+theme.soft+';color:'+theme.accent+';font-size:9px;font-weight:800;letter-spacing:1px';
+ page.innerHTML='<header><h1></h1><div class="clash-pdf-title-rule"></div></header><main></main><footer></footer>';
+ page.querySelector('header h1').textContent=title;
+ const main=page.querySelector('main');
+ if(pdfOptions.code){const codeBlock=document.createElement('pre');codeBlock.className='clash-pdf-code-block';codeBlock.textContent=source;main.append(codeBlock)}else main.innerHTML=bodyHTML;
+ if(pdfOptions.imageURL){const figure=document.createElement('figure');figure.className='clash-pdf-side-image';const image=document.createElement('img');image.crossOrigin='anonymous';image.src=String(pdfOptions.imageURL);image.alt=String(pdfOptions.imageTitle||'صورة توضيحية للمستند');figure.append(image);if(pdfOptions.imageDomain||pdfOptions.imageSource){const caption=document.createElement('figcaption');caption.textContent='مصدر الصورة: '+String(pdfOptions.imageDomain||'مصدر من الإنترنت');figure.append(caption)}main.prepend(figure)}
+ const footer=page.querySelector('footer');const credit=document.createElement('span');credit.textContent='تم إنشاء «'+title+'» باستخدام تطبيق CLASH';const linkText=document.createElement('span');let appUrl='';try{const candidate=new URL(String(pdfOptions.appUrl||''));if(candidate.protocol==='https:'||candidate.protocol==='http:')appUrl=candidate.href}catch(error){}linkText.textContent='رابط التطبيق: '+(appUrl||'يضاف بعد النشر');footer.append(credit,linkText);
+ page.style.cssText='position:fixed;display:block;visibility:visible;opacity:1;left:0;top:0;width:760px;min-height:900px;height:auto;box-sizing:border-box;margin:0;padding:38px 56px 46px;background:#fff;color:#202235;font-family:Arial,"Segoe UI",sans-serif;font-size:'+fontSize+'px;line-height:'+(compact?'1.65':'1.95')+';direction:rtl;text-align:right;z-index:2147483646;pointer-events:none;transform:none;overflow:visible;border-top:12px solid '+theme.accent;
  page.querySelector('header h1').style.color=theme.ink;
+ if(pdfOptions.code){const pre=main.querySelector('.clash-pdf-code-block');pre.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:100px;margin:12px 0;padding:22px;border:1px solid #d7d9e2;border-right:5px solid '+theme.accent+';border-radius:12px;background:#f5f6fa;color:#1b1d27;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.8 ui-monospace,Consolas,monospace'}
+ if(pdfOptions.imageURL){const figure=main.querySelector('.clash-pdf-side-image'),image=figure?.querySelector('img');if(figure)figure.style.cssText='float:left;width:220px;max-width:42%;margin:5px 0 16px 20px;padding:7px;border:1px solid #e2e3eb;border-radius:13px;background:'+theme.soft+';break-inside:avoid';if(image){image.style.cssText='display:block;width:100%;max-height:240px;object-fit:cover;border-radius:8px';await new Promise((resolve,reject)=>{if(image.complete&&image.naturalWidth){resolve();return}image.onload=()=>resolve();image.onerror=()=>reject(new Error('تعذر تحميل الصورة المختارة من الإنترنت داخل PDF. اختر صورة أخرى.'))})}const caption=figure?.querySelector('figcaption');if(caption)caption.style.cssText='padding:6px 2px 0;color:'+theme.ink+';font-size:10px'}
+ footer.style.cssText='display:flex;flex-direction:column;gap:5px;margin-top:42px;padding-top:13px;border-top:1px solid #e2e2ee;color:#77778c;font-size:10px;text-align:right';
  page.querySelector('.clash-pdf-title-rule').style.background='linear-gradient(90deg,'+theme.accent+',#49a5d8)';
  page.querySelectorAll('main h1,main h2,main h3').forEach(h=>{h.style.color=theme.accent;h.style.borderRight='3px solid '+theme.accent;h.style.paddingRight='11px'});
- page.querySelectorAll('main p,main li').forEach(p=>{p.style.color='#303246';p.style.fontSize='15px';p.style.lineHeight='2'});
+ page.querySelectorAll('main p,main li').forEach(p=>{p.style.color='#303246';p.style.fontSize=fontSize+'px';p.style.lineHeight=compact?'1.65':'2'});
  document.body.append(page);
  try{
   if(document.fonts?.ready)await document.fonts.ready;
@@ -1755,7 +1762,7 @@ async function generateClashArtifact(item,button){
   if(!content.trim())throw new Error('محتوى الملف فارغ. اكتب النص أولًا ثم أعد التحويل.');
   if(type==='pdf'){
    if(!/\.pdf$/i.test(name))name+='.pdf';
-   const result=await clashCreatePDF(name,content,item.theme||'violet');
+   const result=await clashCreatePDF(name,content,item.theme||'violet',{fontSize:item.fontSize||16,layout:item.layout||'comfortable',appUrl:item.appUrl||'',imageURL:item.image?.url||'',imageSource:item.image?.source||'',imageTitle:item.image?.title||'',imageDomain:item.image?.domain||''});
    if(statusBubble)statusBubble.textContent='تم إنشاء ملف PDF بنجاح وبدأ تنزيله. عدد الصفحات: '+result.pages+'.';
   }
   else if(type==='pptx'){if(!/\.pptx$/i.test(name))name+='.pptx';await clashCreatePPTX(name,content)}
