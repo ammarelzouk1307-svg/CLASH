@@ -2,7 +2,9 @@
 <html lang="ar">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050505"><meta name="description" content="CLASH — your AI chat space.">
+<meta name="theme-color" content="#090909"><meta name="description" content="CLASH — your AI assistant.">
+<meta name="application-name" content="CLASH"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CLASH"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon.svg">
 <title>CLASH</title>
 <style>
 :root{color-scheme:dark;--bg:#050505;--muted:#686868;--text:#f5f5f5}
@@ -19,15 +21,16 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:100svh;overflow:hi
 @keyframes underlineIn{to{width:84px}}
 .center{position:absolute;top:50%;left:50%;width:min(680px,calc(100% - 36px));transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:top .65s cubic-bezier(.2,.75,.2,1),transform .65s cubic-bezier(.2,.75,.2,1),width .3s}
 .prompt{font-size:clamp(19px,4vw,27px);font-weight:400;letter-spacing:-.5px;color:#777;margin-bottom:25px;transition:opacity .3s,transform .4s}
-.input-wrap{width:100%;position:relative;display:flex;align-items:flex-end;gap:10px;padding:8px 9px 8px 15px;border:1px solid #343434;border-radius:25px;background:linear-gradient(145deg,#191919 0%,#121212 58%,#101010 100%);box-shadow:0 9px 30px #0007,inset 0 1px 0 #ffffff08;transition:border-color .25s,background .25s,box-shadow .25s}
-.input-wrap:focus-within{border-color:#4a4a4a;background:linear-gradient(145deg,#1b1b1b 0%,#141414 58%,#111 100%);box-shadow:0 10px 34px #0009,0 0 0 1px #ffffff08}
-textarea{display:block;flex:1;min-width:0;width:100%;height:44px;min-height:44px;max-height:170px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#f2f2f2;padding:10px 3px;font:400 16px/1.5 Inter,"Segoe UI",Arial,sans-serif;caret-color:white;scrollbar-width:thin;scrollbar-color:#3b3b3b transparent}
-textarea::placeholder{color:#777}
-.send-button{flex:none;width:36px;height:36px;display:grid;place-items:center;border:1px solid #484848;border-radius:50%;background:linear-gradient(145deg,#333,#222);color:#f2f2f2;cursor:pointer;box-shadow:0 2px 8px #0006;transition:background .2s,transform .2s,border-color .2s,opacity .2s}
-.send-button:hover:not(:disabled){background:linear-gradient(145deg,#414141,#2c2c2c);border-color:#626262;transform:translateY(-1px)}
+.input-wrap{width:100%;position:relative;display:flex;align-items:flex-end;gap:11px;padding:9px 10px 9px 18px;border:1px solid #3a3a3a;border-radius:27px;background:linear-gradient(155deg,#232323 0%,#1a1a1a 48%,#151515 100%);box-shadow:0 12px 38px #0009,inset 0 1px 0 #ffffff0d,inset 0 -1px 0 #0008;transition:border-color .25s,background .25s,box-shadow .25s}
+.input-wrap:focus-within{border-color:#555;background:linear-gradient(155deg,#262626 0%,#1c1c1c 48%,#161616 100%);box-shadow:0 14px 42px #000a,0 0 0 2px #ffffff08,inset 0 1px 0 #ffffff10}
+textarea{display:block;flex:1;min-width:0;width:100%;height:45px;min-height:45px;max-height:170px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#f5f5f5;padding:11px 2px;font:400 16px/1.55 Inter,"Segoe UI",Arial,sans-serif;caret-color:white;scrollbar-width:none}
+textarea::-webkit-scrollbar{display:none}
+textarea::placeholder{color:#858585}
+.send-button{flex:none;width:39px;height:39px;display:grid;place-items:center;border:1px solid #dedede;border-radius:50%;background:linear-gradient(145deg,#f0f0f0,#c9c9c9);color:#111;cursor:pointer;box-shadow:0 3px 12px #0008, inset 0 1px 0 #fff;transition:background .2s,transform .2s,border-color .2s,opacity .2s}
+.send-button:hover:not(:disabled){background:linear-gradient(145deg,#fff,#d7d7d7);border-color:#fff;transform:translateY(-1px)}
 .send-button:active:not(:disabled){transform:scale(.94)}
-.send-button:disabled{opacity:.48;cursor:default;box-shadow:none}
-.send-button svg{width:17px;height:17px;display:block}
+.send-button:disabled{opacity:.52;cursor:default;box-shadow:none}
+.send-button svg{width:18px;height:18px;display:block;stroke-width:2.4}
 .hint{margin-top:15px;color:#444;font-size:10px;letter-spacing:1px;transition:opacity .25s}
 .app.writing .brand{opacity:0;transform:translateY(-12px);height:0;padding:0;margin:0;overflow:hidden;transition:opacity .3s,transform .3s}
 .app.writing .center{top:auto;bottom:20px;transform:translate(-50%,0)}
@@ -43,11 +46,21 @@ textarea::placeholder{color:#777}
 .line.user .bubble{display:inline-block;background:#171717;border:1px solid #333;border-radius:15px;padding:11px 15px}
 .line.ai .bubble{background:transparent;border:0;padding:0}
 .line.ai .bubble.code-response{display:block;width:100%;padding:0}
+.line.ai .bubble h3,.line.ai .bubble h4,.line.ai .bubble h5{margin:17px 0 7px;color:#f4f4f4;font-weight:700;line-height:1.45}
+.line.ai .bubble h3{font-size:17px}.line.ai .bubble h4{font-size:16px}.line.ai .bubble h5{font-size:15px}
+.line.ai .bubble .reply-paragraph{margin:0 0 9px;line-height:1.85}
+.line.ai .bubble .reply-list{margin:4px 0 12px;padding-inline-start:24px;line-height:1.85}
+.line.ai .bubble .reply-list li{padding-inline-start:3px;margin:3px 0}
+.inline-code{padding:2px 6px;border-radius:5px;background:#202020;border:1px solid #333;color:#e5e5e5;font:13px ui-monospace,Consolas,monospace}
 .code-card{width:100%;min-width:0;margin:10px 0;border:1px solid #303030;border-radius:13px;overflow:hidden;background:#070707}
 .code-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 11px;background:linear-gradient(90deg,#171717,#101010);border-bottom:1px solid #292929}
 .code-lang{font-size:10px;letter-spacing:1.2px;color:#aaa;text-transform:uppercase}
-.code-copy,.assistant-copy{border:1px solid #353535;border-radius:7px;background:#202020;color:#ddd;padding:5px 10px;font-size:11px;cursor:pointer}
-.code-copy:hover,.assistant-copy:hover{background:#2b2b2b}
+.code-copy,.assistant-copy{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid #393939;border-radius:9px;background:#202020;color:#bdbdbd;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.code-copy svg,.assistant-copy svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.code-copy:hover,.assistant-copy:hover{background:#303030;border-color:#555;color:#fff}
+.code-copy.copied,.assistant-copy.copied{color:#fff;background:#26352c;border-color:#405b49;transform:scale(1.04)}
+.assistant-copy{border-color:#303030;background:#171717;color:#858585}
+.assistant-copy:hover{background:#242424;border-color:#484848;color:#eee}
 .code-card pre{margin:0;padding:14px;max-width:100%;overflow:auto;color:#e9e9e9;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
 .code-card code{font:inherit}
 .assistant-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:8px}
@@ -60,13 +73,18 @@ textarea::placeholder{color:#777}
 textarea::-webkit-scrollbar{width:3px}
 textarea::-webkit-scrollbar-track{background:transparent}
 textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
+.install-button{position:fixed;z-index:20;top:18px;right:18px;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #3c3c3c;border-radius:999px;background:#171717;color:#ddd;font-size:12px;cursor:pointer;box-shadow:0 6px 20px #0007}
+.install-button:hover{background:#242424;border-color:#555}
+.install-button svg{width:14px;height:14px}
+[hidden]{display:none!important}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(max-width:600px){.center{width:calc(100% - 28px)}.app.writing .center{bottom:14px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:10px 3px}.input-wrap{padding:7px 8px 7px 13px;border-radius:23px}.send-button{width:35px;height:35px}.conversation{top:8%;bottom:82px;width:calc(100% - 28px);max-height:none}}
+@media(max-width:600px){.center{width:calc(100% - 28px)}.app.writing .center{bottom:14px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:10px 3px}.input-wrap{padding:7px 8px 7px 13px;border-radius:23px}.send-button{width:38px;height:38px}.conversation{top:8%;bottom:82px;width:calc(100% - 28px);max-height:none}}
 @media(prefers-reduced-motion:reduce){.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after,.line{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 110px);transform:none}.brand-rest{left:calc(50% - 55px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
+<button class="install-button" id="installButton" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg> تثبيت CLASH</button>
 <section class="center" id="center">
 <div class="brand" aria-label="CLASH"><span class="brand-b">C</span><span class="brand-rest">LASH</span></div>
 <div class="prompt">What’s on your mind?</div>
@@ -86,39 +104,95 @@ const app=document.getElementById('app'),writing=document.getElementById('writin
 let history=[],busy=false;
 function update(){const hasText=writing.value.trim().length>0||history.length>0;app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);writing.style.height='44px';writing.style.height=Math.max(44,Math.min(writing.scrollHeight,170))+'px';sendButton.disabled=!writing.value.trim()||busy}
 function addLine(role,text){app.classList.add('has-chat');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);conversation.scrollTop=conversation.scrollHeight;return bubble}
+function appendInlineFormatted(parent,text){
+  const tokenPattern=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  let last=0,match;
+  while((match=tokenPattern.exec(text))!==null){
+    if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));
+    const token=match[0];
+    let node;
+    if(token.startsWith('`')){node=document.createElement('code');node.className='inline-code';node.textContent=token.slice(1,-1)}
+    else if(token.startsWith('**')){node=document.createElement('strong');node.textContent=token.slice(2,-2)}
+    else{node=document.createElement('em');node.textContent=token.slice(1,-1)}
+    parent.append(node);last=tokenPattern.lastIndex;
+  }
+  if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
+}
+function renderFormattedText(target,text){
+  const lines=text.replace(/\r/g,'').split('\n');
+  let activeList=null,activeType='';
+  const flush=()=>{activeList=null;activeType=''};
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line){flush();continue}
+    const heading=line.match(/^(#{1,3})\s+(.+)$/);
+    const ordered=line.match(/^\d+[.)]\s+(.+)$/);
+    const unordered=line.match(/^[-*•]\s+(.+)$/);
+    if(heading){
+      flush();const h=document.createElement(heading[1].length===1?'h3':heading[1].length===2?'h4':'h5');
+      appendInlineFormatted(h,heading[2]);target.append(h);continue;
+    }
+    if(ordered||unordered){
+      const type=ordered?'ol':'ul';
+      if(!activeList||activeType!==type){activeList=document.createElement(type);activeList.className='reply-list';target.append(activeList);activeType=type}
+      const li=document.createElement('li');appendInlineFormatted(li,(ordered||unordered)[1]);activeList.append(li);continue;
+    }
+    flush();const p=document.createElement('p');p.className='reply-paragraph';appendInlineFormatted(p,line);target.append(p);
+  }
+}
 function renderAssistantReply(target,text){
-  const pattern=/```([^\n`]*?)\r?\n([\s\S]*?)```/g;
+  const pattern=/```([^\n`]*)\r?\n([\s\S]*?)```/g;
   let match,last=0,found=false;
   while((match=pattern.exec(text))!==null){
     found=true;
-    if(match.index>last)target.append(document.createTextNode(text.slice(last,match.index)));
+    if(match.index>last)renderFormattedText(target,text.slice(last,match.index));
     const language=(match[1]||'code').trim()||'code';
     const source=match[2].replace(/\r?\n$/,'');
     const card=document.createElement('div');card.className='code-card';
     const head=document.createElement('div');head.className='code-head';
     const label=document.createElement('span');label.className='code-lang';label.textContent=language;
-    const copy=document.createElement('button');copy.className='code-copy';copy.type='button';copy.textContent='نسخ الكود';
-    copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(source);copy.textContent='تم النسخ';setTimeout(()=>copy.textContent='نسخ الكود',1500)}catch(e){copy.textContent='تعذر النسخ';setTimeout(()=>copy.textContent='نسخ الكود',1500)}});
+    const copy=createCopyButton(source,'code-copy','نسخ الكود');
     head.append(label,copy);
     const pre=document.createElement('pre');const code=document.createElement('code');code.textContent=source;pre.append(code);
     card.append(head,pre);target.append(card);last=pattern.lastIndex;
   }
-  if(!found){target.textContent=text;return}
-  if(last<text.length)target.append(document.createTextNode(text.slice(last)));
+  if(!found){renderFormattedText(target,text);return}
+  if(last<text.length)renderFormattedText(target,text.slice(last));
   target.classList.add('code-response');
 }
-function addAssistantCopy(line,text){
-  const actions=document.createElement('div');
-  actions.className='assistant-actions';
-  const button=document.createElement('button');
-  button.type='button';button.className='assistant-copy';button.textContent='نسخ الرد';
+function copyIconMarkup(done=false){
+  return done
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
+}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);return true}
+  catch(error){
+    try{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();return ok}
+    catch(fallbackError){return false}
+  }
+}
+function createCopyButton(text,kind,label){
+  const button=document.createElement('button');button.type='button';button.className=kind;button.setAttribute('aria-label',label);button.title=label;button.innerHTML=copyIconMarkup();
   button.addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(text);button.textContent='تم النسخ';setTimeout(()=>button.textContent='نسخ الرد',1500)}
-    catch(e){button.textContent='تعذر النسخ';setTimeout(()=>button.textContent='نسخ الرد',1500)}
+    const ok=await copyText(text);
+    if(!ok)return;
+    button.classList.add('copied');button.innerHTML=copyIconMarkup(true);button.setAttribute('aria-label','تم النسخ');button.title='تم النسخ';
+    setTimeout(()=>{button.classList.remove('copied');button.innerHTML=copyIconMarkup();button.setAttribute('aria-label',label);button.title=label},1300);
   });
-  actions.append(button);line.append(actions);
+  return button;
+}
+function addAssistantCopy(line,text){
+  const actions=document.createElement('div');actions.className='assistant-actions';
+  actions.append(createCopyButton(text,'assistant-copy','نسخ الرد'));line.append(actions);
 }
 async function send(){const text=writing.value.trim();if(!text||busy)return;writing.value='';update();addLine('user',text);history.push({role:'user',content:text});update();busy=true;update();const reply=addLine('ai','جاري التفكير...');try{if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');const response=await fetch(WORKER_URL.replace(/\/$/, '')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');history.push({role:'assistant',content:data.reply||''})}catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99'}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}}
-sendButton.addEventListener('click',send);writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});update();
+sendButton.addEventListener('click',send);writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
+let installPromptEvent=null;const installButton=document.getElementById('installButton');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPromptEvent=event;installButton.hidden=false});
+installButton.addEventListener('click',async()=>{if(!installPromptEvent)return;installPromptEvent.prompt();await installPromptEvent.userChoice;installPromptEvent=null;installButton.hidden=true});
+window.addEventListener('appinstalled',()=>{installPromptEvent=null;installButton.hidden=true});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+update();
 </script>
 </body></html>
