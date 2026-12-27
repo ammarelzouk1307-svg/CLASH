@@ -93,19 +93,33 @@ export default {
       try {
         const body = await request.json();
         const prompt = String(body.prompt || "").trim().slice(0, 3000);
-        if (!prompt) return new Response(JSON.stringify({ error: "اكتب وصف المشهد أولًا." }), { status: 400, headers: cors });
+        if (!prompt) return new Response(JSON.stringify({ error: "اكتب وصف الصورة أولًا." }), { status: 400, headers: cors });
         const recent = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
         const context = recent.map(m => String(m?.role || "user").toUpperCase() + ": " + String(m?.content || "").slice(0, 520)).join("\n").slice(-6500);
         const previousScene = body.previousScene && typeof body.previousScene === "object" ? JSON.stringify(body.previousScene).slice(0, 4500) : "";
         const instruction = [
-          "You are CLASH 2D Vector Illustrator. Turn the user's request and the conversation into a polished, coherent, attractive TWO-DIMENSIONAL illustration using editable vector shapes. Do not create 3D, camera perspective, meshes, lighting simulation, or photographs.",
-          "Return exactly one valid JSON object, no Markdown and no explanation. Schema: {title:string,background:#RRGGBB,shapes:[{type:rect|circle|ellipse|line|polygon|text,x:number,y:number,w:number,h:number,r:number,fill:#RRGGBB|none,stroke:#RRGGBB|none,strokeWidth:number,rotation:number,points:[[x,y]],text:string,fontSize:number,fontWeight:normal|bold,anchor:start|middle|end,opacity:number}]}.",
-          "Canvas coordinates are 1000 by 700, origin at top-left. x,y are shape positions. For rect use x,y,w,h,r; for circle use x,y as center and r as radius; for ellipse x,y as center and w,h as radii; for line use x,y and w,h as the ending point; for polygon use points as an array of 3 to 12 [x,y] pairs; for text use x,y and text. All coordinates must stay within or near the canvas.",
-          "Use 8 to 45 shapes, in drawing order from back to front. Build detailed illustrations from clear vector layers: backgrounds, large forms, midground, foreground, outlines and small details. Make balanced composition, deliberate colors, clean edges and clear silhouettes. Use circles, ellipses, rectangles, polygons and lines creatively.",
-          "Use valid #RRGGBB colors or 'none'. Fill is normally a color; use stroke for outlines. Stroke width 0 to 18, opacity 0.1 to 1, rotation -180 to 180. Text must be short and only included when requested or naturally needed in the image. Don't render UI controls or captions outside the requested image.",
-          "When updating a previous illustration, preserve its subject, composition, colors and shapes that were not requested to change. If previous 2D shape data is supplied, modify it according to the user's request.",
-          "Produce a visually rich 2D vector illustration, not a wireframe or a diagram unless the user requested a diagram."
-        ].j        const raw = String(responseData?.choices?.[0]?.message?.content || "");
+          "You are CLASH 2D Vector Illustrator. Convert the user's request and conversation into a beautiful, polished TWO-DIMENSIONAL vector illustration made from editable geometric SVG primitives. Never make a 3D scene, camera view, meshes, or perspective.",
+          "Return only one valid JSON object, without Markdown. Schema: {title:string,background:#RRGGBB,shapes:[{type:rect|circle|ellipse|line|polygon|text,x:number,y:number,w:number,h:number,r:number,fill:#RRGGBB|none,stroke:#RRGGBB|none,strokeWidth:number,rotation:number,points:[[x,y]],text:string,fontSize:number,fontWeight:normal|bold,anchor:start|middle|end,opacity:number}]}",
+          "Canvas is 1000 by 700 pixels, origin at top-left. rect uses x,y,w,h,r; circle uses x,y as center and r radius; ellipse uses x,y as center and w,h as radii; line uses x,y and x+w,y+h as its endpoints; polygon uses points with 3-12 coordinate pairs; text uses x,y and text.",
+          "Create 10-45 shapes, drawn from background to foreground. Use layered shapes and tasteful outlines, carefully balanced composition, clear silhouettes, rich details, colors and visual hierarchy. Coordinates must fit the canvas. Shapes may overlap naturally to form complex objects.",
+          "Use #RRGGBB colors or 'none'. Stroke width 0-18, opacity 0.1-1, rotation -180 to 180. Text must be concise and appear only when requested or required by the illustration. Don't add a title or user-interface outside the art.",
+          "When modifying a previous illustration, preserve the subject and layout and change only what the user requested. The previous illustration may be supplied as 2D shape data.",
+          "Return a genuinely attractive 2D illustration, not a wireframe, icon collection, storyboard, or 3D rendering unless those are specifically requested."
+        ].join("\n");
+        const userContent = "Conversation context:\n" + context + "\n\nPrevious 2D illustration data:\n" + previousScene + "\n\nLatest request:\n" + prompt + "\n\nBuild the complete 2D vector illustration JSON now.";
+        const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [{ role: "system", content: instruction }, { role: "user", content: userContent }],
+            temperature: 0.35,
+            max_tokens: 2600
+          })
+        });
+        const responseData = await upstream.json();
+        if (!upstream.ok) throw new Error(String(responseData?.error?.message || "تعذر إنشاء الرسم عبر Groq.").slice(0, 420));
+        const raw = String(responseData?.choices?.[0]?.message?.content || "");
         const first = raw.indexOf("{");
         const last = raw.lastIndexOf("}");
         if (first < 0 || last <= first) throw new Error("لم يرجع مخطط الرسم بصيغة JSON.");
@@ -113,8 +127,8 @@ export default {
         const allowed = new Set(["rect","circle","ellipse","line","polygon","text"]);
         const color = value => /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value) : "none";
         const clamp = (value,min,max,fallback=0) => {
-          const n=Number(value);
-          return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;
+          const n = Number(value);
+          return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
         };
         const shapes = Array.isArray(scene.shapes) ? scene.shapes.slice(0, 60).filter(shape => shape && allowed.has(shape.type)).map(shape => {
           const item = {
@@ -134,7 +148,7 @@ export default {
             fontWeight: shape.fontWeight === "bold" ? "bold" : "normal",
             anchor: ["start","middle","end"].includes(shape.anchor) ? shape.anchor : "start"
           };
-          if(shape.type === "polygon") {
+          if (shape.type === "polygon") {
             item.points = Array.isArray(shape.points) ? shape.points.slice(0,12).filter(point => Array.isArray(point) && point.length >= 2).map(point => [
               clamp(point[0],0,1000,0), clamp(point[1],0,700,0)
             ]) : [];
@@ -147,17 +161,6 @@ export default {
           title: String(scene.title || "رسم CLASH ثنائي الأبعاد").replace(/[<>]/g,"").slice(0,80),
           background: /^#[0-9a-f]{6}$/i.test(String(scene.background || "")) ? scene.background : "#f1eee8",
           shapes
-        };
-        return new Response(JSON.stringify({ scene: result }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });8, Number(o.scale) || 1)),
-          rotation: Math.max(-6.28, Math.min(6.28, Number(o.rotation) || 0))
-        })) : [];
-        if (!objects.length) throw new Error("لم أتعرف على عناصر يمكن بناؤها هندسيًا. جرّب وصفًا يحتوي على أشياء واضحة.");
-        const result = {
-          setting: String(scene.setting || "outdoor scene").slice(0, 120),
-          timeOfDay: ["day","sunset","night"].includes(scene.timeOfDay) ? scene.timeOfDay : "day",
-          ground: ["grass","road","sand","stone"].includes(scene.ground) ? scene.ground : "grass",
-          camera: ["wide","medium","close"].includes(scene.camera) ? scene.camera : "wide",
-          objects: objects
         };
         return new Response(JSON.stringify({ scene: result }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
       } catch (error) {
