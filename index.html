@@ -1405,7 +1405,7 @@ function renderSmartText(target,text){
 
 function clashWantsWebSearch(value){
  const text=String(value||'');
- return /(ابحث|دورلي|دور لي|على النت|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|مصادر حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for)/i.test(text);
+ return /(ابحث|دورلي|دور لي|على النت|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|مصادر حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
 }
 function extractClashArtifacts(value){
  const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
@@ -1445,6 +1445,15 @@ function clashLoadScript(url,ready){
 }
 function clashDownloadBlob(blob,filename){
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.style.display='none';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);
+}
+function clashSanitizeSVG(source){
+ let svg=String(source||'');
+ if(!/<svg[\s>]/i.test(svg))throw new Error('ملف SVG غير مكتمل.');
+ svg=svg.replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi,'');
+ svg=svg.replace(/\s+on[a-z]+\s*=\s*(['"])[\s\S]*?\1/gi,'');
+ svg=svg.replace(/\s+(?:href|xlink:href)\s*=\s*(['"])(?!#|data:image\/(?:png|jpeg|webp);base64,)[^'"]*\1/gi,'');
+ svg=svg.replace(/@import[^;]+;?/gi,'').replace(/url\(\s*(['"]?)(?!#)[^)]+\)/gi,'none');
+ return svg;
 }
 function clashSafeFilename(name,fallback){
  const value=String(name||fallback||'clash-file').replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').trim().slice(0,90);
@@ -1517,7 +1526,7 @@ async function generateClashArtifact(item,button){
   }else{
    const types={svg:'image/svg+xml;charset=utf-8',html:'text/html;charset=utf-8',json:'application/json;charset=utf-8',csv:'text/csv;charset=utf-8',md:'text/markdown;charset=utf-8',js:'text/javascript;charset=utf-8',py:'text/plain;charset=utf-8',txt:'text/plain;charset=utf-8'};
    const ext=type==='code'?'txt':type;if(!/\.[a-z0-9]{1,8}$/i.test(name))name+='.'+ext;
-   if(type==='svg'&&!/<svg[\s>]/i.test(content))throw new Error('ملف SVG غير مكتمل.');
+   if(type==='svg')content=clashSanitizeSVG(content);
    if(type==='csv'&&content.charCodeAt(0)!==0xfeff)content='\ufeff'+content;
    clashDownloadBlob(new Blob([content],{type:types[ext]||'text/plain;charset=utf-8'}),name);
   }
