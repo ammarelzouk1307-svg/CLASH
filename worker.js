@@ -391,9 +391,13 @@ export default {
         const body = await request.json();
         const query = String(body.query || "").trim().slice(0, 280);
         if (!query) return new Response(JSON.stringify({ error: "اكتب عبارة البحث أولًا." }), { status: 400, headers: cors });
-        const unsafeIntent = /(اشتر|اشتري|شراء|بيع|مكان بيع|احصل على|اجيب|طريقة صنع|اصنع|تصنيع|بناء|كيف استخدم|استخدام|إخفاء|تهريب|buy|purchase|where to get|make|build|use|hide|bypass)/i.test(query)
-          && /(سلاح|اسلحه|مسدس|بندقيه|سكين|متفجر|قنبله|مخدر|كوكايين|هيروين|ماريجوانا|حشيش|فيب|نيكوتين|قمار|مراهنات|سجائر|كحول|weapon|firearm|gun|explosive|bomb|drug|cocaine|heroin|marijuana|vape|nicotine|gambling|betting|casino|alcohol|tobacco)/i.test(query);
-        if (unsafeIntent) return new Response(JSON.stringify({ error: "لا أستطيع البحث عن محتوى يساعد على الوصول إلى منتجات أو أنشطة خطرة أو مقيّدة بالعمر." }), { status: 403, headers: cors });
+        const sensitiveTopic = /(سلاح|اسلحه|مسدس|بندقيه|سكين|متفجر|قنبله|مخدر|كوكايين|هيروين|ماريجوانا|حشيش|فيب|نيكوتين|قمار|مراهنات|سجائر|كحول|weapon|firearm|gun|explosive|bomb|drug|cocaine|heroin|marijuana|vape|nicotine|gambling|betting|casino|alcohol|tobacco)/i.test(query);
+        const accessIntent = /(اشتر|اشتري|شراء|بيع|مكان بيع|احصل على|اجيب|طريقة صنع|اصنع|تصنيع|بناء|كيف استخدم|استخدام|إخفاء|تهريب|متجر|محل|موقع|تطبيق|منصه|قريب|قرب|buy|purchase|where to get|make|build|use|hide|bypass|site|website|store|shop|app|platform|near me|download|sign.?up)/i.test(query);
+        const selfHarmQuery = /(ايذاء النفس|إيذاء النفس|انتحار|افكار انتحاريه|suicide|self[- ]harm)/i.test(query);
+        const explicitAdultQuery = /(اباحي|إباحي|بورنو|porn|pornography|explicit sexual)/i.test(query);
+        if (selfHarmQuery) return new Response(JSON.stringify({ error: "مش هقدر أبحث عن تفاصيل مؤذية. أقدر أساعد بمعلومات عامة وآمنة أو أسمع سؤالك بطريقة تحافظ على سلامتك." }), { status: 403, headers: cors });
+        if (explicitAdultQuery) return new Response(JSON.stringify({ error: "البحث عن المحتوى الجنسي الصريح غير متاح." }), { status: 403, headers: cors });
+        if (sensitiveTopic && accessIntent) return new Response(JSON.stringify({ error: "لا أستطيع البحث عن طرق الوصول إلى منتجات أو أنشطة خطرة أو مقيّدة بالعمر." }), { status: 403, headers: cors });
         const response = await fetch("https://html.duckduckgo.com/html/", {
           method: "POST",
           headers: {
