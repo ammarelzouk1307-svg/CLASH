@@ -2278,7 +2278,7 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
  if(!submit.ok||!submitted.requestId)throw new Error(submitted.error||'خدمة إنشاء الصور غير متاحة حاليًا.');
  const requestId=String(submitted.requestId);
  let result=null;
- for(let attempt=0;attempt<90;attempt++){
+ for(let attempt=0;attempt<180;attempt++){
   await new Promise(resolve=>setTimeout(resolve,3000));
   const checkResponse=await fetch(base+'/scene-status?id='+encodeURIComponent(requestId),{cache:'no-store'});
   const check=await checkResponse.json().catch(()=>({}));
@@ -2287,7 +2287,7 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
   if(check.faulted)throw new Error(check.error||'تعذر إكمال إنشاء الصورة.');
   const seconds=Number(check.waitTime||0);
   const queue=Number(check.queuePosition||0);
-  setStatus('جاري إنشاء صورتك الواقعية... '+(queue>0?'ترتيب الانتظار: '+queue:seconds>0?'الوقت المتوقع: '+Math.ceil(seconds)+' ثانية':'يتم تجهيز الصورة الآن')+' · '+Math.min(attempt+1,90)+'/90');
+  setStatus('جاري إنشاء صورتك الواقعية... '+(queue>0?'ترتيب الانتظار: '+queue:seconds>0?'الوقت المتوقع: '+Math.ceil(seconds)+' ثانية':'يتم تجهيز الصورة الآن')+' · '+Math.min(attempt+1,180)+'/180');
  }
  if(!result)throw new Error('الطلب أخذ وقتًا أطول من المتوقع بسبب ضغط الخدمة. جرّب مرة أخرى بعد قليل.');
  lastSceneData={type:'photorealistic',imageUrl:result.imageUrl,prompt:String(prompt||'')};
@@ -2582,7 +2582,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
  if(makeImage){
   busy=true;update();const imageReply=addLine('ai','جارٍ تجهيز الصورة الواقعية...');
   try{const imageCount=imageEdit?1:clashRequestedImageCount(text);let resultText='';for(let imageIndex=0;imageIndex<imageCount;imageIndex++){const variation=imageCount>1?'\n\nأنشئ نسخة مستقلة مختلفة بصريًا عن الصور السابقة. الصورة رقم '+(imageIndex+1)+' من '+imageCount+'. غيّر التكوين والألوان وتوزيع العناصر مع الحفاظ على الفكرة الأساسية.':'';resultText=await clashGenerateImage(text+variation,imageReply,imageEdit,{append:imageIndex>0,index:imageIndex+1});}if(imageCount>1){const note=document.createElement('div');note.className='clash-image-meta';note.textContent='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';imageReply.append(note);resultText='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';}pushHistory({role:'assistant',content:resultText});}
-  catch(error){imageReply.textContent='ماقدرتش أكمّل إنشاء الصورة المرة دي. جرّب تاني أو اكتب وصفًا أبسط شوية.';imageReply.style.color='#d99';pushHistory({role:'assistant',content:'تعذر إكمال إنشاء الصورة. جرّب مرة أخرى.'});}
+  catch(error){const raw=String(error?.message||'');const friendly=/Failed to fetch|NetworkError|Load failed/i.test(raw)?'تعذر الاتصال بخدمة الصور. تأكد من الإنترنت وحاول مرة أخرى.':raw.includes('429')||/مزدحم|TooManyPrompts|rate limit/i.test(raw)?'خدمة الصور المجانية مزدحمة الآن؛ انتظر قليلًا ثم أعد المحاولة.':raw.includes('403')||/KudosUpfront/i.test(raw)?'الطلب أكبر من الحد المسموح للاستخدام المجهول حاليًا. جرّب وصفًا أبسط.':raw?('سبب تعذّر الصورة: '+raw.slice(0,220)):'تعذّر إكمال الصورة حاليًا. حاول مرة أخرى بعد قليل.';imageReply.textContent=friendly;imageReply.style.color='#d99';pushHistory({role:'assistant',content:friendly});}
   finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false);}
   return;
  }
