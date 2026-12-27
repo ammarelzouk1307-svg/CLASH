@@ -442,8 +442,13 @@ function saveConversationTitle(id,value){
  const chat=chats.find(item=>item.id===id);if(!chat)return;
  const title=String(value||'').trim().slice(0,48);
  if(!title){
-  chat.title='محادثة جديدة';chat.titleMode='pending';
-  if(id===currentChatId)titleResolvedForCurrent=false;
+  if(chat.titleMode==='local'){
+   chat.title='محادثة حول صورة';chat.titleMode='local';
+   if(id===currentChatId)titleResolvedForCurrent=true;
+  }else{
+   chat.title='محادثة جديدة';chat.titleMode='pending';
+   if(id===currentChatId)titleResolvedForCurrent=false;
+  }
  }else{
   chat.title=title;chat.titleMode='manual';
   if(id===currentChatId)titleResolvedForCurrent=true;
@@ -451,7 +456,7 @@ function saveConversationTitle(id,value){
  chat.updatedAt=Date.now();editingChatId=null;
  try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chats))}catch(error){}
  renderChatList();
- if(id===currentChatId&&!title&&history.filter(item=>item.role==='assistant').length>0)generateAIConversationTitle();
+ if(id===currentChatId&&!title&&chat.titleMode==='pending'&&history.filter(item=>item.role==='assistant').length>0)generateAIConversationTitle();
 }
 function deleteConversation(id){
  const deletingCurrent=id===currentChatId;
