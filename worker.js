@@ -103,7 +103,15 @@ export default {
         if (!generated || typeof generated.image !== "string" || !generated.image) throw new Error("لم يرجع موديل الصور ملف صورة صالحًا.");
         return new Response(JSON.stringify({ image: generated.image, mode: referenceImage ? "edit" : "generate" }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
       } catch (error) {
-        return new Response(JSON.stringify({ error: "تعذر توليد الصورة: " + String(error?.message || "خطأ غير معروف").slice(0, 500) }), { status: 502, headers: cors });
+        const providerError = String(error?.message || "خطأ غير معروف");
+        const flagged = /\\b3030\\b|output has been flagged/i.test(providerError);
+        const message = flagged
+          ? "رفض فلتر الأمان الصورة الناتجة من موديل الصور (3030). قد يحدث ذلك أحيانًا حتى مع أوصاف عادية. جرّب وصفًا أبسط ومحايدًا لنفس الفكرة أو أعد المحاولة لاحقًا. هذا لا يعني أن مفتاح Groq أو ربط AI به مشكلة."
+          : "تعذر توليد الصورة: " + providerError.slice(0, 500);
+        return new Response(JSON.stringify({ error: message, code: flagged ? "IMAGE_OUTPUT_FLAGGED" : "IMAGE_GENERATION_ERROR" }), {
+          status: flagged ? 422 : 502,
+          headers: cors
+        });
       }
     }
     if (url.pathname === "/chat" && request.method === "OPTIONS") {
