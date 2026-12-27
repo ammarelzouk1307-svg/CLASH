@@ -994,6 +994,7 @@ function deleteConversation(id){
   displayedImageFile=null;photoAttachmentThumb.removeAttribute('src');photoAttachmentName.textContent='صورة';
   writing.value='';conversation.replaceChildren();renderAttachmentChips();update();
   try{localStorage.removeItem(CURRENT_CHAT_KEY)}catch(error){}
+  persistLastLocation();
  }
  renderChatList();
 }
@@ -1081,10 +1082,11 @@ function initializeChatManager(){
  let savedProjectId=projects.some(project=>project.id===lastLocation?.projectId)?lastLocation.projectId:null;
  if(!savedProjectId&&projects.some(project=>project.id===currentProjectId))savedProjectId=currentProjectId;
  let selected=null;
- const preferredChatId=typeof lastLocation?.chatId==='string'?lastLocation.chatId:legacyChatId;
+ const preferredChatId=hasLastLocation?(typeof lastLocation.chatId==='string'?lastLocation.chatId:null):legacyChatId;
+ const explicitBlankProject=hasLastLocation&&!!savedProjectId&&lastLocation.chatId===null;
  if(preferredChatId)selected=chats.find(chat=>chat.id===preferredChatId)||null;
  if(savedProjectId&&selected&&selected.projectId!==savedProjectId)selected=null;
- if(!selected&&savedProjectId){
+ if(!selected&&savedProjectId&&!explicitBlankProject){
   selected=chats.filter(chat=>chat.projectId===savedProjectId).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]||null;
  }
  if(!selected&&!savedProjectId&&!hasLastLocation){
