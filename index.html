@@ -853,6 +853,30 @@ function renderSavedHistoryFallback(items){
   line.append(tag,bubble);conversation.append(line);
  });
 }
+function migrateSavedProjectCodeCards(){
+ if(!projects.some(project=>project.id===currentProjectId))return;
+ const cards=[...conversation.querySelectorAll('.line.ai .code-card')];
+ if(!cards.length)return;
+ const latest=cards[cards.length-1];
+ const code=latest.querySelector('pre code');
+ if(!workspaceSource.trim()&&code&&code.textContent.trim()){
+  const language=latest.querySelector('.code-lang')?.textContent||'code';
+  setWorkspaceCode(code.textContent,language,true);
+ }
+ setWorkspaceTab('code',false);
+ const handledLines=new Set();
+ for(const card of cards){
+  const line=card.closest('.line.ai');
+  if(!line)continue;
+  if(!handledLines.has(line)){
+   handledLines.add(line);
+   const note=document.createElement('div');
+   note.className='project-code-notice';
+   note.textContent='الكود محفوظ في مساحة المشروع الجانبية.';
+   card.replaceWith(note);
+  }else card.remove();
+ }
+}
 function persistProjects(){
  try{localStorage.setItem(PROJECTS_STORAGE_KEY,JSON.stringify(projects.slice(0,40)));if(currentProjectId)localStorage.setItem(CURRENT_PROJECT_KEY,currentProjectId);else localStorage.removeItem(CURRENT_PROJECT_KEY)}catch(error){}
 }
@@ -1269,7 +1293,7 @@ function openSavedConversation(id,skipWorkspaceFlush=false){
  writing.value='';closeChatDrawer();
  try{localStorage.setItem(CURRENT_CHAT_KEY,currentChatId)}catch(error){}
  persistLastLocation();
- renderChatList();update();loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();requestAnimationFrame(()=>scrollConversationToBottom(false));
+ renderChatList();update();loadWorkspaceForCurrentContext();migrateSavedProjectCodeCards();updateWorkspaceProjectLabel();requestAnimationFrame(()=>scrollConversationToBottom(false));
 }
 function startRegularConversation(){
  if(busy)return;
@@ -1330,7 +1354,7 @@ function initializeChatManager(){
   else if(hasLastLocation)currentProjectId=null;
  }
  persistProjects();persistLastLocation();
- renderChatList();loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();
+ renderChatList();loadWorkspaceForCurrentContext();migrateSavedProjectCodeCards();updateWorkspaceProjectLabel();
  requestAnimationFrame(()=>scrollConversationToBottom(false));
 }
 menuButton.addEventListener('click',()=>chatDrawer.classList.contains('open')?closeChatDrawer():openChatDrawer());
@@ -1485,7 +1509,6 @@ function routeProjectCodeToWorkspace(target,source,language){
   return true;
 }
 function appendCodeCard(target,source,language){
-  if(routeProjectCodeToWorkspace(target,source,language))return;
   const card=document.createElement('div');card.className='code-card';
   const head=document.createElement('div');head.className='code-head';
   const label=document.createElement('span');label.className='code-lang';label.textContent=language||'code';
@@ -1547,11 +1570,13 @@ function stripClashArtifactBlocks(value){
  return clean;
 }
 function extractProjectCode(value){
- const text=String(value||''),pattern=/\x60{3,}([^\r\n\x60]*)\r?\n([\s\S]*?)\x60{3,}/g;
+ const text=String(value||'');
+ const pattern=/\x60{3,}([^\r\n\x60]*)\r?\n([\s\S]*?)\x60{3,}/g;
  const matches=[...text.matchAll(pattern)];
  if(!matches.length)return null;
- const match=matches.sort((a,b)=>b[2].length-a[2].length)[0];
- return {source:String(match[2]||'').replace(/\r?\n$/,''),language:guessCodeLanguage(match[2],match[1]),summary:text.replace(match[0],'').replace(/\n{3,}/g,'\n\n').trim()};
+ const source=matches.map(match=>String(match[2]||'').replace(/\r?\n$/,'').trimEnd()).filter(Boolean).join('\n\n');
+ const summary=text.replace(pattern,'').replace(/\n{3,}/g,'\n\n').trim();
+ return {source,language:guessCodeLanguage(source,matches[0][1]),summary};
 }
 function appendClashArtifactCard(target,item,options={}){
  if(!item||!String(item.content||'').trim()){const warning=document.createElement('div');warning.className='clash-artifact-card';warning.textContent='المحتوى لم يصل من النموذج، لذلك لم يتم إنشاء ملف فارغ.';target.append(warning);return}
@@ -1869,10 +1894,6 @@ function clashUserAskedForSingleCodeBox(){
 }
 function renderAssistantReply(target,text){
   target.replaceChildren();
-  if(projects.some(p=>p.id===currentProjectId)&&!extractClashArtifacts(text).length){
-    const projectCode=extractProjectCode(text)||detectBareCodeBlock(String(text||''));
-    if(projectCode&&routeProjectCodeToWorkspace(target,projectCode.source,projectCode.language))return;
-  }
   if(clashUserAskedForSingleCodeBox()){
    const blocks=[...String(text||'').matchAll(/(\x60{3,}|~{3,})[ \t]*([^\r\n]*)\r?\n([\s\S]*?)\1/g)];
    if(blocks.length>1){
@@ -2562,7 +2583,9 @@ async function send(artifactChoice='',reusedUserBubble=null){
   const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
-  const projectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
+  const fencedProjectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
+  const bareProjectCode=currentProjectId&&!artifacts.length&&!fencedProjectCode?detectBareCodeBlock(rawReply):null;
+  const projectCode=fencedProjectCode||(bareProjectCode?{...bareProjectCode,summary:''}:null);
   const pdfEditorMode=artifacts.some(item=>item.type==='pdf');
   const audioEditorMode=artifacts.some(item=>item.type==='audio');
   const textEditorMode=pdfEditorMode||audioEditorMode;
