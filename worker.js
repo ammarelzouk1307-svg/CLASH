@@ -98,34 +98,57 @@ export default {
         const context = recent.map(m => String(m?.role || "user").toUpperCase() + ": " + String(m?.content || "").slice(0, 520)).join("\n").slice(-6500);
         const previousScene = body.previousScene && typeof body.previousScene === "object" ? JSON.stringify(body.previousScene).slice(0, 4500) : "";
         const instruction = [
-          "You are CLASH Geometry Scene Planner. Convert the user's conversation into a compact 3D scene description. Do NOT generate pixels, SVG, code or image prompts. A browser-side geometric renderer will build the scene.",
-          "Return one valid JSON object and no Markdown. Schema: {setting:string,timeOfDay:day|sunset|night,ground:grass|road|sand|stone,camera:wide|medium|close,objects:[{type:string,label:string,color:#RRGGBB,x:number,z:number,scale:number,rotation:number}]}",
-          "Allowed object types: house, car, tree, sun, cloud, person, cat, dog, ball, table, flower, building, road, mountain, chair, bicycle, airplane, boat, rock.",
-          "Use 2 to 10 objects. x and z are between -6 and 6; scale between 0.45 and 1.8. Use logical positions for beside, behind, in front, above, inside, left and right.",
-          "Choose plausible colors and labels. Never add words or letters into the scene. Prefer daytime unless the user requests another time. Aim for a photographic scene, not a cartoon.",
-          "When a previous scene is supplied, preserve objects, positions, colors and setting unless the user explicitly asks to change them. Apply only requested edits.",
-          "For unsupported objects, choose the closest allowed geometric object."
-        ].join("\n");
-        const userContent = "Conversation context:\n" + context + "\n\nPrevious scene JSON:\n" + previousScene + "\n\nLatest user request:\n" + prompt + "\n\nCreate or update the scene JSON now.";
-        const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: instruction }, { role: "user", content: userContent }], temperature: 0.25, max_tokens: 1400 })
-        });
-        const responseData = await upstream.json();
-        if (!upstream.ok) throw new Error(String(responseData?.error?.message || "تعذر فهم وصف المشهد من Groq.").slice(0, 400));
-        const raw = String(responseData?.choices?.[0]?.message?.content || "");
+          "You are CLASH 2D Vector Illustrator. Turn the user's request and the conversation into a polished, coherent, attractive TWO-DIMENSIONAL illustration using editable vector shapes. Do not create 3D, camera perspective, meshes, lighting simulation, or photographs.",
+          "Return exactly one valid JSON object, no Markdown and no explanation. Schema: {title:string,background:#RRGGBB,shapes:[{type:rect|circle|ellipse|line|polygon|text,x:number,y:number,w:number,h:number,r:number,fill:#RRGGBB|none,stroke:#RRGGBB|none,strokeWidth:number,rotation:number,points:[[x,y]],text:string,fontSize:number,fontWeight:normal|bold,anchor:start|middle|end,opacity:number}]}.",
+          "Canvas coordinates are 1000 by 700, origin at top-left. x,y are shape positions. For rect use x,y,w,h,r; for circle use x,y as center and r as radius; for ellipse x,y as center and w,h as radii; for line use x,y and w,h as the ending point; for polygon use points as an array of 3 to 12 [x,y] pairs; for text use x,y and text. All coordinates must stay within or near the canvas.",
+          "Use 8 to 45 shapes, in drawing order from back to front. Build detailed illustrations from clear vector layers: backgrounds, large forms, midground, foreground, outlines and small details. Make balanced composition, deliberate colors, clean edges and clear silhouettes. Use circles, ellipses, rectangles, polygons and lines creatively.",
+          "Use valid #RRGGBB colors or 'none'. Fill is normally a color; use stroke for outlines. Stroke width 0 to 18, opacity 0.1 to 1, rotation -180 to 180. Text must be short and only included when requested or naturally needed in the image. Don't render UI controls or captions outside the requested image.",
+          "When updating a previous illustration, preserve its subject, composition, colors and shapes that were not requested to change. If previous 2D shape data is supplied, modify it according to the user's request.",
+          "Produce a visually rich 2D vector illustration, not a wireframe or a diagram unless the user requested a diagram."
+        ].j        const raw = String(responseData?.choices?.[0]?.message?.content || "");
         const first = raw.indexOf("{");
         const last = raw.lastIndexOf("}");
-        if (first < 0 || last <= first) throw new Error("لم يرجع مخطط المشهد بصيغة JSON.");
+        if (first < 0 || last <= first) throw new Error("لم يرجع مخطط الرسم بصيغة JSON.");
         const scene = JSON.parse(raw.slice(first, last + 1));
-        const allowed = new Set(["house","car","tree","sun","cloud","person","cat","dog","ball","table","flower","building","road","mountain","chair","bicycle","airplane","boat","rock"]);
-        const objects = Array.isArray(scene.objects) ? scene.objects.slice(0, 10).filter(o => o && allowed.has(o.type)).map(o => ({
-          type: o.type, label: String(o.label || o.type).slice(0, 60),
-          color: /^#[0-9a-f]{6}$/i.test(String(o.color || "")) ? o.color : "#8b969d",
-          x: Math.max(-6, Math.min(6, Number(o.x) || 0)),
-          z: Math.max(-6, Math.min(6, Number(o.z) || 0)),
-          scale: Math.max(0.45, Math.min(1.8, Number(o.scale) || 1)),
+        const allowed = new Set(["rect","circle","ellipse","line","polygon","text"]);
+        const color = value => /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value) : "none";
+        const clamp = (value,min,max,fallback=0) => {
+          const n=Number(value);
+          return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;
+        };
+        const shapes = Array.isArray(scene.shapes) ? scene.shapes.slice(0, 60).filter(shape => shape && allowed.has(shape.type)).map(shape => {
+          const item = {
+            type: shape.type,
+            x: clamp(shape.x,0,1000,0),
+            y: clamp(shape.y,0,700,0),
+            w: clamp(shape.w,0,1000,0),
+            h: clamp(shape.h,0,700,0),
+            r: clamp(shape.r,0,500,0),
+            fill: color(shape.fill),
+            stroke: color(shape.stroke),
+            strokeWidth: clamp(shape.strokeWidth,0,24,0),
+            rotation: clamp(shape.rotation,-180,180,0),
+            opacity: clamp(shape.opacity,0.08,1,1),
+            text: String(shape.text || "").slice(0,80),
+            fontSize: clamp(shape.fontSize,10,120,32),
+            fontWeight: shape.fontWeight === "bold" ? "bold" : "normal",
+            anchor: ["start","middle","end"].includes(shape.anchor) ? shape.anchor : "start"
+          };
+          if(shape.type === "polygon") {
+            item.points = Array.isArray(shape.points) ? shape.points.slice(0,12).filter(point => Array.isArray(point) && point.length >= 2).map(point => [
+              clamp(point[0],0,1000,0), clamp(point[1],0,700,0)
+            ]) : [];
+          }
+          return item;
+        }) : [];
+        if (shapes.length < 3) throw new Error("لم أتعرف على عناصر كافية لبناء الرسم ثنائي الأبعاد.");
+        if (shapes.some(shape => shape.type === "polygon" && shape.points.length < 3)) throw new Error("بعض الأشكال متعددة الأضلاع غير مكتملة.");
+        const result = {
+          title: String(scene.title || "رسم CLASH ثنائي الأبعاد").replace(/[<>]/g,"").slice(0,80),
+          background: /^#[0-9a-f]{6}$/i.test(String(scene.background || "")) ? scene.background : "#f1eee8",
+          shapes
+        };
+        return new Response(JSON.stringify({ scene: result }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });8, Number(o.scale) || 1)),
           rotation: Math.max(-6.28, Math.min(6.28, Number(o.rotation) || 0))
         })) : [];
         if (!objects.length) throw new Error("لم أتعرف على عناصر يمكن بناؤها هندسيًا. جرّب وصفًا يحتوي على أشياء واضحة.");
