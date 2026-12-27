@@ -60,6 +60,7 @@ textarea::placeholder{color:#858585}
 .line.user .bubble{display:inline-block;background:#171717;border:1px solid #333;border-radius:15px;padding:11px 15px}
 .line.ai .bubble{background:transparent;border:0;padding:0}
 .line.ai .bubble.code-response{display:block;width:100%;padding:0}
+.line.ai .bubble.project-code-notice{display:block;width:100%;padding:12px 2px;color:#b9d8c6;font-size:13px;line-height:1.8;border-inline-start:2px solid #527a62;padding-inline-start:12px}
 .line.ai .bubble h3,.line.ai .bubble h4,.line.ai .bubble h5{margin:17px 0 7px;color:#f4f4f4;font-weight:700;line-height:1.45}
 .line.ai .bubble h3{font-size:17px}.line.ai .bubble h4{font-size:16px}.line.ai .bubble h5{font-size:15px}
 .line.ai .bubble .reply-paragraph{margin:0 0 9px;line-height:1.85}
@@ -1474,8 +1475,17 @@ function detectBareCodeBlock(text){
   if(lines.length>=3&&ratio>=0.72&&language!=='code')return {source,language};
   return null;
 }
+function routeProjectCodeToWorkspace(target,source,language){
+  if(!projects.some(p=>p.id===currentProjectId)||!String(source||'').trim())return false;
+  setWorkspaceCode(source,language,true);
+  setWorkspaceTab('code',true);
+  target.replaceChildren();
+  target.classList.add('project-code-notice');
+  target.textContent='تم وضع الكود بالكامل في مساحة المشروع الجانبية.';
+  return true;
+}
 function appendCodeCard(target,source,language){
-  if(projects.some(p=>p.id===currentProjectId)){setWorkspaceCode(source,language);setWorkspaceTab('code')}
+  if(routeProjectCodeToWorkspace(target,source,language))return;
   const card=document.createElement('div');card.className='code-card';
   const head=document.createElement('div');head.className='code-head';
   const label=document.createElement('span');label.className='code-lang';label.textContent=language||'code';
@@ -1859,6 +1869,10 @@ function clashUserAskedForSingleCodeBox(){
 }
 function renderAssistantReply(target,text){
   target.replaceChildren();
+  if(projects.some(p=>p.id===currentProjectId)&&!extractClashArtifacts(text).length){
+    const projectCode=extractProjectCode(text)||detectBareCodeBlock(String(text||''));
+    if(projectCode&&routeProjectCodeToWorkspace(target,projectCode.source,projectCode.language))return;
+  }
   if(clashUserAskedForSingleCodeBox()){
    const blocks=[...String(text||'').matchAll(/(\x60{3,}|~{3,})[ \t]*([^\r\n]*)\r?\n([\s\S]*?)\1/g)];
    if(blocks.length>1){
