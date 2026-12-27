@@ -252,7 +252,7 @@ function appendCodeCard(target,source,language){
 function looksLikeCodeLine(line){
   const value=line.trim();
   if(!value)return false;
-  return /^(?:[{}();]|<\/?[a-z][^>]*>|@media|@keyframes|(?:const\s|let\s|var\s|function\s|async\s|return\s|if\s|else\s|for\s|while\s|class\s|import\s|export\s|def\s|print\s|from\s|try\s|catch\s|finally\s|console\.|document\.|window\.|fetch\(|#include|SELECT\b|INSERT\b|CREATE\b)|(?:[.#]?[\w*-]+\s*\{)|(?:[\w-]+\s*:\s*[^:]+;)|(?:["'][^"']+["']\s*:)|(?:[\w$.]+\s*(?:=|=>)\s*[^=]))/i.test(value);
+  return /^(?:[{}();]|<!doctype|<\/?[a-z][^>]*>|@media|@keyframes|(?:const\s|let\s|var\s|function\s|async\s|return\s|if\s|else\s|for\s|while\s|class\s|import\s|export\s|def\s|print\s|from\s|try\s|catch\s|finally\s|console\.|document\.|window\.|fetch\(|#include|SELECT\b|INSERT\b|CREATE\b)|(?:[.#]?[\w*-]+\s*\{)|(?:[\w-]+\s*:\s*[^:]+;)|(?:["'][^"']+["']\s*:)|(?:[\w$.]+\s*(?:=|=>)\s*[^=]))/i.test(value);
 }
 function renderSmartText(target,text){
   const wholeCode=detectBareCodeBlock(text);
