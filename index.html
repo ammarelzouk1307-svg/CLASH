@@ -229,6 +229,68 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
  .app.has-photo-attachment .conversation{bottom:190px}
 }
 
+
+
+/* CLASH sidebar refresh: clean, animated and elegant. */
+.chat-drawer{
+ background:radial-gradient(ellipse at 100% 0%,#ffffff0b 0%,transparent 42%),linear-gradient(155deg,#1b1b1d 0%,#111113 54%,#09090a 100%);
+ border-left-color:#38383b;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+}
+.chat-drawer::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:linear-gradient(135deg,#ffffff08,transparent 35%,transparent 72%,#ffffff04)}
+.chat-drawer>*{position:relative;z-index:1}
+.drawer-header{padding:3px 2px 15px;border-bottom-color:#ffffff12}
+.drawer-brand{display:flex!important;flex-direction:row!important;align-items:center;gap:11px!important}
+.drawer-brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(145deg,#333337,#171719);color:#fff;font-size:21px;font-weight:900;letter-spacing:-1px;box-shadow:0 6px 20px #0007,inset 0 1px 0 #ffffff20}
+.drawer-brand-copy{display:flex;flex-direction:column;gap:4px}
+.drawer-brand-copy strong{font-size:17px!important;letter-spacing:2.5px!important;text-shadow:0 0 18px #ffffff25}
+.drawer-brand-copy span{font-size:10px!important;color:#929297!important;letter-spacing:.2px}
+.drawer-close{transition:transform .22s ease,background .22s ease,border-color .22s ease,color .22s ease!important}
+.drawer-close:hover{transform:rotate(90deg);background:#333!important;border-color:#626267!important;color:#fff!important}
+.new-chat-button{min-height:66px!important;gap:13px!important;padding:8px 13px!important;border:1px solid #f5f5f5!important;border-radius:16px!important;background:linear-gradient(135deg,#f5f5f5 0%,#d9d9dc 54%,#bdbdc2 100%)!important;color:#111!important;box-shadow:0 10px 28px #0007,inset 0 1px 0 #fff!important;transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,border-color .24s!important;position:relative;overflow:hidden}
+.new-chat-button::after{content:"";position:absolute;top:-80%;left:-35%;width:35%;height:260%;background:linear-gradient(90deg,transparent,#ffffffa8,transparent);transform:rotate(22deg) translateX(-220%);transition:transform .65s ease;pointer-events:none}
+.new-chat-button:hover{transform:translateY(-3px)!important;box-shadow:0 15px 34px #0009,0 0 0 3px #ffffff0b!important;border-color:#fff!important}
+.new-chat-button:hover::after{transform:rotate(22deg) translateX(650%)}
+.new-chat-button:active{transform:translateY(-1px) scale(.985)!important}
+.new-chat-button:disabled{opacity:.55!important}
+.new-chat-icon{flex:none;width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#242428,#101012);color:#f8f8f8;box-shadow:0 4px 11px #0004,inset 0 1px 0 #ffffff1b}
+.new-chat-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.new-chat-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right}
+.new-chat-copy strong{font-size:13px;font-weight:800;letter-spacing:.1px;color:#111}
+.new-chat-copy small{font-size:10px;font-weight:550;color:#555}
+.new-chat-button:hover .new-chat-icon svg{animation:paperPenWrite .65s cubic-bezier(.2,.8,.2,1)}
+.drawer-section-label{padding:5px 4px 2px!important;color:#98989e!important;font-size:10px!important;font-weight:750;letter-spacing:1px!important}
+.chat-list{gap:8px!important;padding-top:3px!important;perspective:900px}
+.chat-list-empty{border:1px dashed #ffffff24!important;background:#ffffff04;color:#8c8c92!important;animation:sidebarSoftIn .4s both}
+.chat-entry{position:relative;overflow:hidden;padding:5px!important;border:1px solid #ffffff12!important;border-radius:14px!important;background:linear-gradient(145deg,#1c1c1f,#121214)!important;box-shadow:0 4px 13px #0002;animation:sidebarItemIn .38s cubic-bezier(.2,.8,.2,1) both;transition:background .22s,border-color .22s,box-shadow .22s,transform .22s!important}
+.chat-entry:nth-child(2){animation-delay:.025s}.chat-entry:nth-child(3){animation-delay:.05s}.chat-entry:nth-child(4){animation-delay:.075s}.chat-entry:nth-child(5){animation-delay:.1s}.chat-entry:nth-child(6){animation-delay:.125s}.chat-entry:nth-child(7){animation-delay:.15s}.chat-entry:nth-child(n+8){animation-delay:.17s}
+.chat-entry::after{content:"";position:absolute;inset:0 auto 0 -55%;width:35%;background:linear-gradient(90deg,transparent,#ffffff08,transparent);transform:skewX(-18deg);transition:left .55s ease;pointer-events:none}
+.chat-entry:hover{transform:translateY(-2px)!important;border-color:#ffffff30!important;background:linear-gradient(145deg,#242428,#171719)!important;box-shadow:0 9px 24px #0006}
+.chat-entry:hover::after{left:125%}
+.chat-entry.active{border-color:#a7a7ad66!important;background:linear-gradient(145deg,#28282c,#19191c)!important;box-shadow:0 0 0 1px #ffffff08,0 8px 23px #0005}
+.chat-entry.active::before{content:"";position:absolute;right:0;top:11px;bottom:11px;width:2px;border-radius:4px;background:#ededf0;box-shadow:0 0 10px #ffffff90}
+.chat-item{gap:5px!important;position:relative;z-index:1}
+.chat-open{min-height:41px;padding:8px 9px!important;gap:10px!important;transition:background .2s ease,transform .2s ease!important}
+.chat-open:hover{background:#ffffff0c!important;transform:translateX(-2px)}
+.chat-open svg{width:18px!important;height:18px!important;stroke:#a4a4ab!important;stroke-width:1.65!important;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,transform .2s!important}
+.chat-entry.active .chat-open svg{stroke:#f2f2f4!important;transform:scale(1.04)}
+.chat-open span{color:#e7e7eb!important;font-size:12.5px!important;font-weight:650;letter-spacing:.05px;line-height:1.55;transition:color .2s ease}
+.chat-entry.active .chat-open span{color:#fff!important;font-weight:750}
+.chat-rename{width:34px!important;height:34px!important;border:1px solid transparent!important;border-radius:10px!important;transition:all .2s cubic-bezier(.2,.8,.2,1)!important}
+.chat-rename:hover{transform:translateY(-1px) scale(1.06);background:#ffffff12!important;border-color:#ffffff22!important}
+.chat-rename:hover svg{transform:rotate(-8deg)}
+.chat-rename svg{transition:transform .2s ease}
+.chat-quick-actions{animation:sidebarSoftIn .2s ease both}
+.chat-quick-actions button,.chat-edit-save,.chat-edit-cancel,.chat-delete-yes,.chat-delete-no{transition:transform .18s ease,background .18s ease,border-color .18s ease!important}
+.chat-quick-actions button:hover,.chat-edit-save:hover,.chat-edit-cancel:hover,.chat-delete-yes:hover,.chat-delete-no:hover{transform:translateY(-1px)}
+.chat-edit-inline,.chat-delete-confirm{animation:sidebarSoftIn .22s ease both}
+@keyframes sidebarItemIn{from{opacity:0;transform:translateY(9px) scale(.985);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes sidebarSoftIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes paperPenWrite{0%{transform:rotate(0) translateY(0)}35%{transform:rotate(-7deg) translateY(-2px)}65%{transform:rotate(5deg) translateY(1px)}100%{transform:rotate(0) translateY(0)}}
+.chat-drawer.open .drawer-brand-mark{animation:sidebarSoftIn .38s cubic-bezier(.2,.8,.2,1) both}
+.chat-drawer.open .drawer-brand-copy{animation:sidebarSoftIn .42s .05s cubic-bezier(.2,.8,.2,1) both}
+.chat-drawer.open .new-chat-button{animation:sidebarSoftIn .42s .08s cubic-bezier(.2,.8,.2,1) both}
+.chat-drawer.open .drawer-section-label{animation:sidebarSoftIn .42s .12s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.chat-entry,.chat-list-empty,.chat-quick-actions,.chat-edit-inline,.chat-delete-confirm,.chat-drawer.open .drawer-brand-mark,.chat-drawer.open .drawer-brand-copy,.chat-drawer.open .new-chat-button,.chat-drawer.open .drawer-section-label,.new-chat-button:hover .new-chat-icon svg{animation:none!important}.new-chat-button,.chat-entry,.chat-open,.chat-rename,.drawer-close{transition:none!important}}
 </style>
 </head>
 <body>
@@ -236,8 +298,8 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <button class="menu-trigger" id="menuButton" type="button" aria-label="فتح قائمة المحادثات" aria-expanded="false" title="المحادثات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="chat-drawer" id="chatDrawer" aria-hidden="true" aria-label="قائمة المحادثات">
- <div class="drawer-header"><div><strong>CLASH</strong><span>مساحة محادثاتك</span></div><button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">×</button></div>
- <button class="new-chat-button" id="newChatButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h9l5 5V20H5z"/><path d="M14 3.5V9h5"/><path d="m8.5 16.8 5.9-5.9 1.8 1.8-5.9 5.9-2.5.7z"/></svg><span>محادثة جديدة</span></button>
+ <div class="drawer-header"><div class="drawer-brand"><span class="drawer-brand-mark" aria-hidden="true">C</span><div class="drawer-brand-copy"><strong>CLASH</strong><span>مساحة محادثاتك</span></div></div><button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة" title="إغلاق القائمة">×</button></div>
+ <button class="new-chat-button" id="newChatButton" type="button" aria-label="بدء محادثة جديدة" title="محادثة جديدة"><span class="new-chat-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 3.75h9.2L22 9.6v7.1"/><path d="M16.2 3.75V9.6H22"/><path d="M7 3.75v20.5h7.5"/><path d="M10.5 13h7M10.5 16.5h4"/><path d="m15 21.5 7.1-7.1 2.4 2.4-7.1 7.1-3.2.8z"/></svg></span><span class="new-chat-copy"><strong>محادثة جديدة</strong><small>ابدأ حوارًا جديدًا</small></span></button>
  <div class="drawer-section-label">جميع المحادثات</div>
  <div class="chat-list" id="chatList"><div class="chat-list-empty">محادثاتك هتظهر هنا بعد أول رسالة.</div></div>
  <div class="drawer-footer">تُحفظ المحادثات على هذا الجهاز فقط</div>
@@ -381,11 +443,11 @@ function renderChatList(){
    setTimeout(()=>{if(editingChatId===chat.id){input.focus();input.select()}},0);
   }
   const open=document.createElement('button');open.type='button';open.className='chat-open';open.disabled=busy;open.hidden=editingChatId===chat.id;
-  open.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15M8 7h7M8 10h7"/></svg>';
-  const title=document.createElement('span');title.textContent=chat.title||'محادثة جديدة';open.append(title);
+  open.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3.5 2v-5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 10h8M8 13.5h5"/></svg>';
+  const title=document.createElement('span');title.textContent=chat.title||'محادثة جديدة';open.title=chat.title||'محادثة جديدة';open.append(title);
   open.addEventListener('click',()=>openSavedConversation(chat.id));
   const rename=document.createElement('button');rename.type='button';rename.className='chat-rename';rename.disabled=busy||editingChatId===chat.id;rename.hidden=editingChatId===chat.id;rename.setAttribute('aria-label','تعديل اسم المحادثة');rename.title='تعديل الاسم';
-  rename.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20z"/></svg>';
+  rename.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l4.2-.9L19.1 8.2a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20z"/></svg>';
   rename.addEventListener('click',()=>{actionChatId=actionChatId===chat.id?null:chat.id;pendingDeleteChatId=null;editingChatId=null;renderChatList()});
   row.append(open,rename);
   if(!row.hidden)entry.append(row);
