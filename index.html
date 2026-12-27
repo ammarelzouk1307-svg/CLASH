@@ -1936,22 +1936,23 @@ async function animateAssistantReply(target,text){
  const textNode=document.createTextNode('');
  target.append(textNode);
  const batch=Math.max(1,Math.ceil(chars.length/520));
- const shouldFollow=()=>isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;
+ let follow=isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;
  let index=0;
  while(index<chars.length){
   if(!target.isConnected)break;
   if(!activeRequestController||activeRequestController.signal.aborted){
    const stopped=new Error('تم إيقاف الرد.');stopped.name='AbortError';throw stopped;
   }
+  if(follow&&!isConversationNearBottom())follow=false;
   const next=chars.slice(index,index+batch).join('');
   textNode.appendData(next);index+=batch;
-  if(shouldFollow()){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}
+  if(follow){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}
   await new Promise(resolve=>setTimeout(resolve,8));
  }
  if(index<chars.length)throw new Error('انقطع عرض الرد قبل اكتماله.');
  renderAssistantReply(target,String(text||''));
  target.classList.remove('assistant-typing');
- if(shouldFollow())scrollConversationToBottom(false);
+ if(follow)scrollConversationToBottom(false);
  refreshScrollBottomButton();
 }
 function copyIconMarkup(done=false){
