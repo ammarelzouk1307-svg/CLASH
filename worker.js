@@ -94,14 +94,14 @@ export default {
         const body = await request.json();
         const prompt = String(body.prompt || "").trim().slice(0, 3000);
         if (!prompt) return new Response(JSON.stringify({ error: "اكتب وصف الصورة أولًا." }), { status: 400, headers: cors });
-        const recent = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
-        const context = recent.map(m => String(m?.role || "user").toUpperCase() + ": " + String(m?.content || "").slice(0, 520)).join("\n").slice(-6500);
-        const previousScene = body.previousScene && typeof body.previousScene === "object" ? JSON.stringify(body.previousScene).slice(0, 4500) : "";
+        const recent = Array.isArray(body.messages) ? body.messages.slice(-8) : [];
+        const context = recent.map(m => String(m?.role || "user").toUpperCase() + ": " + String(m?.content || "").slice(0, 300)).join("\n").slice(-2600);
+        const previousScene = body.previousScene && typeof body.previousScene === "object" ? JSON.stringify(body.previousScene).slice(0, 3500) : "";
         const instruction = [
           "You are CLASH 2D Vector Illustrator. Convert the user's request and conversation into a polished TWO-DIMENSIONAL vector illustration using editable SVG primitives. Never create 3D, meshes, cameras, or perspective.",
           "Return exactly one JSON object matching the response schema. Do not use Markdown, comments, trailing commas, or extra text. All property names and string values must use double quotes.",
           "Canvas: 1000 by 700 pixels, origin at top-left. rect uses x,y,w,h,r; circle uses x,y as center and r radius; ellipse uses x,y as center and w,h as radii; line uses x,y and x+w,y+h as endpoints; polygon uses points; text uses x,y and text.",
-          "Create 10-24 shapes from background to foreground. Use layered shapes, clear silhouettes, balanced composition, rich details, and tasteful colors. Keep all coordinates inside the canvas.",
+          "Create 10-16 shapes from background to foreground. Prefer efficient shapes with clear silhouettes, balanced composition, good detail, and tasteful colors. Keep all coordinates inside the canvas. Polygon shapes should use only 3-7 points.",
           "For every shape, include every schema field. Use 0 for unused numeric fields, an empty array for unused points, and an empty string for unused text. Use '#RRGGBB' or 'none' for fill and stroke. Use concise text only when requested. Do not add a title or interface inside the artwork.",
           "When editing a previous illustration, preserve its subject and layout and only change what the user requested. Return an attractive finished illustration, not a wireframe or icon collection."
         ].join("\n");
@@ -147,22 +147,29 @@ export default {
         let responseData = null;
         let lastModelError = "";
         for (const model of sceneModels) {
+          const isQwen = model === "qwen/qwen3.8-27b";
           const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
             headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
             body: JSON.stringify({
               model,
               messages: [{ role: "system", content: instruction }, { role: "user", content: userContent }],
-              temperature: 0.25,
+              temperature: 0.2,
+              reasoning_effort: isQwen ? "none" : "low",
               response_format: {
                 type: "json_schema",
                 json_schema: { name: "clash_vector_scene", strict: true, schema: responseSchema }
               },
-              max_tokens: 3600
+              max_completion_tokens: 12000
             })
           });
           const payload = await upstream.json().catch(() => ({}));
           if (upstream.ok) {
+            if (payload?.choices?.[0]?.finish_reason === "length") {
+              lastModelError = "الرد اتقص قبل ما يكتمل.";
+              if (model !== sceneModels[sceneModels.length - 1]) continue;
+              throw new Error("تعذر إكمال الرسم حتى بعد تجربة الموديلات البديلة. جرّب وصفًا أبسط.");
+            }
             responseData = payload;
             break;
           }
@@ -183,7 +190,6 @@ export default {
             : "تعذر الحصول على رد من موديلات الرسم.");
         }
         const choice = responseData?.choices?.[0];
-        if (choice?.finish_reason === "length") throw new Error("الرسم كبير ولم يكتمل الرد. جرّب وصفًا أقصر.");
         const raw = String(choice?.message?.content || "").trim();
         if (!raw) throw new Error("لم يرجع النموذج بيانات الرسم.");
         let scene;
