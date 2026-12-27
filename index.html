@@ -490,6 +490,31 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 @media(max-width:999px){.project-list{max-height:230px!important}}
 @media(max-width:430px){.project-entry-wrap{gap:4px;padding:6px}.project-entry-actions{gap:3px}.project-entry-action{min-width:45px;padding:0 6px!important}.project-entry{gap:7px!important}.project-entry-icon{width:33px!important;height:33px!important}}
 @media(hover:none){.project-entry-wrap:hover{transform:none}}
+
+/* CLASH project cards — polished and easier to understand */
+.project-list{display:flex;flex-direction:column;gap:9px!important;max-height:230px!important;padding:3px 2px 9px;overflow:auto;scrollbar-width:thin;scrollbar-color:#4a4a4a transparent}
+.project-entry-wrap{display:flex;align-items:center;gap:6px;min-width:0;padding:7px;border:1px solid #35353a;border-radius:15px;background:linear-gradient(145deg,#222225,#111113);box-shadow:inset 0 1px 0 #ffffff0b,0 7px 18px #0004;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+.project-entry-wrap:hover{border-color:#65656c;background:linear-gradient(145deg,#29292e,#161618);transform:translateY(-1px);box-shadow:inset 0 1px 0 #ffffff10,0 10px 22px #0006}
+.project-entry-wrap:has(.project-entry.active){border-color:#898991;background:linear-gradient(145deg,#2b2b30,#171719);box-shadow:inset 0 1px 0 #ffffff12,0 0 0 1px #ffffff09,0 9px 20px #0006}
+.project-entry-wrap .project-entry{flex:1;min-width:0;min-height:49px;padding:4px 7px;border:1px solid transparent;border-radius:11px;background:transparent;color:#ededf0;transition:background .18s,color .18s}
+.project-entry-wrap .project-entry:hover{background:#ffffff08;color:#fff}
+.project-entry-icon{width:37px!important;height:37px!important;display:grid;place-items:center;flex:none;border:1px solid #515157;border-radius:11px!important;background:linear-gradient(145deg,#45454b,#252529)!important;color:#f2f2f4!important;font-size:0!important;box-shadow:inset 0 1px 0 #ffffff16,0 3px 9px #0005}
+.project-entry-icon::before{content:"▱";font-size:20px;line-height:1}
+.project-entry-wrap:has(.project-entry.active) .project-entry-icon{border-color:#9999a1;background:linear-gradient(145deg,#5a5a63,#303036)!important;color:#fff!important}
+.project-entry-name{font-size:12px!important;font-weight:750;letter-spacing:.12px;color:inherit}
+.project-entry-check{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:5px 7px;border:1px solid #777780;border-radius:999px;background:#ffffff0d;color:#f4f4f6;font-size:9px!important;font-weight:750;white-space:nowrap}
+.project-entry-actions{display:flex;align-items:center;gap:5px;flex:none}
+.project-entry-action{width:auto!important;min-width:51px;height:34px!important;display:flex!important;align-items:center;justify-content:center;padding:0 8px!important;border:1px solid #4b4b52!important;border-radius:9px!important;background:linear-gradient(145deg,#2c2c31,#19191c)!important;color:#e1e1e5!important;font-size:0!important;box-shadow:inset 0 1px 0 #ffffff0d,0 2px 7px #0004;transition:transform .18s,border-color .18s,background .18s,color .18s}
+.project-entry-action::after{content:"تعديل";font-size:9px;font-weight:750;letter-spacing:.1px}
+.project-entry-action.delete{border-color:#56383e!important;background:linear-gradient(145deg,#352328,#20171a)!important;color:#f0c4c9!important}
+.project-entry-action.delete::after{content:"حذف"}
+.project-entry-action:hover{border-color:#8b8b94!important;background:#3b3b42!important;color:#fff!important;transform:translateY(-1px)}
+.project-entry-action.delete:hover{border-color:#a46670!important;background:linear-gradient(145deg,#502b33,#301c21)!important;color:#ffeaed!important}
+.project-entry-action:disabled{opacity:.4;cursor:default;transform:none}
+.project-list-empty{display:flex!important;align-items:center;justify-content:center;min-height:68px;padding:14px 12px!important;border:1px dashed #46464b!important;border-radius:14px!important;background:linear-gradient(145deg,#1b1b1e,#101012)!important;color:#a0a0a5!important;font-size:11px!important;line-height:1.7}
+@media(max-width:999px){.project-list{max-height:230px!important}}
+@media(max-width:430px){.project-entry-wrap{gap:4px;padding:6px}.project-entry-actions{gap:3px}.project-entry-action{min-width:45px;padding:0 6px!important}.project-entry{gap:7px!important}.project-entry-icon{width:34px!important;height:34px!important}}
+@media(hover:none){.project-entry-wrap:hover{transform:none}}
 </style>
 </head>
 <body>
