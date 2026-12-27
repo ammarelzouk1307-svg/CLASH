@@ -515,6 +515,31 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 @media(max-width:999px){.project-list{max-height:230px!important}}
 @media(max-width:430px){.project-entry-wrap{gap:4px;padding:6px}.project-entry-actions{gap:3px}.project-entry-action{min-width:45px;padding:0 6px!important}.project-entry{gap:7px!important}.project-entry-icon{width:34px!important;height:34px!important}}
 @media(hover:none){.project-entry-wrap:hover{transform:none}}
+
+.clash-artifact-card{display:flex;flex-direction:column;gap:11px;margin:14px 0;padding:13px;border:1px solid #3e3e43;border-radius:14px;background:linear-gradient(145deg,#202024,#111113);box-shadow:inset 0 1px 0 #ffffff0a,0 7px 19px #0004}
+.clash-artifact-row{display:flex;align-items:center;gap:11px;min-width:0}
+.clash-artifact-icon{width:45px;height:45px;display:grid;place-items:center;flex:none;border:1px solid #55555c;border-radius:12px;background:linear-gradient(145deg,#3c3c42,#202024);color:#f2f2f4;font-size:10px;font-weight:850;letter-spacing:.4px}
+.clash-artifact-details{display:flex;min-width:0;flex-direction:column;gap:5px}
+.clash-artifact-name{overflow-wrap:anywhere;color:#f3f3f5;font-size:12px;font-weight:750}
+.clash-artifact-meta{color:#9999a0;font-size:10px;line-height:1.5}
+.clash-artifact-download{min-height:39px;border:1px solid #e4e4e7;border-radius:10px;background:linear-gradient(145deg,#f5f5f5,#c9c9ce);color:#111;font-size:11px;font-weight:800;cursor:pointer;transition:transform .18s,filter .18s}
+.clash-artifact-download:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.clash-artifact-download:disabled{opacity:.58;cursor:wait;transform:none}
+.clash-artifact-source{display:none!important}
+.clash-web-sources{display:flex;flex-direction:column;gap:7px;margin:13px 0 3px;padding:12px;border:1px solid #36363b;border-radius:13px;background:#111114}
+.clash-web-sources-title{color:#eee;font-size:11px}
+.clash-web-source{display:flex;align-items:flex-start;gap:9px;padding:8px 7px;border:1px solid #2e2e33;border-radius:9px;color:#eee;text-decoration:none;background:#19191c}
+.clash-web-source:hover{border-color:#666}
+.clash-web-source-number{width:22px;height:22px;display:grid;place-items:center;flex:none;border-radius:7px;background:#303035;color:#eee;font-size:10px;font-weight:750}
+.clash-web-source-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+.clash-web-source-copy b{font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.clash-web-source-copy small{color:#929299;font-size:9px;line-height:1.5}
+.clash-pdf-document header{padding-bottom:24px;margin-bottom:26px;border-bottom:2px solid #222}
+.clash-pdf-brand{font-size:12px;font-weight:800;letter-spacing:3px;color:#555}
+.clash-pdf-document h1{font-size:27px;margin:14px 0 0;line-height:1.4}
+.clash-pdf-document h1,.clash-pdf-document h2,.clash-pdf-document h3{page-break-after:avoid}
+.clash-pdf-document p,.clash-pdf-document li{font-size:16px;line-height:1.9;margin:8px 0}
+.clash-pdf-document footer{margin-top:40px;padding-top:12px;border-top:1px solid #ddd;color:#777;font-size:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -734,6 +759,7 @@ function currentChatSnapshot(){
   }
  });
  clone.querySelectorAll('button').forEach(button=>{
+  if(button.classList.contains('clash-artifact-download'))return;
   const label=(button.textContent||button.getAttribute('aria-label')||'').trim();
   if(!label){button.remove();return}
   const note=document.createElement('span');note.className='saved-action-label';note.textContent=label;
@@ -750,7 +776,8 @@ function renderSavedHistoryFallback(items){
  items.forEach(item=>{
   const line=document.createElement('div');line.className='line '+(item.role==='user'?'user':'ai');
   const tag=document.createElement('div');tag.className='tag';tag.textContent=item.role==='user'?'YOU':'CLASH';
-  const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=String(item.content||'');
+  const bubble=document.createElement('div');bubble.className='bubble';
+  if(item.role==='assistant')renderAssistantReply(bubble,String(item.content||''));else bubble.textContent=String(item.content||'');
   line.append(tag,bubble);conversation.append(line);
  });
 }
@@ -1375,8 +1402,148 @@ function renderSmartText(target,text){
   flushCode();
   flushNormal();
 }
+
+function clashWantsWebSearch(value){
+ const text=String(value||'');
+ return /(ابحث|دورلي|دور لي|على النت|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|مصادر حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for)/i.test(text);
+}
+function extractClashArtifacts(value){
+ const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
+ let match;
+ while((match=pattern.exec(String(value||'')))!==null)list.push({type:String(match[1]||'txt').toLowerCase(),name:String(match[2]||'clash-file').trim().slice(0,100),content:String(match[3]||'').trim()});
+ return list;
+}
+function extractProjectCode(value){
+ const text=String(value||''),pattern=/\x60{3,}([^\r\n\x60]*)\r?\n([\s\S]*?)\x60{3,}/g;
+ const matches=[...text.matchAll(pattern)];
+ if(!matches.length)return null;
+ const match=matches.sort((a,b)=>b[2].length-a[2].length)[0];
+ return {source:String(match[2]||'').replace(/\r?\n$/,''),language:guessCodeLanguage(match[2],match[1]),summary:text.replace(match[0],'').replace(/\n{3,}/g,'\n\n').trim()};
+}
+function appendClashArtifactCard(target,item){
+ const card=document.createElement('div');card.className='clash-artifact-card';
+ const row=document.createElement('div');row.className='clash-artifact-row';
+ const icon=document.createElement('span');icon.className='clash-artifact-icon';icon.textContent=({pdf:'PDF',pptx:'PPT',docx:'DOC',xlsx:'XLS',audio:'♫',svg:'SVG',html:'HTML',csv:'CSV',json:'JSON',md:'MD',txt:'TXT'})[item.type]||'FILE';
+ const details=document.createElement('div');details.className='clash-artifact-details';
+ const name=document.createElement('strong');name.className='clash-artifact-name';name.textContent=item.name;
+ const meta=document.createElement('small');meta.className='clash-artifact-meta';meta.textContent=({pdf:'مستند PDF جاهز للتصدير',pptx:'عرض PowerPoint',docx:'مستند Word',xlsx:'جدول Excel',audio:'ملف صوتي بالصوت المختار من الإعدادات',svg:'رسم متجهي قابل للتكبير',html:'ملف صفحة ويب',csv:'جدول CSV',json:'ملف بيانات JSON'})[item.type]||'ملف جاهز للتحميل';
+ details.append(name,meta);row.append(icon,details);
+ const button=document.createElement('button');button.type='button';button.className='clash-artifact-download';button.dataset.clashArtifactDownload='1';button.dataset.artifactType=item.type;button.dataset.artifactName=item.name;button.textContent='تحميل الملف';
+ const source=document.createElement('pre');source.className='clash-artifact-source';source.hidden=true;source.textContent=item.content;
+ card.append(row,button,source);target.append(card);
+}
+function clashLoadScript(url,ready){
+ if(ready())return Promise.resolve();
+ const found=[...document.scripts].find(script=>script.src===url);
+ if(found)return new Promise((resolve,reject)=>{found.addEventListener('load',()=>ready()?resolve():reject(new Error('لم تكتمل المكتبة.')),{once:true});found.addEventListener('error',()=>reject(new Error('تعذر تحميل المكتبة.')),{once:true})});
+ return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.async=true;script.onload=()=>ready()?resolve():reject(new Error('المكتبة لم توفر أداة إنشاء الملف.'));script.onerror=()=>reject(new Error('تعذر تحميل مكتبة إنشاء الملف. تحقق من الإنترنت.'));document.head.append(script)});
+}
+function clashDownloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.style.display='none';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);
+}
+function clashSafeFilename(name,fallback){
+ const value=String(name||fallback||'clash-file').replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').trim().slice(0,90);
+ return value||fallback||'clash-file';
+}
+function clashEscapeHTML(value){return String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function clashMarkdownHTML(source){
+ const lines=String(source||'').replace(/\r/g,'').split('\n'),out=[];let listOpen=false;
+ const closeList=()=>{if(listOpen){out.push('</ul>');listOpen=false}};
+ for(const raw of lines){
+  const line=raw.trim();if(!line){closeList();continue}
+  const heading=line.match(/^(#{1,3})\s+(.+)$/),bullet=line.match(/^[-*•]\s+(.+)$/);
+  if(heading){closeList();const level=heading[1].length;out.push('<h'+level+'>'+clashEscapeHTML(heading[2])+'</h'+level+'>');continue}
+  if(bullet){if(!listOpen){out.push('<ul>');listOpen=true}out.push('<li>'+clashEscapeHTML(bullet[1])+'</li>');continue}
+  closeList();out.push('<p>'+clashEscapeHTML(line)+'</p>');
+ }
+ closeList();return out.join('');
+}
+async function clashCreatePDF(name,content){
+ await clashLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',()=>typeof window.html2pdf==='function');
+ const page=document.createElement('article');page.dir='rtl';page.className='clash-pdf-document';
+ page.innerHTML='<header><div class="clash-pdf-brand">CLASH</div><h1>'+clashEscapeHTML(name.replace(/\.pdf$/i,''))+'</h1></header><main>'+clashMarkdownHTML(content)+'</main><footer>تم الإنشاء بواسطة CLASH</footer>';
+ page.style.cssText='position:fixed;left:-12000px;top:0;width:760px;min-height:900px;padding:58px 62px;background:#fff;color:#171717;font-family:Arial,"Segoe UI",sans-serif;font-size:17px;line-height:1.9;direction:rtl;text-align:right;z-index:-1';
+ document.body.append(page);
+ try{await window.html2pdf().set({margin:[12,12,14,12],filename:name,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',letterRendering:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(page).save()}finally{page.remove()}
+}
+async function clashCreatePPTX(name,content){
+ await clashLoadScript('https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs/dist/pptxgen.bundle.js',()=>typeof window.PptxGenJS==='function');
+ const data=JSON.parse(content),pptx=new window.PptxGenJS();
+ if(!Array.isArray(data.slides)||!data.slides.length)throw new Error('بيانات العرض غير مكتملة.');
+ pptx.layout='LAYOUT_WIDE';pptx.author='CLASH';pptx.subject=String(data.title||'عرض CLASH');pptx.theme={headFontFace:'Arial',bodyFontFace:'Arial',lang:'ar-EG'};
+ data.slides.slice(0,24).forEach((item,index)=>{
+  const slide=pptx.addSlide();slide.background={color:index%2?'111114':'17171B'};
+  slide.addText(String(item.title||'شريحة '+(index+1)),{x:.7,y:.55,w:12,h:1.05,fontFace:'Arial',fontSize:28,bold:true,color:'F4F4F5',align:'right',rtlMode:true,margin:.08});
+  if(item.body)slide.addText(String(item.body),{x:.9,y:1.8,w:11.4,h:3.8,fontFace:'Arial',fontSize:20,color:'D7D7DC',align:'right',valign:'mid',rtlMode:true,fit:'shrink',margin:.12});
+  if(Array.isArray(item.bullets)&&item.bullets.length){const rows=item.bullets.slice(0,8).map(t=>({text:String(t),options:{bullet:{indent:16},breakLine:true}}));slide.addText(rows,{x:1.1,y:item.body?4.7:2,w:11,h:3.8,fontFace:'Arial',fontSize:19,color:'E5E5E8',align:'right',rtlMode:true,paraSpaceAfterPt:12,fit:'shrink',margin:.1})}
+  slide.addText('CLASH  •  '+(index+1),{x:.7,y:7.05,w:12,h:.25,fontFace:'Arial',fontSize:9,color:'77777F',align:'left',margin:0});
+ });
+ await pptx.writeFile({fileName:name});
+}
+async function clashCreateDOCX(name,content){
+ await clashLoadScript('https://unpkg.com/docx@8.5.0/build/index.umd.js',()=>!!window.docx?.Document&&!!window.docx?.Packer);
+ const lib=window.docx,lines=String(content||'').replace(/\r/g,'').split('\n');
+ const children=lines.map(line=>new lib.Paragraph({text:line.replace(/^#{1,3}\s*/,'').replace(/^[-*•]\s*/,'• '),bidirectional:true,alignment:lib.AlignmentType.RIGHT,spacing:{after:120}}));
+ const doc=new lib.Document({sections:[{properties:{},children}]});clashDownloadBlob(await lib.Packer.toBlob(doc),name);
+}
+async function clashCreateXLSX(name,content){
+ await clashLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>!!window.XLSX?.utils);
+ const data=JSON.parse(content),book=window.XLSX.utils.book_new();
+ const sheets=Array.isArray(data.sheets)?data.sheets:[{name:'Sheet1',rows:Array.isArray(data.rows)?data.rows:[]}];
+ sheets.slice(0,12).forEach((item,index)=>{const rows=Array.isArray(item.rows)?item.rows:[];window.XLSX.utils.book_append_sheet(book,window.XLSX.utils.aoa_to_sheet(rows),String(item.name||('Sheet'+(index+1))).slice(0,31))});
+ window.XLSX.writeFile(book,name);
+}
+async function generateClashArtifact(item,button){
+ if(!item||!button||button.disabled)return;
+ button.disabled=true;button.textContent='جاري تجهيز الملف...';
+ try{
+  let name=clashSafeFilename(item.name,'clash-file'),type=String(item.type||'txt').toLowerCase(),content=String(item.content||'');
+  if(type==='pdf'){if(!/\.pdf$/i.test(name))name+='.pdf';await clashCreatePDF(name,content)}
+  else if(type==='pptx'){if(!/\.pptx$/i.test(name))name+='.pptx';await clashCreatePPTX(name,content)}
+  else if(type==='docx'){if(!/\.docx$/i.test(name))name+='.docx';await clashCreateDOCX(name,content)}
+  else if(type==='xlsx'){if(!/\.xlsx$/i.test(name))name+='.xlsx';await clashCreateXLSX(name,content)}
+  else if(type==='audio'){
+   if(!/\.(mp3|mpeg|wav)$/i.test(name))name+='.mp3';
+   const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
+   const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:content.slice(0,4800),voiceGender:selectedSonexVoiceGender()})});
+   if(!response.ok){const issue=await response.json().catch(()=>({}));throw new Error(issue.error||'تعذر إنشاء الملف الصوتي.')}
+   if(response.headers.get('X-TTS-Voice')!=='Sonex')throw new Error('لم يتم تأكيد الصوت المختار، لذلك لم يتم حفظ صوت بديل.');
+   clashDownloadBlob(await response.blob(),name);
+  }else{
+   const types={svg:'image/svg+xml;charset=utf-8',html:'text/html;charset=utf-8',json:'application/json;charset=utf-8',csv:'text/csv;charset=utf-8',md:'text/markdown;charset=utf-8',js:'text/javascript;charset=utf-8',py:'text/plain;charset=utf-8',txt:'text/plain;charset=utf-8'};
+   const ext=type==='code'?'txt':type;if(!/\.[a-z0-9]{1,8}$/i.test(name))name+='.'+ext;
+   if(type==='svg'&&!/<svg[\s>]/i.test(content))throw new Error('ملف SVG غير مكتمل.');
+   if(type==='csv'&&content.charCodeAt(0)!==0xfeff)content='\ufeff'+content;
+   clashDownloadBlob(new Blob([content],{type:types[ext]||'text/plain;charset=utf-8'}),name);
+  }
+  button.textContent='تم تجهيز الملف';setTimeout(()=>{if(button.isConnected){button.textContent='تحميل مرة أخرى';button.disabled=false}},1300);
+ }catch(error){button.textContent='تعذر التجهيز — أعد المحاولة';button.title=String(error.message||error);button.disabled=false}
+}
+conversation.addEventListener('click',event=>{
+ const button=event.target.closest('[data-clash-artifact-download]');if(!button)return;
+ const card=button.closest('.clash-artifact-card'),source=card?.querySelector('.clash-artifact-source');
+ if(source)generateClashArtifact({type:button.dataset.artifactType,name:button.dataset.artifactName,content:source.textContent},button);
+});
+function appendClashWebSources(target,sources){
+ if(!Array.isArray(sources)||!sources.length)return;
+ const box=document.createElement('div');box.className='clash-web-sources';
+ const heading=document.createElement('strong');heading.className='clash-web-sources-title';heading.textContent='مصادر البحث';box.append(heading);
+ sources.slice(0,6).forEach((source,index)=>{
+  if(!source||!/^https?:\/\//i.test(String(source.url||'')))return;
+  const link=document.createElement('a');link.className='clash-web-source';link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
+  const number=document.createElement('span');number.className='clash-web-source-number';number.textContent=String(index+1);
+  const copy=document.createElement('span');copy.className='clash-web-source-copy';
+  const title=document.createElement('b');title.textContent=String(source.title||source.url).slice(0,120);
+  const desc=document.createElement('small');desc.textContent=String(source.snippet||source.domain||'افتح المصدر').slice(0,220);
+  copy.append(title,desc);link.append(number,copy);box.append(link);
+ });
+ if(box.querySelector('a'))target.append(box);
+}
+
 function renderAssistantReply(target,text){
   target.replaceChildren();
+  const fileBlocks=extractClashArtifacts(text);
+  if(fileBlocks.length){const clean=String(text||'').replace(/\\[\\[CLASH_FILE\\s+type="[a-z0-9_-]+"\\s+name="[^"]+"\\]\\][\\s\\S]*?\\[\\[\\/CLASH_FILE\\]\\]/gi,'').trim();if(clean)renderSmartText(target,clean);fileBlocks.forEach(item=>appendClashArtifactCard(target,item));return;}
   const pattern=/(\x60{3,}|~{3,})[ \t]*([^\r\n]*)\r?\n([\s\S]*?)\1/g;
   let match,last=0,foundCode=false;
   while((match=pattern.exec(text))!==null){
@@ -1871,13 +2038,40 @@ async function send(){
   finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
   return;
  }
- update();busy=true;update();const reply=addLine('ai','جاري التفكير...');
+ const wantsWebSearch=clashWantsWebSearch(text);
+ update();busy=true;update();const reply=addLine('ai',wantsWebSearch?'جاري البحث...':'جاري التفكير...');
  try{
   if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');
   const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
-  activeRequestController=new AbortController();const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text)}),signal:activeRequestController.signal});
+  activeRequestController=new AbortController();
+  let searchSources=[],searchContext='';
+  if(wantsWebSearch){
+   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text}),signal:activeRequestController.signal});
+   const searchData=await searchResponse.json().catch(()=>({}));
+   if(!searchResponse.ok)throw new Error(searchData.error||'تعذر إكمال البحث على الإنترنت.');
+   searchSources=Array.isArray(searchData.results)?searchData.results:[];
+   if(!searchSources.length)throw new Error('لم أجد نتائج لهذا البحث. جرّب صياغة مختلفة.');
+   searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\n'+item.url+'\\n'+(item.snippet||'')).join('\\n\\n').slice(0,6500);
+   reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
+  }
+  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
-  await animateAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');pushHistory({role:'assistant',content:data.reply||''});speakClashReply(data.reply||'');
+  const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
+  const projectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
+  let displayReply=rawReply,historyReply=rawReply;
+  if(artifacts.length){
+   const plain=rawReply.replace(/\\[\\[CLASH_FILE\\s+type="[a-z0-9_-]+"\\s+name="[^"]+"\\]\\][\\s\\S]*?\\[\\[\\/CLASH_FILE\\]\\]/gi,'').trim();
+   displayReply=plain||'جهزت لك الملف المطلوب. اضغط تحميل الملف.';
+   historyReply=(plain||'تم تجهيز الملف المطلوب.')+'\\n'+artifacts.map(item=>'[ملف جاهز: '+item.name+']').join('\\n');
+  }else if(projectCode){
+   setWorkspaceCode(projectCode.source,projectCode.language,true);setWorkspaceTab('code',true);
+   displayReply=projectCode.summary||'تم تحديث الكود في مساحة العمل الجانبية.';historyReply=displayReply;
+  }
+  await animateAssistantReply(reply,displayReply);
+  artifacts.forEach(item=>appendClashArtifactCard(reply,item));
+  if(searchSources.length)appendClashWebSources(reply,searchSources);
+  addAssistantCopy(reply.parentElement,displayReply);pushHistory({role:'assistant',content:historyReply});
+  if(!artifacts.some(item=>item.type==='audio'))speakClashReply(displayReply);
  }catch(error){if(error&&error.name==='AbortError'){reply.textContent='تم إيقاف الرد.';reply.style.color='';}else{reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99';}}
  finally{activeRequestController=null;busy=false;update();if(!voiceMode)writing.focus();conversation.scrollTop=conversation.scrollHeight;}
 }
