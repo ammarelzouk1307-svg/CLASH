@@ -117,6 +117,16 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 @media(max-width:600px){.preview-overlay{padding:8px}.preview-dialog{height:calc(100dvh - 16px);border-radius:13px}.preview-head{padding:9px 10px}.preview-download,.preview-close{height:32px;padding:0 9px}.code-run{padding:0 8px}.code-tools{gap:5px}.attachment-chip span{max-width:160px}.center{width:calc(100% - 28px)}.app.writing .center{bottom:14px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:10px 3px}.input-wrap{padding:7px 8px 7px 13px;border-radius:23px}.send-button{width:38px;height:38px}.conversation{top:8%;bottom:82px;width:calc(100% - 28px);max-height:none}}
 @media(prefers-reduced-motion:reduce){.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after,.line{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 110px);transform:none}.brand-rest{left:calc(50% - 55px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
 
+
+.photo-attachment{order:4;display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:1px solid #39434a;border-radius:13px;background:#111820}
+.photo-attachment[hidden]{display:none}
+.photo-attachment img{width:52px;height:52px;object-fit:cover;border-radius:9px;background:#222}
+.photo-attachment-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.photo-attachment-info strong{font-size:12px;color:#e8edf0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-attachment-info span{font-size:10px;color:#84939a}
+.photo-chip-remove{border:1px solid #3a4a54;background:#1b2830;color:#dcebf0;border-radius:9px;padding:3px 9px;font-size:18px;cursor:pointer}
+.photo-bubble-image{display:block;width:min(360px,100%);max-height:360px;object-fit:contain;border-radius:12px;margin-top:9px;background:#090909;border:1px solid #303030}
+
 /* CLASH AI geometric image prototype */
 .clash-image-card{width:100%;margin:12px 0 8px;border:1px solid #35434b;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#101b23,#090e14);box-shadow:0 14px 35px #0007}
 .clash-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #28343d}
@@ -142,11 +152,16 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <button class="attach-button" id="attachButton" type="button" aria-label="إرفاق ملف" title="إرفاق ملف">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 </button>
-<input id="fileInput" type="file" multiple hidden accept=".txt,.md,.html,.htm,.css,.js,.mjs,.json,.py,.csv,.xml,.yaml,.yml,.log,.sql,.java,.c,.cpp,.h,.sh">
+<input id="fileInput" type="file" multiple hidden accept="image/*,.txt,.md,.html,.htm,.css,.js,.mjs,.json,.py,.csv,.xml,.yaml,.yml,.log,.sql,.java,.c,.cpp,.h,.sh">
 <textarea id="writing" aria-label="اكتب رسالتك" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
 <button class="send-button" id="sendButton" type="button" aria-label="إرسال" title="إرسال">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
 </button>
+</div>
+<div class="photo-attachment" id="photoAttachment" hidden>
+  <img id="photoAttachmentThumb" alt="معاينة الصورة المرفقة">
+  <div class="photo-attachment-info"><strong id="photoAttachmentName">صورة</strong><span>تحليل الصورة محليًا على جهازك</span></div>
+  <button class="photo-chip-remove" id="photoAttachmentRemove" type="button" aria-label="إزالة الصورة">×</button>
 </div>
 <div class="hint">A QUIET SPACE FOR YOUR THOUGHTS</div>
 </section>
@@ -171,7 +186,10 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
 const previewOverlay=document.getElementById('previewOverlay'),previewFrame=document.getElementById('previewFrame'),previewNote=document.getElementById('previewNote'),previewTitle=document.getElementById('previewTitle'),previewDownload=document.getElementById('previewDownload'),previewClose=document.getElementById('previewClose');
+const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 let history=[],busy=false,pendingAttachments=[],currentPreview=null;
+let imageAttachment=null,lastPhotoFile=null;
+let visionProcessor=null,visionModel=null,visionLibrary=null,visionLoadPromise=null;
 let lastSceneData=null;
 try{const savedScene=JSON.parse(localStorage.getItem('clash_last_scene')||'null');if(savedScene&&Array.isArray(savedScene.objects))lastSceneData=savedScene;}catch(error){}
 let lastGeneratedImage=null,lastReferenceImage=null,lastImagePrompt='';
@@ -181,10 +199,41 @@ try{
   lastReferenceImage=savedImage.reference;lastGeneratedImage=savedImage.reference;lastImagePrompt=savedImage.prompt;
  }
 }catch(error){}
-function update(){const hasText=writing.value.trim().length>0||pendingAttachments.length>0||history.length>0;app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);writing.style.height='45px';writing.style.height=Math.max(45,Math.min(writing.scrollHeight,170))+'px';sendButton.disabled=(!writing.value.trim()&&!pendingAttachments.length)||busy}
+function update(){
+ const hasText=writing.value.trim().length>0||pendingAttachments.length>0||!!imageAttachment||history.length>0;
+ app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);
+ writing.style.height='45px';writing.style.height=Math.max(45,Math.min(writing.scrollHeight,170))+'px';
+ sendButton.disabled=(!writing.value.trim()&&!pendingAttachments.length&&!imageAttachment)||busy;
+ photoAttachment.hidden=!imageAttachment;
+ if(imageAttachment){
+  photoAttachmentName.textContent=imageAttachment.name;
+  if(photoAttachmentThumb.dataset.fileName!==imageAttachment.name){
+   if(photoAttachmentThumb.src&&photoAttachmentThumb.src.startsWith('blob:'))URL.revokeObjectURL(photoAttachmentThumb.src);
+   photoAttachmentThumb.src=URL.createObjectURL(imageAttachment);photoAttachmentThumb.dataset.fileName=imageAttachment.name;
+  }
+ }
+}
 function renderAttachmentChips(){attachmentChips.replaceChildren();attachmentChips.hidden=!pendingAttachments.length;pendingAttachments.forEach((file,index)=>{const chip=document.createElement('div');chip.className='attachment-chip';const label=document.createElement('span');label.textContent=file.name;const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='×';remove.setAttribute('aria-label','إزالة المرفق');remove.addEventListener('click',()=>{pendingAttachments.splice(index,1);renderAttachmentChips();update()});chip.append(label,remove);attachmentChips.append(chip)})}
-async function readPickedFiles(files){const allowed=['txt','md','html','htm','css','js','mjs','json','py','csv','xml','yaml','yml','log','sql','java','c','cpp','h','sh'];for(const file of files){if(pendingAttachments.length>=3){alert('يمكن إرفاق 3 ملفات كحد أقصى في الرسالة الواحدة.');break}const ext=(file.name.split('.').pop()||'txt').toLowerCase();if(!allowed.includes(ext)){alert('المتاح حاليًا ملفات النصوص والأكواد مثل HTML وCSS وJS وTXT وJSON.');continue}if(file.size>256*1024){alert('الملف كبير جدًا. الحد الأقصى 256 كيلوبايت لكل ملف.');continue}try{const content=await file.text();const already=pendingAttachments.some(item=>item.name===file.name);if(!already)pendingAttachments.push({name:file.name,content,ext})}catch(error){alert('تعذرت قراءة الملف: '+file.name)}}renderAttachmentChips();update()}
-function fileExtensionForLanguage(language){const map={html:'html',htm:'html',css:'css',js:'js',javascript:'js',mjs:'mjs',typescript:'ts',ts:'ts',tsx:'tsx',jsx:'jsx',python:'py',py:'py',json:'json',xml:'xml',sql:'sql',java:'java',c:'c',cpp:'cpp',bash:'sh',sh:'sh',markdown:'md',md:'md',yaml:'yaml',yml:'yaml',text:'txt',plaintext:'txt'};return map[language.toLowerCase()]||'txt'}
+async function readPickedFiles(files){
+ const allowed=['txt','md','html','htm','css','js','mjs','json','py','csv','xml','yaml','yml','log','sql','java','c','cpp','h','sh'];
+ for(const file of files){
+  if(file.type&&file.type.startsWith('image/')){
+   if(file.size>12*1024*1024){alert('الصورة كبيرة جدًا. الحد الأقصى 12 ميجابايت.');continue}
+   if(!/^image\/(jpeg|png|webp|gif|bmp)$/i.test(file.type)){alert('الصيغ المدعومة: JPG وPNG وWEBP.');continue}
+   imageAttachment=file;update();continue;
+  }
+  if(pendingAttachments.length>=3){alert('يمكن إرفاق 3 ملفات نصية كحد أقصى.');break}
+  const ext=(file.name.split('.').pop()||'txt').toLowerCase();
+  if(!allowed.includes(ext)){alert('المتاح ملفات الصور أو النصوص والأكواد مثل HTML وCSS وJS وTXT وJSON.');continue}
+  if(file.size>256*1024){alert('الملف كبير جدًا. الحد الأقصى 256 كيلوبايت لكل ملف.');continue}
+  try{const content=await file.text();if(!pendingAttachments.some(item=>item.name===file.name))pendingAttachments.push({name:file.name,content,ext})}
+  catch(error){alert('تعذرت قراءة الملف: '+file.name)}
+ }
+ renderAttachmentChips();update();
+}
+function appendPhotoBubble(bubble,file){
+ const image=document.createElement('img');image.className='photo-bubble-image';image.src=URL.createObjectURL(file);image.alt='صورة مرفقة من المستخدم';bubble.append(image);
+}function fileExtensionForLanguage(language){const map={html:'html',htm:'html',css:'css',js:'js',javascript:'js',mjs:'mjs',typescript:'ts',ts:'ts',tsx:'tsx',jsx:'jsx',python:'py',py:'py',json:'json',xml:'xml',sql:'sql',java:'java',c:'c',cpp:'cpp',bash:'sh',sh:'sh',markdown:'md',md:'md',yaml:'yaml',yml:'yaml',text:'txt',plaintext:'txt'};return map[language.toLowerCase()]||'txt'}
 function downloadSource(source,filename){const blob=new Blob([source],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function makePreviewDocument(source,language){const lang=language.toLowerCase();let kind=lang;
 if(!kind||kind==='code'||kind==='text')kind=/<!doctype html|<html[\s>]/i.test(source)?'html':(/^[\s\S]*[{;][\s\S]*$/m.test(source)&&/\b(color|margin|padding|display|background|font-size)\s*:/.test(source)?'css':'js');
@@ -357,6 +406,49 @@ function clashWantsImage(value){
  return ['صوره','صور','ارسم','اعمل صوره','انشئ صوره','انشاء صوره','ولد صوره','توليد صوره','صمم صوره','خلفيه','لوحه فنيه','تخيل صوره','generate image','create image','create a picture','draw','make an image','make a picture','illustration','photo of'].some(k=>t.includes(clashNormalize(k)));
 }
 
+
+async function loadClashVision(onProgress){
+ if(visionModel&&visionProcessor)return {model:visionModel,processor:visionProcessor,lib:visionLibrary};
+ if(visionLoadPromise)return visionLoadPromise;
+ visionLoadPromise=(async()=>{
+  if(!navigator.gpu)throw new Error('هذا المتصفح لا يدعم WebGPU اللازم لتشغيل محرك الرؤية المحلي. جرّب Chrome حديثًا مع تفعيل تسريع الرسوميات.');
+  const lib=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+  const modelId='HuggingFaceTB/SmolVLM-256M-Instruct';
+  const revision='d039ab0d4b9311b617e8ffec1d06c8464364aeb3';
+  const progress=(p)=>{if(onProgress&&p&&p.file&&typeof p.progress==='number')onProgress(p.file,Math.round(Math.max(0,Math.min(100,p.progress))))};
+  const processor=await lib.AutoProcessor.from_pretrained(modelId,{revision:revision,progress_callback:progress});
+  const model=await lib.AutoModelForVision2Seq.from_pretrained(modelId,{
+   revision:revision,device:'webgpu',
+   dtype:{embed_tokens:'q8',vision_encoder:'q4',decoder_model_merged:'q4'},
+   progress_callback:progress
+  });
+  visionLibrary=lib;visionProcessor=processor;visionModel=model;
+  return {model,processor,lib};
+ })();
+ try{return await visionLoadPromise}catch(error){visionLoadPromise=null;throw error}
+}
+async function askClashAboutPhoto(file,question,reply){
+ reply.textContent='تحميل محرك الرؤية المحلي لأول مرة. سيُحفظ في المتصفح لاستخدامه لاحقًا...';
+ const {model,processor,lib}=await loadClashVision((name,percent)=>{reply.textContent='تحميل محرك رؤية الصور: '+percent+'% · '+name.split('/').pop()});
+ reply.textContent='CLASH يفحص الصورة ويجهز الإجابة...';
+ const url=URL.createObjectURL(file);
+ try{
+  const image=await lib.load_image(url);
+  const messages=[{role:'user',content:[{type:'image'},{type:'text',text:'Answer in Arabic. Be accurate and concise. Do not guess details that are not visible. If text is unclear, say so. User question: '+(question||'Describe this image in Arabic.')}]}];
+  const prompt=processor.apply_chat_template(messages,{add_generation_prompt:true});
+  const inputs=await processor(prompt,[image],{do_image_splitting:false});
+  const output=await model.generate({...inputs,max_new_tokens:120});
+  const decoded=processor.batch_decode(output.slice(null,inputs.input_ids.dims[1]),{skip_special_tokens:true});
+  const answer=String(decoded&&decoded[0]||'لم أتمكن من قراءة محتوى الصورة بوضوح.').trim();
+  reply.textContent=answer||'لم أتمكن من قراءة محتوى الصورة بوضوح.';
+  history.push({role:'assistant',content:reply.textContent});
+ }finally{URL.revokeObjectURL(url)}
+}
+function isPhotoFollowup(text){
+ const t=clashNormalize(text);
+ return /الصوره|صوره|فيها|منها|عليها|دي|ده|دا|هذه|هذا|the image|this photo|this picture|in it|on it|photo|picture|image|remove|erase|امسح|احذف|شيل|ضيف|اضف|عدل|تعديل|غير لون/.test(t);
+}
+
 function clashWantsImageEdit(value){
  if(!lastSceneData)return false;
  const t=clashNormalize(value);
@@ -517,13 +609,24 @@ async function clashGenerateImage(prompt,reply,isEdit){
 
 async function send(){
  const text=writing.value.trim();
- if((!text&&!pendingAttachments.length)||busy)return;
- const files=pendingAttachments.slice();
- const displayText=[text,files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
+ if((!text&&!pendingAttachments.length&&!imageAttachment)||busy)return;
+ const files=pendingAttachments.slice(),selectedImage=imageAttachment;
+ const question=text||(selectedImage?'صف الصورة بالتفصيل.':'من فضلك راجع الملفات المرفقة.');
+ const displayText=[text||(selectedImage?'📷 '+selectedImage.name:''),files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
  const attachmentText=files.map(file=>'\n\n[محتوى الملف المرفق: '+file.name+']\n'+file.content.slice(0,2600)).join('');
- const requestText=(text||'من فضلك راجع الملفات المرفقة.')+attachmentText;
- writing.value='';pendingAttachments=[];renderAttachmentChips();update();
- addLine('user',displayText);history.push({role:'user',content:requestText});
+ const requestText=question+attachmentText;
+ writing.value='';pendingAttachments=[];imageAttachment=null;renderAttachmentChips();update();
+ const userBubble=addLine('user',displayText);
+ if(selectedImage){lastPhotoFile=selectedImage;appendPhotoBubble(userBubble,selectedImage)}
+ history.push({role:'user',content:requestText+(selectedImage?'\n[تم إرفاق صورة. تحليلها يتم محليًا على الجهاز.]':'')});
+ const photoContext=selectedImage||(lastPhotoFile&&isPhotoFollowup(text)?lastPhotoFile:null);
+ if(photoContext){
+  busy=true;update();const reply=addLine('ai','CLASH يجهز محرك الرؤية المحلي...');
+  try{await askClashAboutPhoto(photoContext,question,reply)}
+  catch(error){reply.textContent='تعذر تحليل الصورة محليًا: '+error.message;reply.style.color='#d99';history.push({role:'assistant',content:reply.textContent})}
+  finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
+  return;
+ }
  const imageEdit=!files.length&&clashWantsImageEdit(text);
  const makeImage=!files.length&&(clashWantsImage(text)||imageEdit);
  if(makeImage){
@@ -543,10 +646,10 @@ async function send(){
  }catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99';}
  finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
 }
-
 sendButton.addEventListener('click',send);writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
 attachButton.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',event=>{readPickedFiles([...event.target.files]);fileInput.value=''});
+photoAttachmentRemove.addEventListener('click',()=>{imageAttachment=null;update()});
 previewClose.addEventListener('click',closePreview);
 previewOverlay.addEventListener('click',event=>{if(event.target===previewOverlay)closePreview()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&previewOverlay.classList.contains('open'))closePreview()});
