@@ -1855,18 +1855,18 @@ function appendClashWebSources(target,sources){
 function clashUserAskedForSingleCodeBox(){
  const latest=[...history].reverse().find(item=>item&&item.role==='user');
  const request=String(latest?.content||'').toLowerCase();
- return /(الكود\\s*(?:كامل|كله|كاملًا|كامل\u0647)|كل\\s+الكود|كود\\s+(?:طويل|كامل)|ملف\\s+(?:كامل|واحد)|مربع\\s+(?:واحد|واحده)|صندوق\\s+(?:واحد|واحده)|في\\s+مربع\\s+واحد|one\\s+(?:single\\s+)?code\\s+block|complete\\s+(?:full\\s+)?code)/i.test(request);
+ return /(الكود\s*(?:كامل|كله|كاملًا|كامل\u0647)|كل\s+الكود|كود\s+(?:طويل|كامل)|ملف\s+(?:كامل|واحد)|مربع\s+(?:واحد|واحده)|صندوق\s+(?:واحد|واحده)|في\s+مربع\s+واحد|one\s+(?:single\s+)?code\s+block|complete\s+(?:full\s+)?code)/i.test(request);
 }
 function renderAssistantReply(target,text){
   target.replaceChildren();
   if(clashUserAskedForSingleCodeBox()){
-   const blocks=[...String(text||'').matchAll(/(\\x60{3,}|~{3,})[ \\t]*([^\\r\\n]*)\\r?\\n([\\s\\S]*?)\\1/g)];
+   const blocks=[...String(text||'').matchAll(/(\x60{3,}|~{3,})[ \t]*([^\r\n]*)\r?\n([\s\S]*?)\1/g)];
    if(blocks.length>1){
     const first=blocks[0],last=blocks[blocks.length-1];
     const before=String(text||'').slice(0,first.index).trim();
     const after=String(text||'').slice(last.index+last[0].length).trim();
     if(before)renderSmartText(target,before);
-    const combined=blocks.map(block=>String(block[3]||'').replace(/\\r?\\n$/,'').trimEnd()).filter(Boolean).join('\\n\\n');
+    const combined=blocks.map(block=>String(block[3]||'').replace(/\r?\n$/,'').trimEnd()).filter(Boolean).join('\n\n');
     appendCodeCard(target,combined,guessCodeLanguage(combined,first[2]));
     if(after)renderSmartText(target,after);
     target.classList.add('code-response');
