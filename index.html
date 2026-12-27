@@ -1405,13 +1405,18 @@ function renderSmartText(target,text){
 
 function clashWantsWebSearch(value){
  const text=String(value||'');
- return /(ابحث|دورلي|دور لي|على النت|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|مصادر حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for)/i.test(text);
+ return /(ابحث|دورلي|دور لي|على النت|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|مصادر حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for)/i.test(text);
 }
 function extractClashArtifacts(value){
  const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
  let match;
  while((match=pattern.exec(String(value||'')))!==null)list.push({type:String(match[1]||'txt').toLowerCase(),name:String(match[2]||'clash-file').trim().slice(0,100),content:String(match[3]||'').trim()});
  return list;
+}
+function stripClashArtifactBlocks(value){
+ let clean=String(value||''),start=clean.indexOf('[[CLASH_FILE');
+ while(start>=0){const end=clean.indexOf('[[/CLASH_FILE]]',start);if(end<0)break;clean=clean.slice(0,start)+clean.slice(end+15);start=clean.indexOf('[[CLASH_FILE',start)}
+ return clean;
 }
 function extractProjectCode(value){
  const text=String(value||''),pattern=/\x60{3,}([^\r\n\x60]*)\r?\n([\s\S]*?)\x60{3,}/g;
@@ -1543,7 +1548,7 @@ function appendClashWebSources(target,sources){
 function renderAssistantReply(target,text){
   target.replaceChildren();
   const fileBlocks=extractClashArtifacts(text);
-  if(fileBlocks.length){const clean=String(text||'').replace(/\\[\\[CLASH_FILE\\s+type="[a-z0-9_-]+"\\s+name="[^"]+"\\]\\][\\s\\S]*?\\[\\[\\/CLASH_FILE\\]\\]/gi,'').trim();if(clean)renderSmartText(target,clean);fileBlocks.forEach(item=>appendClashArtifactCard(target,item));return;}
+  if(fileBlocks.length){const clean=stripClashArtifactBlocks(text).trim();if(clean)renderSmartText(target,clean);fileBlocks.forEach(item=>appendClashArtifactCard(target,item));return;}
   const pattern=/(\x60{3,}|~{3,})[ \t]*([^\r\n]*)\r?\n([\s\S]*?)\1/g;
   let match,last=0,foundCode=false;
   while((match=pattern.exec(text))!==null){
@@ -2051,7 +2056,7 @@ async function send(){
    if(!searchResponse.ok)throw new Error(searchData.error||'تعذر إكمال البحث على الإنترنت.');
    searchSources=Array.isArray(searchData.results)?searchData.results:[];
    if(!searchSources.length)throw new Error('لم أجد نتائج لهذا البحث. جرّب صياغة مختلفة.');
-   searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\n'+item.url+'\\n'+(item.snippet||'')).join('\\n\\n').slice(0,6500);
+   searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
    reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
   }
   const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId}),signal:activeRequestController.signal});
@@ -2060,7 +2065,7 @@ async function send(){
   const projectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
   let displayReply=rawReply,historyReply=rawReply;
   if(artifacts.length){
-   const plain=rawReply.replace(/\\[\\[CLASH_FILE\\s+type="[a-z0-9_-]+"\\s+name="[^"]+"\\]\\][\\s\\S]*?\\[\\[\\/CLASH_FILE\\]\\]/gi,'').trim();
+   const plain=stripClashArtifactBlocks(rawReply).trim();
    displayReply=plain||'جهزت لك الملف المطلوب. اضغط تحميل الملف.';
    historyReply=(plain||'تم تجهيز الملف المطلوب.')+'\\n'+artifacts.map(item=>'[ملف جاهز: '+item.name+']').join('\\n');
   }else if(projectCode){
