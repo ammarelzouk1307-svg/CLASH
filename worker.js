@@ -124,8 +124,8 @@ export default {
         .replace(/[؟?!.,،؛:"']/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-      const arabicIdentityQuestion = /(^| )(مين انت|انت مين|من انت|من تكون|ما اسمك|اسمك ايه|ايه اسمك|مين صنعك|من صنعك|مين اللي صنعك|من الذي صنعك|مين عملك|من عملك|مين اللي عملك|مين طورك|من طورك|مين مطورك|من مطورك|مين صممك|من صممك)( |$)/.test(normalizedIdentityText);
-      const englishIdentityQuestion = /\b(who are you|what are you|who is clash|what is clash|who made you|who created you|who built you|who developed you|who designed you|what is your name|what s your name|whats your name|tell me who you are)\b/i.test(normalizedIdentityText);
+      const arabicIdentityQuestion = /(^| )(مين انت|انت مين|من انت|من تكون|ما اسمك|اسمك ايه|ايه اسمك|ايه هويتك|ما هويتك|مين صنعك|من صنعك|مين اللي صنعك|من الذي صنعك|مين صانعك|مين عملك|من عملك|مين اللي عملك|مين طورك|من طورك|مين مطورك|من مطورك|مين صممك|من صممك|انت تبع مين)( |$)/.test(normalizedIdentityText);
+      const englishIdentityQuestion = /\b(who are you|what are you|who is clash|what is clash|who made (you|clash)|who created (you|clash)|who built (you|clash)|who developed (you|clash)|who designed (you|clash)|who is your (creator|developer|maker)|who is behind clash|what is your name|what s your name|whats your name|what is your identity|what s your identity|tell me who you are|who am i talking to|introduce yourself)\b/i.test(normalizedIdentityText);
       if (arabicIdentityQuestion || englishIdentityQuestion) {
         return new Response(JSON.stringify({
           reply: "أنا مساعد ذكي اسمه CLASH، تم صناعتي من قبل المهندس عمار."
