@@ -14,7 +14,7 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:100svh;overflow:hi
 .brand-b{left:50%;transform:translateX(-50%);z-index:2;opacity:0;animation:bEntrance 2s .25s cubic-bezier(.16,1,.3,1) both}
 .brand-rest{left:calc(50% - 55px);width:0;overflow:hidden;letter-spacing:8px;opacity:0;animation:restUnfold .85s 1.35s cubic-bezier(.16,1,.3,1) both}
 .brand:after{content:"";position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:0;height:2px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 16px #ffffff90;animation:underlineIn .55s 2.25s ease-out forwards}
-@keyframes bEntrance{0%{left:50%;transform:translateX(-50%) scale(.82);opacity:0;filter:blur(5px) drop-shadow(0 0 0 #fff)}12%{opacity:1;transform:translateX(-50%) scale(1.08);filter:blur(0) drop-shadow(0 0 22px #ffffff95)}24%,48%{left:50%;transform:translateX(-50%) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff55)}100%{left:calc(50% - 120px);transform:translateX(0) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff35)}}
+@keyframes bEntrance{0%{left:50%;transform:translateX(-50%) scale(.82);opacity:0;filter:blur(5px) drop-shadow(0 0 0 #fff)}12%{opacity:1;transform:translateX(-50%) scale(1.08);filter:blur(0) drop-shadow(0 0 22px #ffffff95)}24%,48%{left:50%;transform:translateX(-50%) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff55)}100%{left:calc(50% - 110px);transform:translateX(0) scale(1);opacity:1;filter:drop-shadow(0 0 12px #ffffff35)}}
 @keyframes restUnfold{0%{width:0;opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-12px);filter:blur(7px)}22%{opacity:1}100%{width:205px;opacity:1;clip-path:inset(0 0 0 0);transform:translateX(0);filter:blur(0)}}
 @keyframes underlineIn{to{width:84px}}
 .center{position:absolute;top:50%;left:50%;width:min(620px,calc(100% - 36px));transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:top .65s cubic-bezier(.2,.75,.2,1),transform .65s cubic-bezier(.2,.75,.2,1),width .3s}
@@ -39,7 +39,7 @@ textarea::placeholder{color:#555}
 .line.ai .bubble{background:#0b0b0b}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:600px){.center{width:calc(100% - 28px)}.app.writing .center{bottom:18px}.input-wrap{border-radius:16px}textarea{font-size:16px;padding:16px 17px}.conversation{top:8%;width:calc(100% - 28px);max-height:68vh}}
-@media(prefers-reduced-motion:reduce){.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after,.line{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 120px);transform:none}.brand-rest{left:calc(50% - 55px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.center,.prompt,.hint,.input-wrap,.brand,.brand-b,.brand-rest,.brand:after,.line{animation:none!important;transition:none!important}.brand-b{left:calc(50% - 110px);transform:none}.brand-rest{left:calc(50% - 55px);width:205px;opacity:1;clip-path:none;filter:none;transform:none}}
 </style>
 </head>
 <body>
