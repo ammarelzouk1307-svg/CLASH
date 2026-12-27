@@ -474,17 +474,33 @@ async function loadClashVision(onProgress){
  if(visionModel&&visionProcessor)return {model:visionModel,processor:visionProcessor,lib:visionLibrary};
  if(visionLoadPromise)return visionLoadPromise;
  visionLoadPromise=(async()=>{
-  if(!navigator.gpu)throw new Error('هذا المتصفح لا يدعم WebGPU اللازم لتشغيل محرك الرؤية المحلي. جرّب Chrome حديثًا مع تفعيل تسريع الرسوميات.');
-  const lib=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+  let lib,importError;
+  for(const source of ['https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1','https://esm.sh/@huggingface/transformers@3.8.1']){
+   try{lib=await import(source);break}catch(error){importError=error}
+  }
+  if(!lib)throw new Error('تعذر تحميل مكتبة الرؤية. تحقق من اتصال الإنترنت ثم أعد المحاولة. '+String(importError&&importError.message||''));
   const modelId='HuggingFaceTB/SmolVLM-256M-Instruct';
   const revision='d039ab0d4b9311b617e8ffec1d06c8464364aeb3';
-  const progress=(p)=>{if(onProgress&&p&&p.file&&typeof p.progress==='number')onProgress(p.file,Math.round(Math.max(0,Math.min(100,p.progress))))};
-  const processor=await lib.AutoProcessor.from_pretrained(modelId,{revision:revision,progress_callback:progress});
-  const model=await lib.AutoModelForVision2Seq.from_pretrained(modelId,{
-   revision:revision,device:'webgpu',
-   dtype:{embed_tokens:'q8',vision_encoder:'q4',decoder_model_merged:'q4'},
-   progress_callback:progress
-  });
+  const progress=p=>{if(onProgress&&p&&p.file&&typeof p.progress==='number')onProgress(p.file,Math.round(Math.max(0,Math.min(100,p.progress))))};
+  if(lib.env?.backends?.onnx?.wasm)lib.env.backends.onnx.wasm.numThreads=1;
+  let processor;
+  try{processor=await lib.AutoProcessor.from_pretrained(modelId,{revision,progress_callback:progress})}
+  catch(error){throw new Error('تعذر تنزيل ملفات النموذج. الصورة نفسها لا يتم رفعها. تحقق من الاتصال ثم أعد المحاولة. '+String(error&&error.message||error))}
+  let model=null,lastModelError=null,gpuAvailable=false;
+  try{if(navigator.gpu)gpuAvailable=!!(await navigator.gpu.requestAdapter())}catch(error){}
+  if(gpuAvailable){
+   try{model=await lib.AutoModelForVision2Seq.from_pretrained(modelId,{revision,device:'webgpu',dtype:{embed_tokens:'q8',vision_encoder:'q4',decoder_model_merged:'q4'},progress_callback:progress})}
+   catch(error){lastModelError=error}
+  }
+  if(!model){
+   try{
+    if(onProgress)onProgress('تشغيل محرك الرؤية المحلي على المعالج',0);
+    model=await lib.AutoModelForVision2Seq.from_pretrained(modelId,{revision,device:'wasm',dtype:'q8',progress_callback:progress});
+   }catch(error){
+    const gpuError=lastModelError?' فشل GPU: '+String(lastModelError.message||lastModelError):'';
+    throw new Error('تعذر تشغيل النموذج محليًا. تحقق من الاتصال لتنزيله أول مرة ومن توفر ذاكرة كافية. الصورة لم يتم إرسالها لأي خادم.'+gpuError+' '+String(error&&error.message||error));
+   }
+  }
   visionLibrary=lib;visionProcessor=processor;visionModel=model;
   return {model,processor,lib};
  })();
@@ -503,43 +519,10 @@ async function askClashAboutPhoto(file,question,reply){
   const output=await model.generate({...inputs,max_new_tokens:120});
   const decoded=processor.batch_decode(output.slice(null,inputs.input_ids.dims[1]),{skip_special_tokens:true});
   const answer=String(decoded&&decoded[0]||'لم أتمكن من قراءة محتوى الصورة بوضوح.').trim();
+  reply.style.color='';
   reply.textContent=answer||'لم أتمكن من قراءة محتوى الصورة بوضوح.';
   history.push({role:'assistant',content:reply.textContent});
  }finally{URL.revokeObjectURL(url)}
-}
-
-async function preparePhotoForCloud(file){
- const bitmap=await createImageBitmap(file);
- try{
-  const maxSide=1500,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
-  const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  const ctx=canvas.getContext('2d',{alpha:false});
-  if(!ctx)throw new Error('تعذر تجهيز الصورة داخل المتصفح.');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  const dataUrl=canvas.toDataURL('image/jpeg',0.84);
-  if(dataUrl.length>9500000)throw new Error('حجم الصورة ما زال كبيرًا. جرّب صورة أصغر.');
-  return dataUrl;
- }finally{if(bitmap.close)bitmap.close()}
-}
-async function askClashAboutPhotoCloud(file,question,reply){
- reply.textContent='تجهيز نسخة مضغوطة من الصورة...';
- const image=await preparePhotoForCloud(file);
- const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
- if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('رابط Worker غير مضبوط.');
- reply.textContent='إرسال الصورة إلى Groq للتحليل...';
- const response=await fetch(base+'/photo-analysis',{
-  method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({image,question:String(question||'صف الصورة بالتفصيل.').slice(0,1800)})
- });
- let data={};try{data=await response.json()}catch(error){}
- if(!response.ok)throw new Error(data.error||'فشل التحليل السحابي ('+response.status+').');
- const answer=String(data.reply||'لم يصل رد من نموذج الرؤية.').trim();
- reply.style.color='';
- reply.textContent=answer||'لم يصل رد من نموذج الرؤية.';
- history.push({role:'assistant',content:reply.textContent});
 }
 
 function isPhotoFollowup(text){
@@ -833,30 +816,18 @@ async function send(){
   openPhotoEditor(photoContext);update();return;
  }
  if(photoContext){
-  busy=true;update();const reply=addLine('ai','CLASH يجهز محرك الرؤية المحلي...');
-  try{await askClashAboutPhoto(photoContext,question,reply)}
-  catch(error){
-   const localError=String(error&&error.message||error||'خطأ غير معروف');
-   reply.textContent='تعذر التحليل المحلي ('+localError+'). لم يتم إرسال الصورة لأي خدمة. يمكنك تجربة التحليل السحابي اختياريًا.';
-   reply.style.color='';
-   const note=document.createElement('div');note.className='photo-bubble-actions';
-   const button=document.createElement('button');button.type='button';button.textContent='تحليل الصورة عبر Groq (اختياري)';
-   button.addEventListener('click',async()=>{
-    if(button.disabled)return;
-    button.disabled=true;button.textContent='جارٍ التحليل...';busy=true;update();
-    try{await askClashAboutPhotoCloud(photoContext,question,reply)}
-    catch(cloudError){reply.textContent='تعذر التحليل عبر Groq: '+String(cloudError&&cloudError.message||cloudError);reply.style.color='';button.disabled=false;button.textContent='إعادة المحاولة عبر Groq'}
-    finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}
-   });
-   note.append(button);
-   const privacy=document.createElement('div');privacy.className='file-hint';privacy.textContent='بالضغط على الزر ستُرسل نسخة مضغوطة من الصورة إلى Groq. لن يحدث ذلك دون ضغطك.';
-   reply.append(note,privacy);
-   history.push({role:'assistant',content:'تعذر التحليل المحلي: '+localError+'. التحليل السحابي متاح بموافقة صريحة.'});
+   busy=true;update();const reply=addLine('ai','CLASH يجهز محرك الرؤية المحلي...');
+   try{await askClashAboutPhoto(photoContext,question,reply)}
+   catch(error){
+    const localError=String(error&&error.message||error||'خطأ غير معروف');
+    reply.textContent='تعذر تشغيل التحليل المحلي: '+localError+'\nالصورة لم يتم إرسالها إلى Groq أو Cloudflare للتحليل. أعد المحاولة بعد التأكد من الاتصال لتنزيل النموذج المحلي.';
+    reply.style.color='';
+    history.push({role:'assistant',content:'تعذر التحليل المحلي: '+localError+'. لم يتم إرسال الصورة لأي خدمة.'});
+   }
+   finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}
+   return;
   }
-  finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
-  return;
- }
- const imageEdit=!files.length&&clashWantsImageEdit(text);
+  const imageEdit=!files.length&&clashWantsImageEdit(text);
  const makeImage=!files.length&&(clashWantsImage(text)||imageEdit);
  if(makeImage){
   busy=true;update();const imageReply=addLine('ai','جارٍ بناء المشهد...');
