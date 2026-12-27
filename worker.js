@@ -141,23 +141,47 @@ export default {
           additionalProperties: false
         };
         const userContent = "Conversation context:\n" + context + "\n\nPrevious 2D illustration data:\n" + previousScene + "\n\nLatest request:\n" + prompt + "\n\nBuild the complete 2D vector illustration JSON now.";
-        const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: MODEL,
-            messages: [{ role: "system", content: instruction }, { role: "user", content: userContent }],
-            temperature: 0.25,
-            reasoning_format: "hidden",
-            response_format: {
-              type: "json_schema",
-              json_schema: { name: "clash_vector_scene", strict: true, schema: responseSchema }
-            },
-            max_tokens: 3600
-          })
-        });
-        const responseData = await upstream.json();
-        if (!upstream.ok) throw new Error(String(responseData?.error?.message || "تعذر إنشاء الرسم عبر Groq.").slice(0, 420));
+        // Switch automatically when one model reaches its own Groq quota.
+        // These models all support strict JSON-schema output.
+        const sceneModels = [...new Set([MODEL, "openai/gpt-oss-20b", VISION_MODEL])];
+        let responseData = null;
+        let lastModelError = "";
+        for (const model of sceneModels) {
+          const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model,
+              messages: [{ role: "system", content: instruction }, { role: "user", content: userContent }],
+              temperature: 0.25,
+              response_format: {
+                type: "json_schema",
+                json_schema: { name: "clash_vector_scene", strict: true, schema: responseSchema }
+              },
+              max_tokens: 3600
+            })
+          });
+          const payload = await upstream.json().catch(() => ({}));
+          if (upstream.ok) {
+            responseData = payload;
+            break;
+          }
+          const modelError = String(payload?.error?.message || "تعذر إنشاء الرسم عبر Groq.");
+          const isRateLimit = upstream.status === 429 || /rate.?limit|requests per day|\bRPD\b|tokens per minute|\bTPM\b/i.test(modelError);
+          if (isRateLimit && model !== sceneModels[sceneModels.length - 1]) {
+            lastModelError = modelError;
+            continue;
+          }
+          if (isRateLimit) {
+            throw new Error("حدود الاستخدام المتاحة لموديلات الرسم ممتلئة حاليًا. جرّب مرة أخرى بعد وقت إعادة الضبط.");
+          }
+          throw new Error(modelError.slice(0, 420));
+        }
+        if (!responseData) {
+          throw new Error(lastModelError
+            ? "الموديلات البديلة وصلت إلى حد الاستخدام أيضًا. جرّب بعد إعادة ضبط الحد."
+            : "تعذر الحصول على رد من موديلات الرسم.");
+        }
         const choice = responseData?.choices?.[0];
         if (choice?.finish_reason === "length") throw new Error("الرسم كبير ولم يكتمل الرد. جرّب وصفًا أقصر.");
         const raw = String(choice?.message?.content || "").trim();
