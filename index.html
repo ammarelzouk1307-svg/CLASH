@@ -2550,7 +2550,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
       reply.textContent='تعذر التحليل عبر Groq: '+String(cloudError&&cloudError.message||cloudError);
       reply.style.color='';button.disabled=false;button.textContent='إعادة المحاولة عبر Groq';
      }
-     finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}
+     finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false)}
     });
     note.append(button);
     const privacy=document.createElement('div');privacy.className='file-hint';
@@ -2558,7 +2558,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
     reply.append(note,privacy);
     pushHistory({role:'assistant',content:'تعذر التحليل المحلي: '+localError+'. لم يتم إرسال الصورة. أُتيح التحليل عبر Groq بعد موافقة صريحة فقط.'},{skipAiTitle:true});
    }
-   finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}
+   finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false)}
    return;
   }
   const imageEdit=!files.length&&clashWantsImageEdit(text);
