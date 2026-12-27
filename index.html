@@ -12,6 +12,7 @@
 body{font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#151515 0%,#090909 40%,#050505 75%)}
 .app{min-height:100svh;display:flex;flex-direction:column;align-items:center;position:relative}
 .brand{position:relative;display:block;width:min(370px,94vw);height:104px;margin-top:-8px;margin-bottom:18px;padding:0;line-height:1;color:#f5f5f5;font-size:clamp(52px,9vw,70px);font-weight:900;letter-spacing:8px;filter:drop-shadow(0 8px 26px #ffffff20);overflow:visible;flex:none}
+.brand-emblem{position:absolute;left:0;top:10px;width:62px;height:62px;object-fit:cover;border:1px solid #8b6829;border-radius:16px;box-shadow:0 0 22px #d49a3435,0 8px 20px #000a;opacity:0;animation:brandEmblemIn .8s 1.55s cubic-bezier(.16,1,.3,1) forwards}@keyframes brandEmblemIn{from{opacity:0;transform:translateY(9px) scale(.86);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 .brand-b,.brand-rest{position:absolute;top:5px;white-space:nowrap;background:linear-gradient(180deg,#fff 0%,#e4e4e4 48%,#858585 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-b{left:50%;transform:translateX(-50%);z-index:2;opacity:0;animation:bEntrance 2s .25s cubic-bezier(.16,1,.3,1) both}
 .brand-rest{left:calc(50% - 55px);width:0;overflow:hidden;letter-spacing:8px;opacity:0;animation:restUnfold .85s 1.35s cubic-bezier(.16,1,.3,1) both}
@@ -328,7 +329,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .app.voice-active .voice-panel.voice-error .voice-status{display:block!important;position:absolute;left:4px;right:4px;bottom:-25px;max-width:100%;font-size:10px;line-height:1.4;text-align:center;color:#e0b4b4;white-space:normal}
 
 .drawer-footer{display:flex;flex-direction:column;align-items:stretch;gap:9px}.drawer-footer>span{display:block;text-align:center}
-.settings-open{width:100%;min-height:42px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #3d3d3d;border-radius:11px;background:linear-gradient(145deg,#242424,#171717);color:#eee;font-size:12px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.settings-open:hover{background:#2b2b2b;border-color:#666;transform:translateY(-1px)}.settings-open svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.settings-open{position:relative;width:100%;min-height:58px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:8px 12px;border:1px solid #57431f;border-radius:15px;background:linear-gradient(135deg,#242019,#15120d 72%,#101010);color:#f5e7c3;text-align:right;cursor:pointer;box-shadow:inset 0 1px 0 #fff1,0 8px 22px #0006;transition:transform .2s,border-color .2s,box-shadow .2s}.settings-open:hover{transform:translateY(-2px);border-color:#b78b38;box-shadow:inset 0 1px 0 #fff2,0 10px 28px #0009,0 0 18px #d39b2b20}.settings-open-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid #8d692a;border-radius:12px;background:linear-gradient(145deg,#4a3717,#20180d);color:#f5ca75;box-shadow:0 0 18px #ca92252a}.settings-open-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.settings-open-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}.settings-open-copy strong{font-size:13px;color:#fff0ce;font-weight:700}.settings-open-copy small{font-size:10px;color:#a99878}.settings-open-arrow{font-size:25px;line-height:1;color:#cba353;opacity:.8;transition:transform .2s}.settings-open:hover .settings-open-arrow{transform:translateX(-3px)}
 .settings-overlay{position:fixed;inset:0;z-index:270;display:flex;align-items:stretch;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#292929 0%,#080808 65%);opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s}.settings-overlay.open{opacity:1;visibility:visible}.settings-overlay[hidden]{display:none!important}
 .settings-dialog{width:min(760px,100%);height:100%;max-height:100%;overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid #454545;border-radius:24px;background:linear-gradient(155deg,#202020,#0b0b0b 78%);box-shadow:0 25px 90px #000c;transform:translateY(16px) scale(.99);transition:transform .24s}.settings-overlay.open .settings-dialog{transform:none}
 .settings-cloud-note{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border:1px solid #343434;border-radius:15px;background:linear-gradient(135deg,#202020,#111)}.settings-cloud-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid #484848;border-radius:13px;background:#292929;color:#eee;font-size:21px}.settings-cloud-note div{display:flex;flex-direction:column;gap:5px}.settings-cloud-note strong{font-size:12px;color:#eee}.settings-cloud-note small{font-size:10px;line-height:1.8;color:#999}
@@ -355,7 +356,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
  <button class="new-chat-button" id="newChatButton" type="button" aria-label="بدء محادثة جديدة" title="محادثة جديدة"><span class="new-chat-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 3.75h9.2L22 9.6v7.1"/><path d="M16.2 3.75V9.6H22"/><path d="M7 3.75v20.5h7.5"/><path d="M10.5 13h7M10.5 16.5h4"/><path d="m15 21.5 7.1-7.1 2.4 2.4-7.1 7.1-3.2.8z"/></svg></span><span class="new-chat-copy"><strong>محادثة جديدة</strong><small>ابدأ حوارًا جديدًا</small></span></button>
  <div class="drawer-section-label">جميع المحادثات</div>
  <div class="chat-list" id="chatList"><div class="chat-list-empty">محادثاتك هتظهر هنا بعد أول رسالة.</div></div>
- <div class="drawer-footer"><button class="settings-open" id="settingsOpen" type="button">⚙ الإعدادات</button><span>تُحفظ المحادثات على هذا الجهاز فقط</span></div>
+ <div class="drawer-footer"><button class="settings-open" id="settingsOpen" type="button"><span class="settings-open-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.2.9-1.2 2.1-1.4-.5a7.9 7.9 0 0 1-1.5.9l-.2 1.5h-2.5l-.3-1.5a7.9 7.9 0 0 1-1.6-.9l-1.3.5-1.3-2.1 1.2-.9a7.4 7.4 0 0 1 0-1.8l-1.2-.9 1.3-2.1 1.3.5a7.9 7.9 0 0 1 1.6-.9l.3-1.5h2.5l.2 1.5a7.9 7.9 0 0 1 1.5.9l1.4-.5 1.2 2.1-1.2.9a7.4 7.4 0 0 1 0 1.8Z" transform="translate(-2 -1) scale(1.1)"/></svg></span><span class="settings-open-copy"><strong>الإعدادات</strong><small>خصص صوت وتجربة CLASH</small></span><span class="settings-open-arrow" aria-hidden="true">‹</span></button><span>تُحفظ المحادثات على هذا الجهاز فقط</span></div>
 </aside>
 <div class="settings-overlay" id="settingsOverlay" hidden>
  <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -372,7 +373,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
   <div class="settings-actions"><button id="settingsSave" type="button">حفظ الإعدادات</button></div>
  </section>
 </div><section class="center" id="center">
-<div class="brand" aria-label="CLASH"><span class="brand-b">C</span><span class="brand-rest">LASH</span></div>
+<div class="brand" aria-label="CLASH"><img class="brand-emblem" src="/icon.svg" alt=""><span class="brand-b">C</span><span class="brand-rest">LASH</span></div>
 <div class="prompt">What’s on your mind?</div>
 <div class="input-wrap">
 <div class="attachment-chips" id="attachmentChips" hidden></div>
@@ -447,7 +448,7 @@ settingsSave.addEventListener('click',()=>{const gender=document.querySelector('
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOverlay.hidden)closeClashSettings()});
 
 let history=[],busy=false,pendingAttachments=[],currentPreview=null,chats=[],currentChatId=null;
-let voiceMode=false,voiceRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceAudioPlayer=null,voiceAudioUrl=null,voiceTtsController=null,voiceBrowserFallback=false;
+let voiceMode=false,voiceRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceAudioPlayer=null,voiceAudioUrl=null,voiceTtsController=null,voiceBrowserFallback=false,voiceRestartTimer=null,voiceSentenceTimer=null;
 let editingChatId=null,pendingDeleteChatId=null,actionChatId=null,titleResolvedForCurrent=false,titleRequestInFlight=false;
 const CHAT_STORAGE_KEY='clash_saved_conversations_v1',CURRENT_CHAT_KEY='clash_current_conversation_v1';
 let imageAttachment=null,lastPhotoFile=null,photoThumbUrl=null,displayedImageFile=null;
@@ -1157,59 +1158,27 @@ function clashWantsImageEdit(value){
  return terms.some(k=>t.includes(clashNormalize(k)));
 }
 function clashRenderScene(data){
- const NS='http://www.w3.org/2000/svg';
- const svg=document.createElementNS(NS,'svg');
- svg.setAttribute('xmlns',NS);svg.setAttribute('width','1200');svg.setAttribute('height','840');svg.setAttribute('viewBox','0 0 1000 700');svg.setAttribute('role','img');
- const bg=document.createElementNS(NS,'rect');bg.setAttribute('x','0');bg.setAttribute('y','0');bg.setAttribute('width','1000');bg.setAttribute('height','700');bg.setAttribute('fill',/^#[0-9a-f]{6}$/i.test(data.background||'')?data.background:'#f1eee8');svg.append(bg);
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+ svg.setAttribute('xmlns',NS);svg.setAttribute('width','1600');svg.setAttribute('height','1120');svg.setAttribute('viewBox','0 0 1000 700');svg.setAttribute('role','img');
+ const bg=document.createElementNS(NS,'rect');bg.setAttribute('width','1000');bg.setAttribute('height','700');bg.setAttribute('fill',/^#[0-9a-f]{6}$/i.test(data.background||'')?data.background:'#f1eee8');svg.append(bg);
  const safeNum=(value,min,max,fallback=0)=>{const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback};
  const safeColor=(value,fallback='none')=>/^#[0-9a-f]{6}$/i.test(String(value||''))?String(value):fallback;
- const shapes=Array.isArray(data.shapes)?data.shapes.slice(0,60):[];
+ const safePath=value=>{const d=String(value||'').slice(0,1400);return d.length>0&&/^[MmLlHhVvCcSsQqTtZz0-9eE.,+\-\s]+$/.test(d)&&/[Mm]/.test(d)?d:''};
+ const shapes=Array.isArray(data.shapes)?data.shapes.slice(0,80):[];
  shapes.forEach(shape=>{
-  if(!shape||!['rect','circle','ellipse','line','polygon','text'].includes(shape.type))return;
+  if(!shape||!['rect','circle','ellipse','line','polygon','path','text'].includes(shape.type))return;
   let el;
-  if(shape.type==='rect'){
-   el=document.createElementNS(NS,'rect');
-   el.setAttribute('x',safeNum(shape.x,0,1000));el.setAttribute('y',safeNum(shape.y,0,700));
-   el.setAttribute('width',safeNum(shape.w,0,1000));el.setAttribute('height',safeNum(shape.h,0,700));
-   el.setAttribute('rx',safeNum(shape.r,0,180));
-  }else if(shape.type==='circle'){
-   el=document.createElementNS(NS,'circle');
-   el.setAttribute('cx',safeNum(shape.x,0,1000));el.setAttribute('cy',safeNum(shape.y,0,700));el.setAttribute('r',safeNum(shape.r,0,500));
-  }else if(shape.type==='ellipse'){
-   el=document.createElementNS(NS,'ellipse');
-   el.setAttribute('cx',safeNum(shape.x,0,1000));el.setAttribute('cy',safeNum(shape.y,0,700));el.setAttribute('rx',safeNum(shape.w,0,500));el.setAttribute('ry',safeNum(shape.h,0,350));
-  }else if(shape.type==='line'){
-   el=document.createElementNS(NS,'line');
-   const x=safeNum(shape.x,0,1000),y=safeNum(shape.y,0,700);
-   el.setAttribute('x1',x);el.setAttribute('y1',y);el.setAttribute('x2',safeNum(x+Number(shape.w||0),0,1000));el.setAttribute('y2',safeNum(y+Number(shape.h||0),0,700));
-  }else if(shape.type==='polygon'){
-   const points=Array.isArray(shape.points)?shape.points.slice(0,12).filter(p=>Array.isArray(p)&&p.length>=2):[];
-   if(points.length<3)return;
-   el=document.createElementNS(NS,'polygon');
-   el.setAttribute('points',points.map(p=>safeNum(p[0],0,1000)+','+safeNum(p[1],0,700)).join(' '));
-  }else{
-   el=document.createElementNS(NS,'text');
-   el.setAttribute('x',safeNum(shape.x,0,1000));el.setAttribute('y',safeNum(shape.y,0,700));
-   el.setAttribute('font-size',safeNum(shape.fontSize,10,120,32));el.setAttribute('font-weight',shape.fontWeight==='bold'?'700':'400');
-   el.setAttribute('text-anchor',['start','middle','end'].includes(shape.anchor)?shape.anchor:'start');
-   el.setAttribute('font-family','Arial, Tahoma, sans-serif');el.setAttribute('direction','auto');
-   el.textContent=String(shape.text||'').slice(0,80);
-  }
-  if(shape.type!=='line'){
-   el.setAttribute('fill',shape.type==='text'?safeColor(shape.fill,'#171717'):safeColor(shape.fill));
-   el.setAttribute('stroke',safeColor(shape.stroke));
-   el.setAttribute('stroke-width',safeNum(shape.strokeWidth,0,24));
-  }else{
-   el.setAttribute('fill','none');el.setAttribute('stroke',safeColor(shape.stroke,safeColor(shape.fill,'#171717')));
-   el.setAttribute('stroke-width',safeNum(shape.strokeWidth,1,24,3));el.setAttribute('stroke-linecap','round');
-  }
-  el.setAttribute('opacity',safeNum(shape.opacity,.08,1,1));
-  const rotation=safeNum(shape.rotation,-180,180);
-  if(rotation){
-   let cx=safeNum(shape.x,0,1000),cy=safeNum(shape.y,0,700);
-   if(shape.type==='rect'){cx+=safeNum(shape.w,0,1000)/2;cy+=safeNum(shape.h,0,700)/2}
-   el.setAttribute('transform','rotate('+rotation+' '+cx+' '+cy+')');
-  }
+  if(shape.type==='rect'){el=document.createElementNS(NS,'rect');el.setAttribute('x',safeNum(shape.x,0,1000));el.setAttribute('y',safeNum(shape.y,0,700));el.setAttribute('width',safeNum(shape.w,0,1000));el.setAttribute('height',safeNum(shape.h,0,700));el.setAttribute('rx',safeNum(shape.r,0,180))}
+  else if(shape.type==='circle'){el=document.createElementNS(NS,'circle');el.setAttribute('cx',safeNum(shape.x,0,1000));el.setAttribute('cy',safeNum(shape.y,0,700));el.setAttribute('r',safeNum(shape.r,0,500))}
+  else if(shape.type==='ellipse'){el=document.createElementNS(NS,'ellipse');el.setAttribute('cx',safeNum(shape.x,0,1000));el.setAttribute('cy',safeNum(shape.y,0,700));el.setAttribute('rx',safeNum(shape.w,0,500));el.setAttribute('ry',safeNum(shape.h,0,350))}
+  else if(shape.type==='line'){el=document.createElementNS(NS,'line');const x=safeNum(shape.x,0,1000),y=safeNum(shape.y,0,700);el.setAttribute('x1',x);el.setAttribute('y1',y);el.setAttribute('x2',safeNum(x+Number(shape.w||0),0,1000));el.setAttribute('y2',safeNum(y+Number(shape.h||0),0,700))}
+  else if(shape.type==='polygon'){const points=Array.isArray(shape.points)?shape.points.slice(0,12).filter(p=>Array.isArray(p)&&p.length>=2):[];if(points.length<3)return;el=document.createElementNS(NS,'polygon');el.setAttribute('points',points.map(p=>safeNum(p[0],0,1000)+','+safeNum(p[1],0,700)).join(' '))}
+  else if(shape.type==='path'){const d=safePath(shape.d);if(!d)return;el=document.createElementNS(NS,'path');el.setAttribute('d',d)}
+  else{el=document.createElementNS(NS,'text');el.setAttribute('x',safeNum(shape.x,0,1000));el.setAttribute('y',safeNum(shape.y,0,700));el.setAttribute('font-size',safeNum(shape.fontSize,10,120,32));el.setAttribute('font-weight',shape.fontWeight==='bold'?'700':'400');el.setAttribute('text-anchor',['start','middle','end'].includes(shape.anchor)?shape.anchor:'start');el.setAttribute('font-family','Arial, Tahoma, sans-serif');el.setAttribute('direction','auto');el.textContent=String(shape.text||'').slice(0,80)}
+  if(shape.type!=='line'){el.setAttribute('fill',shape.type==='text'?safeColor(shape.fill,'#171717'):safeColor(shape.fill));el.setAttribute('stroke',safeColor(shape.stroke));el.setAttribute('stroke-width',safeNum(shape.strokeWidth,0,24));if(shape.type==='path'||shape.type==='polygon'){el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round')}}
+  else{el.setAttribute('fill','none');el.setAttribute('stroke',safeColor(shape.stroke,safeColor(shape.fill,'#171717')));el.setAttribute('stroke-width',safeNum(shape.strokeWidth,1,24,3));el.setAttribute('stroke-linecap','round')}
+  el.setAttribute('opacity',safeNum(shape.opacity,.08,1,1));const rotation=safeNum(shape.rotation,-180,180);
+  if(rotation){let cx=safeNum(shape.x,0,1000),cy=safeNum(shape.y,0,700);if(shape.type==='rect'){cx+=safeNum(shape.w,0,1000)/2;cy+=safeNum(shape.h,0,700)/2}el.setAttribute('transform','rotate('+rotation+' '+cx+' '+cy+')')}
   svg.append(el);
  });
  const code='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(svg);
@@ -1221,7 +1190,7 @@ async function exportVectorPng(svgCode){
  try{
   const image=new Image();
   await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('تعذر تجهيز صورة PNG.'));image.src=sourceUrl});
-  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=840;
+  const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1120;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('متصفحك لا يدعم تحويل الصورة.');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
   const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -1241,13 +1210,13 @@ async function clashGenerateImage(prompt,reply,isEdit){
  const rendered=clashRenderScene(data.scene);
  lastSceneData=data.scene;try{localStorage.setItem('clash_last_scene_v2',JSON.stringify(lastSceneData));}catch(error){}
  reply.replaceChildren();
- const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تحديث الرسم السابق مع الحفاظ على العناصر التي لم تطلب تغييرها.':'تم إنشاء رسم ثنائي الأبعاد باستخدام أشكال هندسية وكود SVG قابل للتعديل.';
+ const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تطوير الرسم السابق مع الحفاظ على فكرته والعناصر التي لم تطلب تغييرها.':'تم إنشاء رسمة متجهية متعددة الطبقات بتفاصيل منحنية قابلة للتعديل.';
  const card=document.createElement('div');card.className='clash-image-card';
  const head=document.createElement('div');head.className='clash-image-head';
  const title=document.createElement('strong');title.textContent=String(data.scene.title||'CLASH · رسم ثنائي الأبعاد');
- const tag=document.createElement('span');tag.textContent='2D · SVG CODE';head.append(title,tag);
+ const tag=document.createElement('span');tag.textContent='DETAILED VECTOR · SVG';head.append(title,tag);
  const image=document.createElement('img');image.className='clash-image-art';image.alt='رسم ثنائي الأبعاد أنشأه CLASH';image.src=rendered.url;
- const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='تم بناء الرسم من '+data.scene.shapes.length+' عنصرًا متجهيًا. يمكنك عرض كود SVG ونسخه أو تحميله.';
+ const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='تم بناء المشهد من '+data.scene.shapes.length+' طبقة وشكلًا، مع دعم المنحنيات والتفاصيل. يمكنك عرض كود SVG أو تحميل الصورة.';
  const actions=document.createElement('div');actions.className='clash-image-actions';
  const showCode=document.createElement('button');showCode.type='button';showCode.textContent='عرض كود الرسم';
  const copyCode=document.createElement('button');copyCode.type='button';copyCode.textContent='نسخ الكود';
@@ -1269,9 +1238,30 @@ function stopVoicePlayback(){if(voiceTtsController){voiceTtsController.abort();v
 function stopVoiceBargeMonitor(){if(voiceBargeFrame)cancelAnimationFrame(voiceBargeFrame);voiceBargeFrame=0;if(voiceBargeStream){voiceBargeStream.getTracks().forEach(track=>track.stop());voiceBargeStream=null}if(voiceBargeContext){voiceBargeContext.close().catch(()=>{});voiceBargeContext=null}voiceBargeAnalyser=null}
 async function startVoiceBargeMonitor(){stopVoiceBargeMonitor();try{voiceBargeStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx||!voiceMode||!voiceOutputIsActive()){stopVoiceBargeMonitor();return}voiceBargeContext=new AudioCtx();await voiceBargeContext.resume();voiceBargeAnalyser=voiceBargeContext.createAnalyser();voiceBargeAnalyser.fftSize=512;voiceBargeAnalyser.smoothingTimeConstant=.18;voiceBargeContext.createMediaStreamSource(voiceBargeStream).connect(voiceBargeAnalyser);const samples=new Float32Array(voiceBargeAnalyser.fftSize),bars=[...voiceMeter.querySelectorAll('i')];let loudFrames=0;const started=performance.now();const detect=()=>{if(!voiceBargeAnalyser||!voiceMode||!voiceOutputIsActive()){stopVoiceBargeMonitor();return}voiceBargeAnalyser.getFloatTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i];const level=Math.sqrt(sum/samples.length);bars.forEach((bar,index)=>{const sample=Math.abs(samples[(index*17)%samples.length]);bar.style.height=(3+Math.min(25,level*250+sample*5))+'px';bar.style.opacity=String(.5+Math.min(.5,level*5))});if(performance.now()-started>900&&level>.06)loudFrames++;else loudFrames=Math.max(0,loudFrames-2);if(loudFrames>=8){voiceBargeTriggered=true;voicePanel.classList.remove('speaking');voiceStatus.textContent='سمعتك، اتكلم...';stopVoicePlayback();stopVoiceBargeMonitor();setTimeout(()=>{if(voiceMode)startVoiceListening()},180);return}voiceBargeFrame=requestAnimationFrame(detect)};detect()}catch(error){stopVoiceBargeMonitor()}}
 function stopVoiceMeter(){if(voiceAudioFrame)cancelAnimationFrame(voiceAudioFrame);voiceAudioFrame=0;if(voiceMicStream){voiceMicStream.getTracks().forEach(track=>track.stop());voiceMicStream=null}if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null;voiceMeter.querySelectorAll('i').forEach(bar=>bar.style.height='4px')}
-function stopVoiceRecognition(){if(voiceRecognition){try{voiceRecognition.onend=null;voiceRecognition.stop()}catch(error){}voiceRecognition=null}if(voiceMeterTimer){clearInterval(voiceMeterTimer);voiceMeterTimer=null}stopVoiceMeter();voicePanel.classList.remove('listening','speaking')}
+function stopVoiceRecognition(){if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}if(voiceRecognition){const current=voiceRecognition;voiceRecognition=null;current.onend=null;current.onerror=null;current.onresult=null;current.onstart=null;try{current.abort?current.abort():current.stop()}catch(error){}}if(voiceMeterTimer){clearInterval(voiceMeterTimer);voiceMeterTimer=null}stopVoiceMeter();voicePanel.classList.remove('listening','speaking')}
 function closeVoiceMode(){voiceMode=false;voiceShouldSpeak=false;voiceBargeTriggered=false;stopVoicePlayback();stopVoiceBargeMonitor();stopVoiceRecognition();voicePanel.classList.remove('voice-error');voicePanel.hidden=true;app.classList.remove('voice-active');voiceStatus.textContent='';voiceTranscript.textContent='سيظهر كلامك هنا...';update()}
-async function startVoiceListening(){stopVoiceBargeMonitor();const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){voiceStatus.textContent='المتصفح لا يدعم التعرف على الصوت. جرّب Chrome.';return}stopVoiceRecognition();voiceRecognition=new SpeechRecognition();voiceRecognition.lang='ar-EG';voiceRecognition.continuous=false;voiceRecognition.interimResults=true;let finalText='';try{voiceMicStream=await navigator.mediaDevices.getUserMedia({audio:true});const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){voiceAudioContext=new AudioCtx();voiceAnalyser=voiceAudioContext.createAnalyser();voiceAnalyser.fftSize=256;voiceAudioContext.createMediaStreamSource(voiceMicStream).connect(voiceAnalyser);const samples=new Uint8Array(voiceAnalyser.fftSize);const bars=[...voiceMeter.querySelectorAll('i')];const draw=()=>{if(!voiceAnalyser)return;voiceAnalyser.getByteTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v}const level=Math.sqrt(sum/samples.length);bars.forEach((bar,index)=>{const wave=Math.abs(samples[(index*13)%samples.length]-128)/128;bar.style.height=(3+Math.min(20,level*110+wave*10))+'px';bar.style.opacity=String(.45+Math.min(.55,level*3))});voiceAudioFrame=requestAnimationFrame(draw)};draw()}}catch(micError){voiceStatus.textContent='اسمح باستخدام الميكروفون لقياس الصوت.'}voiceRecognition.onstart=()=>{voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك دلوقتي...';voiceListenButton.textContent='جارٍ الاستماع'};voiceRecognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const part=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=part+' ';else interim+=part}voiceTranscript.textContent=(finalText+interim).trim()||'أنا سامعك...';writing.value=(finalText+interim).trim()};voiceRecognition.onerror=event=>{voiceStatus.textContent=event.error==='not-allowed'?'اسمح للمتصفح باستخدام الميكروفون.':'حصلت مشكلة في التقاط الصوت. حاول مرة تانية.'};voiceRecognition.onend=()=>{voicePanel.classList.remove('listening');stopVoiceMeter();voiceListenButton.textContent='ابدأ الاستماع';const spoken=writing.value.trim();if(voiceMode&&spoken){voiceStatus.textContent='وصل كلامك، CLASH بيجهز الرد...';voiceShouldSpeak=true;send()}else if(voiceMode){voiceStatus.textContent='مستني صوتك...'}};try{voiceRecognition.start()}catch(error){voiceStatus.textContent='تعذر تشغيل الميكروفون. حاول مرة أخرى.'}}
+async function startVoiceListening(){
+ if(!voiceMode)return;
+ if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}
+ stopVoiceBargeMonitor();
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){voiceStatus.textContent='المتصفح لا يدعم التعرف على الصوت. افتح CLASH من Chrome.';voicePanel.classList.add('voice-error');return}
+ stopVoiceRecognition();
+ try{
+  voiceMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(!voiceMode){voiceMicStream.getTracks().forEach(track=>track.stop());voiceMicStream=null;return}
+ }catch(micError){voiceStatus.textContent='الميكروفون محتاج إذن. اسمح بالوصول إليه من إعدادات الموقع ثم اضغط استئناف.';voiceListenButton.textContent='استئناف الاستماع';voicePanel.classList.add('voice-error');return}
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(AudioCtx){try{voiceAudioContext=new AudioCtx();await voiceAudioContext.resume();voiceAnalyser=voiceAudioContext.createAnalyser();voiceAnalyser.fftSize=256;voiceAudioContext.createMediaStreamSource(voiceMicStream).connect(voiceAnalyser);const samples=new Uint8Array(voiceAnalyser.fftSize),bars=[...voiceMeter.querySelectorAll('i')];const draw=()=>{if(!voiceAnalyser)return;voiceAnalyser.getByteTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v}const level=Math.sqrt(sum/samples.length);bars.forEach((bar,index)=>{const wave=Math.abs(samples[(index*13)%samples.length]-128)/128;bar.style.height=(3+Math.min(22,level*120+wave*11))+'px';bar.style.opacity=String(.45+Math.min(.55,level*3))});voiceAudioFrame=requestAnimationFrame(draw)};draw()}catch(audioError){if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null}}
+ const recognition=new SpeechRecognition();voiceRecognition=recognition;recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+ let finalText='',fatalError='';
+ const submitVoiceTurn=()=>{if(!voiceMode||busy)return;const spoken=writing.value.trim();if(!spoken)return;if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}voiceShouldSpeak=true;voiceStatus.textContent='وصل كلامك، CLASH بيجهز الرد...';stopVoiceRecognition();send()};
+ recognition.onstart=()=>{if(voiceRecognition!==recognition)return;voicePanel.classList.remove('voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك دلوقتي... اتكلم براحتك';voiceListenButton.textContent='جارٍ الاستماع'};
+ recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],part=String(result[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1650)};
+ recognition.onerror=event=>{const code=String(event.error||'');if(['not-allowed','service-not-allowed','audio-capture'].includes(code)){fatalError=code;voiceStatus.textContent=code==='audio-capture'?'تعذر فتح الميكروفون. تأكد أنه غير مستخدم في تطبيق آخر.':'إذن الميكروفون مرفوض. اسمح للمتصفح باستخدامه ثم اضغط استئناف.';voicePanel.classList.add('voice-error');voiceListenButton.textContent='استئناف الاستماع'}else if(code!=='no-speech'&&code!=='aborted'){voiceStatus.textContent='الاتصال بالصوت اتقطع، بحاول أرجعه...'}};
+ recognition.onend=()=>{if(voiceRecognition===recognition)voiceRecognition=null;voicePanel.classList.remove('listening');stopVoiceMeter();voiceListenButton.textContent='ابدأ الاستماع';if(!voiceMode||fatalError||busy)return;const spoken=writing.value.trim();if(spoken){submitVoiceTurn();return}voiceStatus.textContent='المحادثة الصوتية مفتوحة... مستني كلامك';voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening()},550)};
+ try{recognition.start()}catch(startError){if(voiceRecognition===recognition)voiceRecognition=null;stopVoiceMeter();voiceStatus.textContent='تعذر تشغيل الميكروفون. اضغط استئناف وحاول مرة تانية.';voiceListenButton.textContent='استئناف الاستماع';voicePanel.classList.add('voice-error')}
+}
 function chooseArabicMaleVoice(){const all=speechSynthesis.getVoices();const arabic=all.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));const preferred=['male','hamed','hamid','maged','majed','majid','tarik','tariq','hisham','hesham','naif','nayef','fahd','omar','youssef','yousef','ahmed','mohamed'];const male=arabic.filter(v=>String(v.gender||'').toLowerCase()==='male'||preferred.some(word=>String(v.name).toLowerCase().includes(word)));return male.find(v=>/^ar[-_]EG$/i.test(v.lang))||male[0]||arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0]||null}
 async function speakClashReply(text){if(!voiceShouldSpeak)return;voiceShouldSpeak=false;stopVoicePlayback();const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL,controller=new AbortController();voiceTtsController=controller;try{const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text||'').slice(0,4800),voiceGender:selectedSonexVoiceGender()}),signal:controller.signal});if(!response.ok){const problem=await response.json().catch(()=>({}));throw new Error(problem.error||'تعذر إنشاء صوت Sonex.')}if(response.headers.get('X-TTS-Voice')!=='Sonex')throw new Error('الخادم لم يؤكد استخدام صوت Sonex؛ أوقفت تشغيل الصوت الافتراضي.');const blob=await response.blob();if(controller.signal.aborted||!voiceMode)return;voiceAudioUrl=URL.createObjectURL(blob);const player=new Audio(voiceAudioUrl);player.preload='auto';voiceAudioPlayer=player;player.onplay=()=>{voicePanel.classList.add('speaking');voiceStatus.textContent='CLASH بيرد بصوت Sonex...';startVoiceBargeMonitor()};player.onended=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},100)};player.onerror=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل ملف صوت Sonex.'}};await player.play()}catch(error){if(error&&error.name==='AbortError')return;voiceTtsController=null;if(voiceAudioPlayer){voiceAudioPlayer.pause();voiceAudioPlayer=null}if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}voicePanel.classList.remove('speaking');if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل صوت Sonex: '+String(error&&error.message||error)+'. راجع مفتاح Sonex ومعرّف الصوت في Cloudflare.'}}finally{if(voiceTtsController===controller)voiceTtsController=null}}
 function stopClashReply(){if(activeRequestController){activeRequestController.abort();activeRequestController=null}voiceShouldSpeak=false;stopVoicePlayback();voiceStatus.textContent='تم إيقاف الرد.';closeVoiceMode()}
