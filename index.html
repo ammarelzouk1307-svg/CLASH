@@ -2141,36 +2141,74 @@ async function startVoiceBargeMonitor(){stopVoiceBargeMonitor();try{voiceBargeSt
 function stopVoiceMeter(){if(voiceAudioFrame)cancelAnimationFrame(voiceAudioFrame);voiceAudioFrame=0;if(voiceMicStream){voiceMicStream.getTracks().forEach(track=>track.stop());voiceMicStream=null}if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null;voiceMeter.querySelectorAll('i').forEach(bar=>bar.style.height='4px')}
 function stopVoiceRecognition(){if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}if(voiceRecognition){const current=voiceRecognition;voiceRecognition=null;current.onend=null;current.onerror=null;current.onresult=null;current.onstart=null;try{current.abort?current.abort():current.stop()}catch(error){}}if(voiceMeterTimer){clearInterval(voiceMeterTimer);voiceMeterTimer=null}stopVoiceMeter();voicePanel.classList.remove('listening','speaking')}
 function closeVoiceMode(){voiceMode=false;voiceShouldSpeak=false;voiceBargeTriggered=false;stopVoicePlayback();stopVoiceBargeMonitor();stopVoiceRecognition();voicePanel.classList.remove('voice-error');voicePanel.hidden=true;app.classList.remove('voice-active');voiceStatus.textContent='';voiceTranscript.textContent='سيظهر كلامك هنا...';update()}
-async function startVoiceListening(){
+async function startVoiceListening(useExplicitTrack=true){
  if(!voiceMode)return;
  if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}
- stopVoiceBargeMonitor();
+ stopVoiceBargeMonitor();stopVoiceRecognition();
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition){voiceStatus.textContent='المتصفح لا يدعم التعرف على الصوت. افتح CLASH من Google Chrome.';voicePanel.classList.add('voice-error');return}
  if(!window.isSecureContext){voiceStatus.textContent='لازم تفتح CLASH من رابط HTTPS آمن عشان المتصفح يسمح باستخدام الميكروفون.';voicePanel.classList.add('voice-error');return}
- stopVoiceRecognition();
- // Let SpeechRecognition open the microphone itself. Opening a second getUserMedia stream here can lock the device and cause audio-capture errors.
- const recognition=new SpeechRecognition();voiceRecognition=recognition;recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
- let finalText='',fatalError='';
+ let track=null,trackMode=false;
+ if(useExplicitTrack){
+  if(!navigator.mediaDevices?.getUserMedia){voiceStatus.textContent='إمكانية فتح الميكروفون غير متاحة في المتصفح الحالي. افتح CLASH من Chrome على HTTPS.';voicePanel.classList.add('voice-error');return}
+  try{
+   voiceMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   if(!voiceMode){voiceMicStream.getTracks().forEach(t=>t.stop());voiceMicStream=null;return}
+   track=voiceMicStream.getAudioTracks()[0];
+   if(!track||track.readyState!=='live')throw new Error('No live microphone track');
+   trackMode=true;
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(AudioCtx){try{voiceAudioContext=new AudioCtx();await voiceAudioContext.resume();voiceAnalyser=voiceAudioContext.createAnalyser();voiceAnalyser.fftSize=256;voiceAudioContext.createMediaStreamSource(voiceMicStream).connect(voiceAnalyser);const samples=new Uint8Array(voiceAnalyser.fftSize),bars=[...voiceMeter.querySelectorAll('i')];const draw=()=>{if(!voiceAnalyser)return;voiceAnalyser.getByteTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v}const level=Math.sqrt(sum/samples.length);bars.forEach((bar,index)=>{const wave=Math.abs(samples[(index*13)%samples.length]-128)/128;bar.style.height=(3+Math.min(22,level*120+wave*11))+'px';bar.style.opacity=String(.45+Math.min(.55,level*3))});voiceAudioFrame=requestAnimationFrame(draw)};draw()}catch(audioError){if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null}}
+  }catch(micError){
+   if(voiceMicStream){voiceMicStream.getTracks().forEach(t=>t.stop());voiceMicStream=null}
+   const code=String(micError?.name||'');
+   const message=code==='NotAllowedError'||code==='SecurityError'
+    ?'إذن الميكروفون مرفوض من Chrome. افتح رمز القفل بجوار الرابط واجعل الميكروفون «سماح».'
+    :code==='NotFoundError'
+    ?'مش لاقي ميكروفون متصل بالجهاز. وصّله واختاره من إعدادات الصوت.'
+    :code==='NotReadableError'||code==='AbortError'
+    ?'الميكروفون مسموح لكن Windows أو برنامج آخر مشغّله حاليًا. اقفل أي برنامج بيستخدمه وجرب تاني.'
+    :'تعذر فتح الميكروفون ('+(code||'خطأ غير معروف')+'). جرّب جهاز إدخال آخر من إعدادات Chrome.';
+   voiceStatus.textContent=message;voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';return;
+  }
+ }
+ const recognition=new SpeechRecognition();voiceRecognition=recognition;
+ recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+ let finalText='',fatalError='',fallbackPending=false;
  const submitVoiceTurn=()=>{if(!voiceMode||busy)return;const spoken=writing.value.trim();if(!spoken)return;if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}voiceShouldSpeak=true;voiceStatus.textContent='وصل كلامك، CLASH بيجهز الرد...';stopVoiceRecognition();send()};
  recognition.onstart=()=>{if(voiceRecognition!==recognition)return;voicePanel.classList.remove('voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك دلوقتي... اتكلم براحتك';voiceListenButton.textContent='جارٍ الاستماع'};
  recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],part=String(result[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1650)};
  recognition.onerror=event=>{
   const code=String(event.error||'');
-  if(['not-allowed','service-not-allowed','audio-capture'].includes(code)){
-   fatalError=code;
-   voiceStatus.textContent=code==='audio-capture'
-    ?'Chrome مش قادر يوصل للميكروفون حاليًا. اقفل أي تطبيق أو تبويب تاني بيستخدمه، ثم اضغط إعادة المحاولة.'
-    :'Chrome منع الوصول للميكروفون. راجع إذن الموقع من رمز القفل بجوار الرابط ثم اضغط إعادة المحاولة.';
-   voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';
-  }else if(code==='network'){
-   voiceStatus.textContent='خدمة التعرف على الكلام مش متاحة دلوقتي. اتأكد من اتصال الإنترنت وجرب تاني.';
-  }else if(code!=='no-speech'&&code!=='aborted'){
-   voiceStatus.textContent='حصل انقطاع في التعرف على الكلام. اضغط إعادة المحاولة.';
-  }
+  if(code==='audio-capture'&&trackMode&&!fallbackPending){fallbackPending=true;voiceStatus.textContent='بحاول أفتح الميكروفون بالطريقة المتوافقة مع Chrome...';return}
+  fatalError=code||'unknown';
+  if(code==='audio-capture')voiceStatus.textContent='Chrome مش قادر يلتقط صوت الميكروفون. افصل الميكروفون وأعد توصيله أو اختار جهازًا آخر من إعدادات Windows.';
+  else if(code==='not-allowed'||code==='service-not-allowed')voiceStatus.textContent='Chrome منع خدمة التعرف على الكلام. راجع إذن الميكروفون للموقع من رمز القفل بجوار الرابط.';
+  else if(code==='network')voiceStatus.textContent='خدمة التعرف على الكلام غير متصلة بالإنترنت حاليًا. اتأكد من الاتصال وجرب تاني.';
+  else if(code==='language-not-supported')voiceStatus.textContent='خدمة التعرف على الكلام لا تدعم العربية في المتصفح الحالي.';
+  else voiceStatus.textContent='تعذر التعرف على الكلام ('+fatalError+'). اضغط إعادة المحاولة.';
+  voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';
  };
- recognition.onend=()=>{if(voiceRecognition===recognition)voiceRecognition=null;voicePanel.classList.remove('listening');stopVoiceMeter();voiceListenButton.textContent='ابدأ الاستماع';if(!voiceMode||fatalError||busy)return;const spoken=writing.value.trim();if(spoken){submitVoiceTurn();return}voiceStatus.textContent='المحادثة الصوتية مفتوحة... مستني كلامك';voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening()},550)};
- try{recognition.start()}catch(startError){if(voiceRecognition===recognition)voiceRecognition=null;stopVoiceMeter();voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';voiceStatus.textContent=startError&&startError.name==='NotAllowedError'?'Chrome منع الوصول للميكروفون. راجع إذن الموقع من رمز القفل بجوار الرابط.':'تعذر بدء التعرف على الصوت. اقفل أي برنامج بيستخدم الميكروفون واضغط إعادة المحاولة.'}
+ recognition.onend=()=>{
+  if(voiceRecognition===recognition)voiceRecognition=null;
+  voicePanel.classList.remove('listening');stopVoiceMeter();voiceListenButton.textContent='ابدأ الاستماع';
+  if(fallbackPending&&voiceMode&&!busy){fallbackPending=false;voiceStatus.textContent='بجرّب مدخل الميكروفون الافتراضي...';setTimeout(()=>{if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening(false)},220);return}
+  if(!voiceMode||fatalError||busy)return;
+  if(writing.value.trim()){submitVoiceTurn();return}
+  voiceStatus.textContent='المحادثة الصوتية مفتوحة... مستني كلامك';
+  voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening(true)},550);
+ };
+ try{
+  if(trackMode&&track)recognition.start(track);
+  else recognition.start();
+ }catch(startError){
+  if(trackMode&&(startError?.name==='TypeError'||startError?.name==='InvalidStateError')){
+   stopVoiceMeter();try{recognition.start();return}catch(fallbackError){}
+  }
+  if(voiceRecognition===recognition)voiceRecognition=null;stopVoiceMeter();
+  voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';
+  voiceStatus.textContent='تعذر بدء الميكروفون ('+String(startError?.name||'خطأ')+'). راجع إعدادات إدخال الصوت في Windows.';
+ }
 }
 function chooseArabicMaleVoice(){const all=speechSynthesis.getVoices();const arabic=all.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));const preferred=['male','hamed','hamid','maged','majed','majid','tarik','tariq','hisham','hesham','naif','nayef','fahd','omar','youssef','yousef','ahmed','mohamed'];const male=arabic.filter(v=>String(v.gender||'').toLowerCase()==='male'||preferred.some(word=>String(v.name).toLowerCase().includes(word)));return male.find(v=>/^ar[-_]EG$/i.test(v.lang))||male[0]||arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0]||null}
 async function speakClashReply(text){if(!voiceShouldSpeak)return;voiceShouldSpeak=false;stopVoicePlayback();const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL,controller=new AbortController();voiceTtsController=controller;try{const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text||'').slice(0,4800),voiceGender:selectedSonexVoiceGender()}),signal:controller.signal});if(!response.ok){const problem=await response.json().catch(()=>({}));throw new Error(problem.error||'تعذر إنشاء صوت Sonex.')}if(response.headers.get('X-TTS-Voice')!=='Sonex')throw new Error('الخادم لم يؤكد استخدام صوت Sonex؛ أوقفت تشغيل الصوت الافتراضي.');const blob=await response.blob();if(controller.signal.aborted||!voiceMode)return;voiceAudioUrl=URL.createObjectURL(blob);const player=new Audio(voiceAudioUrl);player.preload='auto';voiceAudioPlayer=player;player.onplay=()=>{voicePanel.classList.add('speaking');voiceStatus.textContent='CLASH بيرد بصوت Sonex...';startVoiceBargeMonitor()};player.onended=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},100)};player.onerror=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل ملف صوت Sonex.'}};await player.play()}catch(error){if(error&&error.name==='AbortError')return;voiceTtsController=null;if(voiceAudioPlayer){voiceAudioPlayer.pause();voiceAudioPlayer=null}if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}voicePanel.classList.remove('speaking');if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل صوت Sonex: '+String(error&&error.message||error)+'. راجع مفتاح Sonex ومعرّف الصوت في Cloudflare.'}}finally{if(voiceTtsController===controller)voiceTtsController=null}}
