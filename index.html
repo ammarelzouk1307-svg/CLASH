@@ -1643,6 +1643,17 @@ function clashLoadScript(url,ready){
 function clashDownloadBlob(blob,filename){
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.style.display='none';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);
 }
+function clashAddGeneratedAppFooter(source,fileName){
+ let html=String(source||'');
+ if(!/<\/?html[\s>]/i.test(html)&&!/<body[\s>]/i.test(html))return html;
+ if(/id=["']clash-generated-app-footer["']/i.test(html))return html;
+ const titleMatch=html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+ const plainTitle=String(titleMatch?.[1]||String(fileName||'التطبيق').replace(/\.html?$/i,'')).replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim().slice(0,90)||'التطبيق';
+ const escape=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ const footer='<footer id="clash-generated-app-footer" dir="rtl" style="box-sizing:border-box;width:100%;margin-top:36px;padding:17px 18px;border-top:1px solid #7775;text-align:center;font:12px/1.9 Arial,Segoe UI,sans-serif;color:inherit;opacity:.82"><strong>تم إنشاء '+escape(plainTitle)+' باستخدام تطبيق CLASH</strong><div>رابط التطبيق: يظهر بعد النشر</div></footer>';
+ if(/<\/body>/i.test(html))return html.replace(/<\/body>/i,footer+'</body>');
+ return html+footer;
+}
 function clashSanitizeSVG(source){
  let svg=String(source||'');
  if(!/<svg[\s>]/i.test(svg))throw new Error('ملف SVG غير مكتمل.');
@@ -1804,6 +1815,7 @@ async function generateClashArtifact(item,button){
    const types={svg:'image/svg+xml;charset=utf-8',html:'text/html;charset=utf-8',json:'application/json;charset=utf-8',csv:'text/csv;charset=utf-8',md:'text/markdown;charset=utf-8',js:'text/javascript;charset=utf-8',py:'text/plain;charset=utf-8',txt:'text/plain;charset=utf-8'};
    const ext=type==='code'?'txt':type;if(!/\.[a-z0-9]{1,8}$/i.test(name))name+='.'+ext;
    if(type==='svg')content=clashSanitizeSVG(content);
+   if(type==='html')content=clashAddGeneratedAppFooter(content,name);
    if(type==='csv'&&content.charCodeAt(0)!==0xfeff)content='\ufeff'+content;
    clashDownloadBlob(new Blob([content],{type:types[ext]||'text/plain;charset=utf-8'}),name);
   }
@@ -2530,7 +2542,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
     historyReply=(plain||'تم تجهيز الملف المطلوب.')+'\\n'+artifacts.map(item=>'[ملف جاهز: '+item.name+']').join('\\n');
    }
   }else if(projectCode){
-   setWorkspaceCode(projectCode.source,projectCode.language,true);setWorkspaceTab('code',true);
+   const readyProjectSource=projectCode.language==='html'?clashAddGeneratedAppFooter(projectCode.source,'التطبيق'):projectCode.source;setWorkspaceCode(readyProjectSource,projectCode.language,true);setWorkspaceTab('code',true);
    displayReply=projectCode.summary||'تم تحديث الكود في مساحة العمل الجانبية.';historyReply=displayReply;
   }
   if(displayReply)await animateAssistantReply(reply,displayReply);else reply.textContent='';
