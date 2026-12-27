@@ -603,6 +603,20 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .pdf-choice-btn.primary{background:linear-gradient(145deg,#ededed,#c9c9c9);border-color:#eee;color:#111}
 .pdf-choice-btn:disabled{opacity:.55;cursor:wait}
 @media(max-width:520px){.pdf-choice-actions{flex-direction:column}.pdf-choice-btn{width:100%;flex-basis:auto}}
+
+/* CLASH mobile layout repair: prevent the project editor from covering the chat/input. */
+@media(max-width:999px){
+ .app.project-active .workspace-panel:not(.mobile-open){display:none!important}
+ .app.project-active .center,.app.project-active .conversation,.app.project-active.writing .center,.app.project-active .scroll-bottom-button{left:50%!important;width:min(680px,calc(100% - 28px))!important}
+ .app.project-active .center{transform:translate(-50%,-50%)}
+ .app.project-active.writing .center{top:auto;bottom:16px;transform:translate(-50%,0)}
+ .app.project-active .conversation{transform:translateX(-50%);bottom:94px}
+ .app.project-active .workspace-panel.mobile-open{display:flex!important;z-index:5600;inset:8px!important;width:auto!important;min-width:0!important}
+ .app.project-active .workspace-mobile-button{z-index:140}
+ .app.project-active .center,.app.project-active .input-wrap,.app.project-active .send-button,.app.project-active .attach-button{pointer-events:auto}
+}
+/* Make the chat and its controls stay above decorative layers. */
+.center{z-index:170}.conversation{z-index:160}.input-wrap{z-index:175}.send-button,.attach-button{position:relative;z-index:176}
 </style>
 </head>
 <body>
