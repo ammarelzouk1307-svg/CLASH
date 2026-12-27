@@ -161,6 +161,24 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .clash-image-steps{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 12px}
 .clash-image-steps span{border:1px solid #29444b;background:#102128;color:#a5dce1;border-radius:999px;padding:5px 8px;font-size:10px}
 
+
+/* Composer stays above every chat image, card and generated scene. */
+.center{z-index:60}
+.conversation{z-index:10}
+.app.writing .center{z-index:70}
+.input-wrap .photo-attachment{order:-1;flex:0 0 100%;align-self:stretch;width:100%;min-width:0;margin:0 0 2px;padding:8px 10px;border:1px solid #424b54;border-radius:15px;background:linear-gradient(145deg,#202a32,#151b21);box-shadow:inset 0 1px 0 #ffffff08}
+.input-wrap .photo-attachment img{flex:none;width:58px;height:58px;object-fit:cover;border-radius:10px;border:1px solid #ffffff1c}
+.input-wrap .photo-attachment-info{flex:1;min-width:0}
+.input-wrap .photo-attachment-info strong{font-size:12px;font-weight:650;color:#f1f4f6}
+.input-wrap .photo-attachment-info span{font-size:10px;color:#91a0a8}
+.input-wrap .photo-chip-remove{flex:none;width:31px;height:31px;display:grid;place-items:center;padding:0;border:1px solid #4b555e;border-radius:50%;background:#30383f;color:#f0f2f3;font-size:19px;line-height:1;cursor:pointer}
+.input-wrap .photo-chip-remove:hover{background:#7d3035;border-color:#b45c62;color:white}
+.app.has-photo-attachment .conversation{bottom:184px}
+@media(max-width:600px){
+ .input-wrap .photo-attachment img{width:52px;height:52px}
+ .app.has-photo-attachment .conversation{bottom:190px}
+}
+
 </style>
 </head>
 <body>
@@ -171,6 +189,11 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <div class="prompt">What’s on your mind?</div>
 <div class="input-wrap">
 <div class="attachment-chips" id="attachmentChips" hidden></div>
+<div class="photo-attachment" id="photoAttachment" hidden>
+  <img id="photoAttachmentThumb" alt="معاينة الصورة المرفقة">
+  <div class="photo-attachment-info"><strong id="photoAttachmentName">صورة</strong><span>تحليل الصورة محليًا على جهازك</span></div>
+  <button class="photo-chip-remove" id="photoAttachmentRemove" type="button" aria-label="إزالة الصورة">×</button>
+</div>
 <button class="attach-button" id="attachButton" type="button" aria-label="إرفاق ملف" title="إرفاق ملف">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 </button>
@@ -180,11 +203,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
 </button>
 </div>
-<div class="photo-attachment" id="photoAttachment" hidden>
-  <img id="photoAttachmentThumb" alt="معاينة الصورة المرفقة">
-  <div class="photo-attachment-info"><strong id="photoAttachmentName">صورة</strong><span>تحليل الصورة محليًا على جهازك</span></div>
-  <button class="photo-chip-remove" id="photoAttachmentRemove" type="button" aria-label="إزالة الصورة">×</button>
-</div>
+
 <div class="hint">A QUIET SPACE FOR YOUR THOUGHTS</div>
 </section>
 <section class="conversation" id="conversation" aria-live="polite"></section>
@@ -225,7 +244,7 @@ const previewOverlay=document.getElementById('previewOverlay'),previewFrame=docu
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 let history=[],busy=false,pendingAttachments=[],currentPreview=null;
-let imageAttachment=null,lastPhotoFile=null;
+let imageAttachment=null,lastPhotoFile=null,photoThumbUrl=null,displayedImageFile=null;
 let visionProcessor=null,visionModel=null,visionLibrary=null,visionLoadPromise=null;
 let photoEditorFile=null,photoEditorUrl=null,lamaRuntime=null,lamaSession=null,lamaSessionPromise=null,photoMaskDrawing=false,photoLastPointer=null;
 let lastSceneData=null;
@@ -243,11 +262,14 @@ function update(){
  writing.style.height='45px';writing.style.height=Math.max(45,Math.min(writing.scrollHeight,170))+'px';
  sendButton.disabled=(!writing.value.trim()&&!pendingAttachments.length&&!imageAttachment)||busy;
  photoAttachment.hidden=!imageAttachment;
+ app.classList.toggle('has-photo-attachment',!!imageAttachment);
  if(imageAttachment){
   photoAttachmentName.textContent=imageAttachment.name;
-  if(photoAttachmentThumb.dataset.fileName!==imageAttachment.name){
-   if(photoAttachmentThumb.src&&photoAttachmentThumb.src.startsWith('blob:'))URL.revokeObjectURL(photoAttachmentThumb.src);
-   photoAttachmentThumb.src=URL.createObjectURL(imageAttachment);photoAttachmentThumb.dataset.fileName=imageAttachment.name;
+  if(displayedImageFile!==imageAttachment){
+   if(photoThumbUrl)URL.revokeObjectURL(photoThumbUrl);
+   photoThumbUrl=URL.createObjectURL(imageAttachment);
+   photoAttachmentThumb.src=photoThumbUrl;
+   displayedImageFile=imageAttachment;
   }
  }
 }
@@ -804,7 +826,12 @@ async function send(){
 sendButton.addEventListener('click',send);writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
 attachButton.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',event=>{readPickedFiles([...event.target.files]);fileInput.value=''});
-photoAttachmentRemove.addEventListener('click',()=>{imageAttachment=null;update()});
+photoAttachmentRemove.addEventListener('click',()=>{
+ imageAttachment=null;
+ if(photoThumbUrl){URL.revokeObjectURL(photoThumbUrl);photoThumbUrl=null}
+ displayedImageFile=null;photoAttachmentThumb.removeAttribute('src');photoAttachmentName.textContent='صورة';
+ update();
+});
 document.getElementById('photoEditorClose').addEventListener('click',closePhotoEditor);
 photoEditorOverlay.addEventListener('click',event=>{if(event.target===photoEditorOverlay)closePhotoEditor()});
 document.getElementById('photoMaskClear').addEventListener('click',clearPhotoMask);
