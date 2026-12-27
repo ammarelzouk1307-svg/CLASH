@@ -401,7 +401,7 @@ export default {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
             "Referer": "https://html.duckduckgo.com/"
           },
-          body: new URLSearchParams({ q: query, kp: "1", kl: "us-en" }).toString(),
+          body: new URLSearchParams({ q: query, kp: "1", kl: "xa-ar" }).toString(),
           signal: request.signal
         });
         if (!response.ok) throw new Error("محرك البحث رجع الحالة " + response.status);
@@ -423,6 +423,32 @@ export default {
             const snippetMatch = tail.match(/<a\b[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/a>|<div\b[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
             results.push({ title: decodeEntities(match[2]).slice(0,180), url: finalUrl.href, domain: finalUrl.hostname.replace(/^www\./,""), snippet: decodeEntities(snippetMatch?.[1] || snippetMatch?.[2] || "").slice(0,420) });
           } catch (error) {}
+        }
+        if (!results.length) {
+          try {
+            const fallbackResponse = await fetch("https://www.bing.com/search?format=rss&adlt=strict&q=" + encodeURIComponent(query), {
+              headers: { "User-Agent": "Mozilla/5.0 (compatible; CLASH/1.0)" },
+              signal: request.signal
+            });
+            if (fallbackResponse.ok) {
+              const xml = await fallbackResponse.text();
+              const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
+              for (const item of items.slice(0, 6)) {
+                const block = item[1];
+                const title = decodeEntities(block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "");
+                const link = decodeEntities(block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || "");
+                const snippet = decodeEntities(block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] || "");
+                try {
+                  const parsed = new URL(link);
+                  if (!["http:","https:"].includes(parsed.protocol) || seen.has(parsed.href)) continue;
+                  seen.add(parsed.href);
+                  results.push({ title:title.slice(0,180), url:parsed.href, domain:parsed.hostname.replace(/^www\\./,""), snippet:snippet.slice(0,420) });
+                } catch (error) {}
+              }
+            }
+          } catch (fallbackError) {
+            if (fallbackError?.name === "AbortError") throw fallbackError;
+          }
         }
         if (!results.length) throw new Error("محرك البحث لم يرجع نتائج قابلة للقراءة.");
         return new Response(JSON.stringify({ query, results }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
@@ -519,16 +545,16 @@ export default {
 
       const fileIntentText = String(latestUserText || "").toLowerCase().normalize("NFKC");
       let requestedArtifactType = "";
-      if (/\\bpdf\\b|بي دي اف|بدي اف|pdf file/.test(fileIntentText)) requestedArtifactType = "pdf";
-      else if (/عرض تقديمي|باوربوينت|بوربوينت|powerpoint|presentation|\\bpptx\\b/.test(fileIntentText)) requestedArtifactType = "pptx";
-      else if (/ملف وورد|وورد|\\bdocx\\b|word document/.test(fileIntentText)) requestedArtifactType = "docx";
-      else if (/اكسل|إكسل|جدول بيانات|\\bxlsx\\b|excel spreadsheet/.test(fileIntentText)) requestedArtifactType = "xlsx";
-      else if (/ملف صوت|صوتي|اقرأ النص بصوت|سجل صوت|\\bmp3\\b|audio file/.test(fileIntentText)) requestedArtifactType = "audio";
-      else if (/شعار|لوجو|logo|\\bsvg\\b/.test(fileIntentText)) requestedArtifactType = "svg";
-      else if (/صفحة ويب كملف|ملف html|\\.html\\b|\\bhtml file\\b/.test(fileIntentText)) requestedArtifactType = "html";
-      else if (/ملف csv|\\bcsv\\b/.test(fileIntentText)) requestedArtifactType = "csv";
-      else if (/ملف json|\\bjson\\b/.test(fileIntentText)) requestedArtifactType = "json";
-      else if (/ملف نصي|ملف txt|\\.txt\\b|text file/.test(fileIntentText)) requestedArtifactType = "txt";
+      if (/\bpdf\b|بي دي اف|بدي اف|pdf file/.test(fileIntentText)) requestedArtifactType = "pdf";
+      else if (/عرض تقديمي|باوربوينت|بوربوينت|powerpoint|presentation|\bpptx\b/.test(fileIntentText)) requestedArtifactType = "pptx";
+      else if (/ملف وورد|وورد|\bdocx\b|word document/.test(fileIntentText)) requestedArtifactType = "docx";
+      else if (/اكسل|إكسل|جدول بيانات|\bxlsx\b|excel spreadsheet/.test(fileIntentText)) requestedArtifactType = "xlsx";
+      else if (/ملف صوت|صوتي|اقرأ النص بصوت|سجل صوت|اعمل صوت|اعملي صوت|صوت|اقرأ النص بصوت|سجل صوت|اعمل صوت|اعملي صوت|صوت|\bmp3\b|audio file/.test(fileIntentText)) requestedArtifactType = "audio";
+      else if (/شعار|لوجو|logo|\bsvg\b/.test(fileIntentText)) requestedArtifactType = "svg";
+      else if (/صفحة ويب كملف|ملف html|\.html\b|\bhtml file\b/.test(fileIntentText)) requestedArtifactType = "html";
+      else if (/ملف csv|\bcsv\b/.test(fileIntentText)) requestedArtifactType = "csv";
+      else if (/ملف json|\bjson\b/.test(fileIntentText)) requestedArtifactType = "json";
+      else if (/ملف نصي|ملف txt|\.txt\b|text file/.test(fileIntentText)) requestedArtifactType = "txt";
       else if (/اعمله ملف|اعملي ملف|جهز ملف|حول.*لملف|حوّل.*لملف|ملف قابل للتحميل|download as file|make a file/.test(fileIntentText)) requestedArtifactType = "md";
       if (requestedArtifactType) {
         const formatGuide = requestedArtifactType === "pptx"
