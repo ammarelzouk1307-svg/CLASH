@@ -338,6 +338,13 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .settings-section{padding:16px 0;border-bottom:1px solid #303030}.settings-section h3{margin:0 0 6px;font-size:14px;color:#f2f2f2}.settings-section p{margin:0 0 12px;color:#999;font-size:11px;line-height:1.8}
 .voice-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.voice-choice{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:12px 10px;border:1px solid #3b3b3b;border-radius:13px;background:#151515;cursor:pointer;transition:border-color .2s,background .2s}.voice-choice:has(input:checked){border-color:#bdbdbd;background:linear-gradient(145deg,#303030,#1c1c1c);box-shadow:0 0 0 1px #ffffff16}.voice-choice input{position:absolute;opacity:0;pointer-events:none}.voice-choice-icon{width:31px;height:31px;flex:none;display:grid;place-items:center;border:1px solid #505050;border-radius:50%;background:#292929;color:#eee;font-size:18px}.voice-choice-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}.voice-choice-copy strong{font-size:12px;color:#fff}.voice-choice-copy small{font-size:9px;line-height:1.4;color:#999;overflow-wrap:anywhere}.voice-choice-check{display:none;color:#fff;font-size:13px}.voice-choice:has(input:checked) .voice-choice-check{display:block}
 .female-voice-field{display:flex;flex-direction:column;gap:7px;margin-top:12px}.female-voice-field[hidden]{display:none}.female-voice-field label{font-size:11px;color:#ddd}.female-voice-field input{width:100%;height:42px;padding:0 12px;border:1px solid #474747;border-radius:10px;outline:none;background:#080808;color:#fff;font:13px ui-monospace,Consolas,monospace}.female-voice-field input:focus{border-color:#aaa;box-shadow:0 0 0 2px #ffffff12}.female-voice-field small{font-size:10px;line-height:1.7;color:#858585}
+.settings-install-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.settings-install-button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 15px;border:1px solid #f0d89c;border-radius:11px;background:linear-gradient(145deg,#f4e4bd,#c7a35c);color:#17120a;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 5px 18px #c89a3928;transition:transform .2s,filter .2s,opacity .2s}
+.settings-install-button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.07)}
+.settings-install-button:active:not(:disabled){transform:scale(.98)}
+.settings-install-button:disabled{opacity:.58;cursor:default;box-shadow:none}
+.settings-install-button svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.settings-install-note{flex:1;min-width:180px;padding:9px 10px;border:1px solid #343434;border-radius:10px;background:#111;color:#aaa;font-size:10px;line-height:1.8}
 .settings-inline-note{padding:9px 10px;border:1px solid #343434;border-radius:10px;background:#111;color:#aaa;font-size:10px;line-height:1.7}.settings-actions{display:flex;justify-content:flex-end;padding-top:14px}.settings-actions button{min-width:125px;height:40px;border:1px solid #eee;border-radius:10px;background:linear-gradient(145deg,#fff,#cfcfcf);color:#111;font-size:12px;font-weight:700;cursor:pointer}
 .voice-mode-label{display:flex;align-items:center;gap:7px;color:#8f8f8f;font-size:10px;letter-spacing:.8px;text-transform:uppercase}.voice-live-dot{width:7px;height:7px;border-radius:50%;background:#bbb;box-shadow:0 0 0 4px #ffffff10}.voice-panel.listening .voice-live-dot{background:#fff;box-shadow:0 0 0 4px #ffffff20,0 0 14px #fff;animation:voiceDotPulse .9s infinite}@keyframes voiceDotPulse{50%{opacity:.35;transform:scale(.8)}}
 .voice-orb-wrap{position:relative;width:142px;height:142px}.voice-orb-wrap:before,.voice-orb-wrap:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff18;border-radius:50%;transform:scale(.78);opacity:0}.voice-panel.listening .voice-orb-wrap:before{animation:voiceHalo 1.8s ease-out infinite}.voice-panel.listening .voice-orb-wrap:after{animation:voiceHalo 1.8s .9s ease-out infinite}@keyframes voiceHalo{0%{transform:scale(.72);opacity:.65}100%{transform:scale(1.2);opacity:0}}
@@ -370,6 +377,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
    <div class="settings-cloud-note"><span class="settings-cloud-icon">☁</span><div><strong>إدارة معرّفات الأصوات من Cloudflare</strong><small>أضف SONEX_MALE_VOICE_ID وSONEX_FEMALE_VOICE_ID في Variables داخل Worker. لن تحتاج إلى لصق أي معرّف داخل التطبيق.</small></div></div>
   </div>
   <div class="settings-section"><h3>الرجوع للمحادثات السابقة</h3><p>لما تسأل CLASH عن شات قديم، هيبحث في المحادثات المحفوظة على نفس الجهاز ويرسل المقاطع المرتبطة بسؤالك إلى Groq عشان يجاوبك منها.</p></div>
+  <div class="settings-section"><h3>تثبيت التطبيق</h3><p>ضيف CLASH على جهازك وافتحه كتطبيق مستقل من غير ما تحتاج تفتح المتصفح كل مرة.</p><div class="settings-install-row"><button class="settings-install-button" id="installAppButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg><span id="installAppButtonText">تثبيت CLASH</span></button><div class="settings-install-note" id="installAppNote" aria-live="polite">اضغط لعرض خطوات التثبيت المناسبة لجهازك.</div></div></div>
   <div class="settings-actions"><button id="settingsSave" type="button">حفظ الإعدادات</button></div>
  </section>
 </div><section class="center" id="center">
@@ -434,12 +442,50 @@ const previewOverlay=document.getElementById('previewOverlay'),previewFrame=docu
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),chatList=document.getElementById('chatList');
-const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote');
+const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
+let deferredInstallPrompt=null;
+function clashIsInstalled(){return !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function refreshInstallSettings(){
+ if(!installAppButton||!installAppButtonText||!installAppNote)return;
+ if(clashIsInstalled()){
+  installAppButton.disabled=true;installAppButtonText.textContent='مثبت بالفعل';installAppNote.textContent='CLASH مثبت بالفعل على جهازك.';
+ }else if(deferredInstallPrompt){
+  installAppButton.disabled=false;installAppButtonText.textContent='تثبيت CLASH الآن';installAppNote.textContent='التثبيت المباشر جاهز. اضغط الزر لإضافة CLASH إلى جهازك.';
+ }else{
+  installAppButton.disabled=false;installAppButtonText.textContent='تثبيت CLASH';installAppNote.textContent='اضغط الزر لعرض خطوات التثبيت المناسبة لجهازك.';
+ }
+}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;refreshInstallSettings()});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;refreshInstallSettings()});
+installAppButton.addEventListener('click',async()=>{
+ if(clashIsInstalled()){refreshInstallSettings();return}
+ if(!deferredInstallPrompt){
+  const agent=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(agent)){
+   installAppNote.textContent='على iPhone أو iPad: افتح CLASH في Safari، اضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية».';
+  }else if(/Android/i.test(agent)){
+   installAppNote.textContent='على Android: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+  }else{
+   installAppNote.textContent='على الكمبيوتر: اضغط رمز التثبيت بجوار شريط العنوان، أو افتح قائمة Chrome أو Edge واختر «تثبيت CLASH».';
+  }
+  return;
+ }
+ const installEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+ try{
+  await installEvent.prompt();
+  const choice=await installEvent.userChoice;
+  refreshInstallSettings();
+  installAppNote.textContent=choice&&choice.outcome==='accepted'?'تم قبول التثبيت. اتبع رسالة المتصفح لإكمال إضافة CLASH.':'تم إلغاء التثبيت. تقدر تحاول مرة تانية في أي وقت.';
+ }catch(error){
+  refreshInstallSettings();
+  installAppNote.textContent='التثبيت المباشر غير متاح حاليًا. افتح قائمة المتصفح واختر «تثبيت CLASH» أو «إضافة إلى الشاشة الرئيسية».';
+ }
+});
 const VOICE_SETTINGS_KEY='clash_voice_settings_v1';
 function readVoiceSettings(){try{const saved=JSON.parse(localStorage.getItem(VOICE_SETTINGS_KEY)||'{}');return {gender:saved.gender==='female'?'female':'male'}}catch(error){return {gender:'male'}}}
 function selectedSonexVoiceGender(){return readVoiceSettings().gender}
 function updateSettingsVoicePreview(){const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';settingsVoiceNote.textContent=gender==='female'?'الصوت المحدد: امرأة مصرية · يتم جلب معرّفها من Cloudflare.':'الصوت المحدد: رجل مصري — Otta · CartoonRaspyMale.'}
-function openClashSettings(){const saved=readVoiceSettings();document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.checked=input.value===saved.gender);updateSettingsVoicePreview();chatDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');settingsOverlay.hidden=false;requestAnimationFrame(()=>settingsOverlay.classList.add('open'))}
+function openClashSettings(){const saved=readVoiceSettings();document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.checked=input.value===saved.gender);updateSettingsVoicePreview();refreshInstallSettings();chatDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');settingsOverlay.hidden=false;requestAnimationFrame(()=>settingsOverlay.classList.add('open'))}
 function closeClashSettings(){settingsOverlay.classList.remove('open');setTimeout(()=>{settingsOverlay.hidden=true},220)}
 settingsOpen.addEventListener('click',openClashSettings);settingsClose.addEventListener('click',closeClashSettings);
 settingsOverlay.addEventListener('click',event=>{if(event.target===settingsOverlay)closeClashSettings()});
