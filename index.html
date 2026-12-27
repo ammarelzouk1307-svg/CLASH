@@ -683,6 +683,7 @@ function initializeProjects(){
  try{const savedId=localStorage.getItem(CURRENT_PROJECT_KEY);currentProjectId=projects.some(p=>p.id===savedId)?savedId:null}catch(error){currentProjectId=null}
 }
 function currentWorkspaceKey(){return currentProjectId?'project:'+currentProjectId:(currentChatId?'chat:'+currentChatId:'scratch')}
+function flushWorkspaceSave(){if(workspaceSaveTimer){clearTimeout(workspaceSaveTimer);workspaceSaveTimer=null}persistWorkspace()}
 function persistWorkspace(){
  try{workspaceFiles[currentWorkspaceKey()]={source:workspaceSource,language:workspaceLanguage,updatedAt:Date.now()};const entries=Object.entries(workspaceFiles).sort((a,b)=>(b[1]?.updatedAt||0)-(a[1]?.updatedAt||0)).slice(0,35);workspaceFiles=Object.fromEntries(entries);localStorage.setItem(WORKSPACE_FILES_KEY,JSON.stringify(workspaceFiles));workspaceSaveState.textContent='تم الحفظ تلقائيًا'}catch(error){workspaceSaveState.textContent='تعذر الحفظ؛ مساحة المتصفح ممتلئة'}
 }
@@ -745,17 +746,19 @@ function loadWorkspaceForCurrentContext(){
 }
 function createProject(name){
  const clean=String(name||'').trim().slice(0,48);if(!clean)return false;
+ flushWorkspaceSave();
  const project={id:'project-'+makeChatId(),name:clean,createdAt:Date.now(),updatedAt:Date.now()};
  projects=[project,...projects].slice(0,40);currentProjectId=project.id;persistProjects();
  workspaceSource='';workspaceLanguage='html';setWorkspaceCode('','html',true);
- startNewConversation();updateWorkspaceProjectLabel();renderProjectsList();renderChatList();return true;
+ startNewConversation(true);updateWorkspaceProjectLabel();renderProjectsList();renderChatList();return true;
 }
 function activateProject(id){
  const project=projects.find(p=>p.id===id);if(!project)return;
+ flushWorkspaceSave();
  currentProjectId=project.id;persistProjects();
  const latest=chats.filter(chat=>chat.projectId===project.id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
  closeChatDrawer();
- if(latest)openSavedConversation(latest.id);else startNewConversation();
+ if(latest)openSavedConversation(latest.id,true);else startNewConversation(true);
  loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();renderProjectsList();renderChatList();
 }
 function renderProjectsList(){
@@ -958,8 +961,9 @@ function openChatDrawer(){
  chatDrawer.setAttribute('aria-hidden','false');menuButton.setAttribute('aria-expanded','true');
  renderChatList();
 }
-function openSavedConversation(id){
+function openSavedConversation(id,skipWorkspaceFlush=false){
  if(busy)return;
+ if(!skipWorkspaceFlush)flushWorkspaceSave();
  if(voiceMode||voiceOutputIsActive())closeVoiceMode();
  if(voiceMode)closeVoiceMode();
  const chat=chats.find(item=>item.id===id);if(!chat)return;
@@ -971,8 +975,9 @@ function openSavedConversation(id){
  try{localStorage.setItem(CURRENT_CHAT_KEY,currentChatId)}catch(error){}
  renderChatList();update();loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();conversation.scrollTop=Number.isFinite(Number(chat.scrollTop))?Math.max(0,Number(chat.scrollTop)):conversation.scrollHeight;
 }
-function startNewConversation(){
+function startNewConversation(skipWorkspaceFlush=false){
  if(busy)return;
+ if(!skipWorkspaceFlush)flushWorkspaceSave();
  if(voiceMode||voiceOutputIsActive())closeVoiceMode();
  if(voiceMode)closeVoiceMode();
  history=[];currentChatId=null;titleResolvedForCurrent=false;titleRequestInFlight=false;editingChatId=null;pendingDeleteChatId=null;actionChatId=null;lastPhotoFile=null;imageAttachment=null;pendingAttachments=[];
