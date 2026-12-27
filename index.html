@@ -127,6 +127,28 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .photo-chip-remove{border:1px solid #3a4a54;background:#1b2830;color:#dcebf0;border-radius:9px;padding:3px 9px;font-size:18px;cursor:pointer}
 .photo-bubble-image{display:block;width:min(360px,100%);max-height:360px;object-fit:contain;border-radius:12px;margin-top:9px;background:#090909;border:1px solid #303030}
 
+
+.photo-editor-overlay{position:fixed;inset:0;z-index:250;background:#000e;display:none;align-items:center;justify-content:center;padding:12px}
+.photo-editor-overlay.open{display:flex}
+.photo-editor-dialog{width:min(960px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:10px;overflow:auto;padding:14px;border:1px solid #3b454c;border-radius:18px;background:#0d1116;box-shadow:0 25px 90px #000d}
+.photo-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.photo-editor-head>div{display:flex;flex-direction:column;gap:3px}
+.photo-editor-head strong{font-size:12px;letter-spacing:1.3px;color:#eaf2f5}
+.photo-editor-head span{font-size:11px;color:#7f929c}
+.photo-editor-close,.photo-editor-controls button{border:1px solid #39474e;background:#1a242b;color:#dce8ed;border-radius:9px;padding:8px 11px;font-size:12px;cursor:pointer}
+.photo-editor-status{font-size:12px;color:#92b6bd;line-height:1.6}
+.photo-editor-stage{position:relative;display:inline-block;align-self:center;max-width:100%;line-height:0;overflow:hidden;background:#070a0d;border-radius:10px}
+.photo-editor-stage img{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;object-fit:contain}
+#photoMaskCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.photo-editor-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.photo-editor-controls label{display:flex;align-items:center;gap:8px;flex:1;min-width:180px;color:#aab9c0;font-size:11px}
+.photo-editor-controls button:disabled{opacity:.45;cursor:wait}
+.photo-editor-note{margin:0;color:#718189;font-size:10px;line-height:1.6}
+.photo-bubble-actions{display:flex;gap:8px;margin-top:8px}
+.photo-bubble-actions button{border:1px solid #3a4a54;background:#18232c;color:#dcebf0;border-radius:9px;padding:7px 11px;font-size:11px;cursor:pointer}
+.photo-bubble-actions button:hover{border-color:#72cbd5}
+.photo-edited-preview{display:block;width:min(420px,100%);max-height:420px;object-fit:contain;border-radius:12px;margin-top:9px;border:1px solid #303030;background:#080808}
+
 /* CLASH AI geometric image prototype */
 .clash-image-card{width:100%;margin:12px 0 8px;border:1px solid #35434b;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#101b23,#090e14);box-shadow:0 14px 35px #0007}
 .clash-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #28343d}
@@ -166,6 +188,20 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 <div class="hint">A QUIET SPACE FOR YOUR THOUGHTS</div>
 </section>
 <section class="conversation" id="conversation" aria-live="polite"></section>
+<div class="photo-editor-overlay" id="photoEditorOverlay" aria-hidden="true">
+ <div class="photo-editor-dialog">
+  <div class="photo-editor-head"><div><strong>CLASH PHOTO LAB</strong><span>محرر الصور المحلي</span></div><button class="photo-editor-close" id="photoEditorClose" type="button">إغلاق</button></div>
+  <div class="photo-editor-status" id="photoEditorStatus">ارسم فوق العنصر الذي تريد إزالته.</div>
+  <div class="photo-editor-stage" id="photoEditorStage"><img id="photoEditorImage" alt="الصورة الجاري تعديلها"><canvas id="photoMaskCanvas" aria-label="منطقة التحديد"></canvas></div>
+  <div class="photo-editor-controls">
+   <label>حجم الفرشاة <input id="photoBrushSize" type="range" min="8" max="90" value="34"></label>
+   <button id="photoMaskClear" type="button">مسح التحديد</button>
+   <button id="photoEraseButton" type="button">إزالة الجزء المحدد</button>
+   <button id="photoDownloadButton" type="button">تحميل الصورة</button>
+  </div>
+  <p class="photo-editor-note">حدد الجزء بالفرشاة. محرك الإصلاح يعمل محليًا على جهازك، وقد يحتاج تنزيل النموذج أول مرة.</p>
+ </div>
+</div>
 <div class="preview-overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-label="معاينة الكود">
 <div class="preview-dialog">
 <div class="preview-head">
@@ -187,9 +223,11 @@ const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
 const previewOverlay=document.getElementById('previewOverlay'),previewFrame=document.getElementById('previewFrame'),previewNote=document.getElementById('previewNote'),previewTitle=document.getElementById('previewTitle'),previewDownload=document.getElementById('previewDownload'),previewClose=document.getElementById('previewClose');
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
+const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 let history=[],busy=false,pendingAttachments=[],currentPreview=null;
 let imageAttachment=null,lastPhotoFile=null;
 let visionProcessor=null,visionModel=null,visionLibrary=null,visionLoadPromise=null;
+let photoEditorFile=null,photoEditorUrl=null,lamaRuntime=null,lamaSession=null,lamaSessionPromise=null,photoMaskDrawing=false,photoLastPointer=null;
 let lastSceneData=null;
 try{const savedScene=JSON.parse(localStorage.getItem('clash_last_scene')||'null');if(savedScene&&Array.isArray(savedScene.objects))lastSceneData=savedScene;}catch(error){}
 let lastGeneratedImage=null,lastReferenceImage=null,lastImagePrompt='';
@@ -233,6 +271,9 @@ async function readPickedFiles(files){
 }
 function appendPhotoBubble(bubble,file){
  const image=document.createElement('img');image.className='photo-bubble-image';image.src=URL.createObjectURL(file);image.alt='صورة مرفقة من المستخدم';bubble.append(image);
+ const actions=document.createElement('div');actions.className='photo-bubble-actions';
+ const edit=document.createElement('button');edit.type='button';edit.textContent='تعديل الصورة';
+ edit.addEventListener('click',()=>openPhotoEditor(lastPhotoFile||file));actions.append(edit);bubble.append(actions);
 }function fileExtensionForLanguage(language){const map={html:'html',htm:'html',css:'css',js:'js',javascript:'js',mjs:'mjs',typescript:'ts',ts:'ts',tsx:'tsx',jsx:'jsx',python:'py',py:'py',json:'json',xml:'xml',sql:'sql',java:'java',c:'c',cpp:'cpp',bash:'sh',sh:'sh',markdown:'md',md:'md',yaml:'yaml',yml:'yaml',text:'txt',plaintext:'txt'};return map[language.toLowerCase()]||'txt'}
 function downloadSource(source,filename){const blob=new Blob([source],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function makePreviewDocument(source,language){const lang=language.toLowerCase();let kind=lang;
@@ -449,6 +490,115 @@ function isPhotoFollowup(text){
  return /الصوره|صوره|فيها|منها|عليها|دي|ده|دا|هذه|هذا|the image|this photo|this picture|in it|on it|photo|picture|image|remove|erase|امسح|احذف|شيل|ضيف|اضف|عدل|تعديل|غير لون/.test(t);
 }
 
+
+function isPhotoRemovalRequest(text){
+ const t=clashNormalize(text);
+ return /امسح|احذف|شيل|ازيل|ازاله|remove|erase|delete/.test(t);
+}
+function openPhotoEditor(file){
+ if(!file){alert('ارفع صورة أولًا.');return}
+ photoEditorFile=file;
+ photoEditorOverlay.classList.add('open');photoEditorOverlay.setAttribute('aria-hidden','false');document.body.classList.add('preview-open');
+ photoEditorStatus.textContent='ارسم فوق العنصر الذي تريد إزالته، ثم اضغط إزالة الجزء المحدد.';
+ if(photoEditorUrl)URL.revokeObjectURL(photoEditorUrl);
+ photoEditorUrl=URL.createObjectURL(file);
+ photoEditorImage.onload=()=>{
+  photoMaskCanvas.width=photoEditorImage.naturalWidth;photoMaskCanvas.height=photoEditorImage.naturalHeight;
+  photoMaskCtx.clearRect(0,0,photoMaskCanvas.width,photoMaskCanvas.height);
+  requestAnimationFrame(()=>{const rect=photoEditorImage.getBoundingClientRect();photoEditorStage.style.width=rect.width+'px';photoEditorStage.style.height=rect.height+'px'});
+ };
+ photoEditorImage.src=photoEditorUrl;
+}
+function closePhotoEditor(){
+ photoEditorOverlay.classList.remove('open');photoEditorOverlay.setAttribute('aria-hidden','true');document.body.classList.remove('preview-open');
+}
+function clearPhotoMask(){photoMaskCtx.clearRect(0,0,photoMaskCanvas.width,photoMaskCanvas.height)}
+function paintPhotoMask(event){
+ const rect=photoMaskCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const x=(event.clientX-rect.left)*photoMaskCanvas.width/rect.width;
+ const y=(event.clientY-rect.top)*photoMaskCanvas.height/rect.height;
+ photoMaskCtx.strokeStyle='rgba(255,58,78,0.68)';photoMaskCtx.fillStyle='rgba(255,58,78,0.68)';
+ photoMaskCtx.lineWidth=Number(photoBrushSize.value)*photoMaskCanvas.width/rect.width;photoMaskCtx.lineCap='round';photoMaskCtx.lineJoin='round';
+ if(!photoLastPointer){photoMaskCtx.beginPath();photoMaskCtx.arc(x,y,photoMaskCtx.lineWidth/2,0,Math.PI*2);photoMaskCtx.fill()}
+ else{photoMaskCtx.beginPath();photoMaskCtx.moveTo(photoLastPointer.x,photoLastPointer.y);photoMaskCtx.lineTo(x,y);photoMaskCtx.stroke()}
+ photoLastPointer={x,y};
+}
+photoMaskCanvas.addEventListener('pointerdown',event=>{if(!photoEditorFile)return;photoMaskDrawing=true;photoLastPointer=null;photoMaskCanvas.setPointerCapture(event.pointerId);paintPhotoMask(event)});
+photoMaskCanvas.addEventListener('pointermove',event=>{if(photoMaskDrawing)paintPhotoMask(event)});
+photoMaskCanvas.addEventListener('pointerup',()=>{photoMaskDrawing=false;photoLastPointer=null});
+photoMaskCanvas.addEventListener('pointercancel',()=>{photoMaskDrawing=false;photoLastPointer=null});
+photoMaskCanvas.addEventListener('lostpointercapture',()=>{photoMaskDrawing=false;photoLastPointer=null});
+async function loadLamaEditor(){
+ if(lamaSession)return {ort:lamaRuntime,session:lamaSession};
+ if(lamaSessionPromise)return lamaSessionPromise;
+ lamaSessionPromise=(async()=>{
+  photoEditorStatus.textContent='تحميل محرك إصلاح الصور المحلي أول مرة...';
+  const ort=await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
+  ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+  let session,modelUrl;
+  if(navigator.gpu){
+   modelUrl='https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_fp16.onnx';
+   try{session=await ort.InferenceSession.create(modelUrl,{executionProviders:['webgpu']})}
+   catch(error){photoEditorStatus.textContent='تعذر تشغيل نسخة GPU، يجري استخدام نسخة WASM الأخف...';modelUrl='https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx';session=await ort.InferenceSession.create(modelUrl,{executionProviders:['wasm']})}
+  }else{
+   modelUrl='https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx';
+   session=await ort.InferenceSession.create(modelUrl,{executionProviders:['wasm']});
+  }
+  lamaRuntime=ort;lamaSession=session;return {ort,session};
+ })();
+ try{return await lamaSessionPromise}catch(error){lamaSessionPromise=null;throw error}
+}
+async function eraseSelectedPhotoArea(){
+ if(!photoEditorFile)return;
+ const selected=photoMaskCtx.getImageData(0,0,photoMaskCanvas.width,photoMaskCanvas.height).data;
+ let marked=0;for(let i=3;i<selected.length;i+=4)if(selected[i]>20)marked++;
+ if(!marked){photoEditorStatus.textContent='ارسم فوق الجزء الذي تريد إزالته أولًا.';return}
+ const button=document.getElementById('photoEraseButton');button.disabled=true;
+ try{
+  photoEditorStatus.textContent='تهيئة الصورة والقناع...';
+  const loaded=await loadLamaEditor(),ort=loaded.ort,session=loaded.session;
+  const bitmap=await createImageBitmap(photoEditorFile);
+  const size=512,scale=Math.min(size/bitmap.width,size/bitmap.height),dw=bitmap.width*scale,dh=bitmap.height*scale,dx=(size-dw)/2,dy=(size-dh)/2;
+  const imageCanvas=document.createElement('canvas');imageCanvas.width=size;imageCanvas.height=size;
+  const imageCtx=imageCanvas.getContext('2d');imageCtx.fillStyle='#777';imageCtx.fillRect(0,0,size,size);imageCtx.drawImage(bitmap,dx,dy,dw,dh);
+  const maskCanvas=document.createElement('canvas');maskCanvas.width=size;maskCanvas.height=size;
+  maskCanvas.getContext('2d').drawImage(photoMaskCanvas,dx,dy,dw,dh);
+  const source=imageCtx.getImageData(0,0,size,size).data,mask=maskCanvas.getContext('2d').getImageData(0,0,size,size).data;
+  const plane=size*size,inputData=new Float32Array(plane*4);
+  for(let p=0;p<plane;p++){
+   const m=mask[p*4+3]>24?1:0;
+   inputData[p]=m?0:source[p*4]/255;
+   inputData[plane+p]=m?0:source[p*4+1]/255;
+   inputData[plane*2+p]=m?0:source[p*4+2]/255;
+   inputData[plane*3+p]=m;
+  }
+  photoEditorStatus.textContent='CLASH يزيل الجزء المحدد ويعيد بناء الخلفية محليًا...';
+  const feeds={};feeds[session.inputNames[0]]=new ort.Tensor('float32',inputData,[1,4,size,size]);
+  const outputs=await session.run(feeds),values=outputs[session.outputNames[0]].data;
+  const pixels=new Uint8ClampedArray(plane*4);
+  for(let p=0;p<plane;p++){
+   pixels[p*4]=Math.round(Math.max(0,Math.min(1,values[p]))*255);
+   pixels[p*4+1]=Math.round(Math.max(0,Math.min(1,values[plane+p]))*255);
+   pixels[p*4+2]=Math.round(Math.max(0,Math.min(1,values[plane*2+p]))*255);
+   pixels[p*4+3]=255;
+  }
+  const modelCanvas=document.createElement('canvas');modelCanvas.width=size;modelCanvas.height=size;
+  modelCanvas.getContext('2d').putImageData(new ImageData(pixels,size,size),0,0);
+  const finalCanvas=document.createElement('canvas');finalCanvas.width=bitmap.width;finalCanvas.height=bitmap.height;
+  finalCanvas.getContext('2d').drawImage(modelCanvas,dx,dy,dw,dh,0,0,bitmap.width,bitmap.height);bitmap.close();
+  const blob=await new Promise(resolve=>finalCanvas.toBlob(resolve,'image/png'));
+  if(!blob)throw new Error('تعذر تجهيز الصورة الناتجة.');
+  photoEditorFile=new File([blob],'clash-edited-photo.png',{type:'image/png'});
+  lastPhotoFile=photoEditorFile;
+  if(photoEditorUrl)URL.revokeObjectURL(photoEditorUrl);photoEditorUrl=URL.createObjectURL(photoEditorFile);photoEditorImage.src=photoEditorUrl;
+  clearPhotoMask();
+  photoEditorStatus.textContent='تمت إزالة الجزء المحدد. تقدر تكمل تعديل أو تحمّل النتيجة.';
+  const bubble=addLine('ai','تم تعديل الصورة محليًا باستخدام محرك إزالة العناصر.');appendPhotoBubble(bubble,photoEditorFile);
+ }catch(error){
+  photoEditorStatus.textContent='تعذر التعديل المحلي: '+error.message;
+ }finally{button.disabled=false}
+}
+
 function clashWantsImageEdit(value){
  if(!lastSceneData)return false;
  const t=clashNormalize(value);
@@ -620,6 +770,11 @@ async function send(){
  if(selectedImage){lastPhotoFile=selectedImage;appendPhotoBubble(userBubble,selectedImage)}
  history.push({role:'user',content:requestText+(selectedImage?'\n[تم إرفاق صورة. تحليلها يتم محليًا على الجهاز.]':'')});
  const photoContext=selectedImage||(lastPhotoFile&&isPhotoFollowup(text)?lastPhotoFile:null);
+ if(photoContext&&isPhotoRemovalRequest(text)){
+  const note=addLine('ai','حدد بالفرشاة الجزء الذي تريد إزالته، ثم اضغط «إزالة الجزء المحدد».');
+  const open=document.createElement('button');open.type='button';open.className='photo-chip-remove';open.textContent='فتح محرر الصورة';open.addEventListener('click',()=>openPhotoEditor(photoContext));note.append(open);
+  openPhotoEditor(photoContext);update();return;
+ }
  if(photoContext){
   busy=true;update();const reply=addLine('ai','CLASH يجهز محرك الرؤية المحلي...');
   try{await askClashAboutPhoto(photoContext,question,reply)}
@@ -650,6 +805,12 @@ sendButton.addEventListener('click',send);writing.addEventListener('input',updat
 attachButton.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',event=>{readPickedFiles([...event.target.files]);fileInput.value=''});
 photoAttachmentRemove.addEventListener('click',()=>{imageAttachment=null;update()});
+document.getElementById('photoEditorClose').addEventListener('click',closePhotoEditor);
+photoEditorOverlay.addEventListener('click',event=>{if(event.target===photoEditorOverlay)closePhotoEditor()});
+document.getElementById('photoMaskClear').addEventListener('click',clearPhotoMask);
+document.getElementById('photoEraseButton').addEventListener('click',eraseSelectedPhotoArea);
+document.getElementById('photoDownloadButton').addEventListener('click',()=>{if(!photoEditorFile||!photoEditorUrl)return;const a=document.createElement('a');a.href=photoEditorUrl;a.download='clash-edited-photo.png';a.click()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&photoEditorOverlay.classList.contains('open'))closePhotoEditor()});
 previewClose.addEventListener('click',closePreview);
 previewOverlay.addEventListener('click',event=>{if(event.target===previewOverlay)closePreview()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&previewOverlay.classList.contains('open'))closePreview()});
