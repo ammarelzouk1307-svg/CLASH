@@ -315,7 +315,7 @@ export default {
           const payload = await upstream.json().catch(() => ({}));
           if (upstream.ok) { data = payload; break; }
           const message = String(payload?.error?.message || "تعذر إنشاء عنوان المحادثة.");
-          const limited = upstream.status === 429 || /rate.?limit|requests per day|requests per minute|tokens per minute|\\bRPD\\b|\\bRPM\\b|\\bTPM\\b/i.test(message);
+          const limited = upstream.status === 429 || /rate.?limit|requests per day|requests per minute|tokens per minute|\bRPD\b|\bRPM\b|\bTPM\b/i.test(message);
           if (limited) { titleRateLimited = true; continue; }
           throw new Error(message.slice(0, 300));
         }
@@ -443,7 +443,7 @@ export default {
           break;
         }
         const providerMessage = String(payload?.error?.message || "Groq request failed.");
-        const isRateLimited = upstream.status === 429 || /rate.?limit|requests per day|requests per minute|tokens per minute|\\bRPD\\b|\\bRPM\\b|\\bTPM\\b|\\bTPD\\b/i.test(providerMessage);
+        const isRateLimited = upstream.status === 429 || /rate.?limit|requests per day|requests per minute|tokens per minute|\bRPD\b|\bRPM\b|\bTPM\b|\bTPD\b/i.test(providerMessage);
         if (isRateLimited) {
           chatRateLimited = true;
           lastChatError = providerMessage;
