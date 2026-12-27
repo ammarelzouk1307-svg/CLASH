@@ -143,7 +143,7 @@ export default {
         const userContent = "Conversation context:\n" + context + "\n\nPrevious 2D illustration data:\n" + previousScene + "\n\nLatest request:\n" + prompt + "\n\nBuild the complete 2D vector illustration JSON now.";
         // Switch automatically when one model reaches its own Groq quota.
         // These models all support strict JSON-schema output.
-        const sceneModels = [...new Set([MODEL, "openai/gpt-oss-20b", VISION_MODEL])];
+        const sceneModels = [...new Set(["openai/gpt-oss-20b", VISION_MODEL, MODEL])];
         let responseData = null;
         let lastModelError = "";
         for (const model of sceneModels) {
@@ -294,21 +294,36 @@ export default {
         if (!dialogue.trim()) {
           return new Response(JSON.stringify({ error: "لا توجد محادثة كافية لتسمية الحوار." }), { status: 400, headers: cors });
         }
-        const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: MODEL,
-            messages: [
-              { role: "system", content: "أنت محرر عناوين لمحادثات. استنتج موضوع المحادثة من سؤال المستخدم ورد CLASH معًا. اكتب عنوانًا عربيًا قصيرًا وجذابًا من 2 إلى 5 كلمات، يصف الموضوع الحقيقي لا صيغة السؤال. لا تستخدم عبارة محادثة جديدة، ولا تذكر أن هذا عنوان، ولا تضف علامات اقتباس أو شرحًا. أخرج العنوان فقط." },
-              { role: "user", content: dialogue }
-            ],
-            temperature: 0.35,
-            max_tokens: 40
-          })
-        });
-        const data = await upstream.json();
-        if (!upstream.ok) throw new Error(String(data?.error?.message || "تعذر إنشاء عنوان المحادثة.").slice(0, 300));
+        const titleModels = [...new Set(["openai/gpt-oss-20b", VISION_MODEL, MODEL])];
+        let data = null;
+        let titleRateLimited = false;
+        for (const model of titleModels) {
+          const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: "أنت محرر عناوين لمحادثات. استنتج موضوع المحادثة من سؤال المستخدم ورد CLASH معًا. اكتب عنوانًا عربيًا قصيرًا وجذابًا من 2 إلى 5 كلمات، يصف الموضوع الحقيقي لا صيغة السؤال. لا تستخدم عبارة محادثة جديدة، ولا تذكر أن هذا عنوان، ولا تضف علامات اقتباس أو شرحًا. أخرج العنوان فقط." },
+                { role: "user", content: dialogue }
+              ],
+              temperature: 0.35,
+              reasoning_effort: model === VISION_MODEL ? "none" : "low",
+              max_completion_tokens: 80
+            })
+          });
+          const payload = await upstream.json().catch(() => ({}));
+          if (upstream.ok) { data = payload; break; }
+          const message = String(payload?.error?.message || "تعذر إنشاء عنوان المحادثة.");
+          const limited = upstream.status === 429 || /rate.?limit|requests per day|requests per minute|tokens per minute|\\bRPD\\b|\\bRPM\\b|\\bTPM\\b/i.test(message);
+          if (limited) { titleRateLimited = true; continue; }
+          throw new Error(message.slice(0, 300));
+        }
+        if (!data) {
+          throw new Error(titleRateLimited
+            ? "وصل حد الاستخدام المتاح لتسمية المحادثات مؤقتًا. يمكنك متابعة المحادثة بشكل طبيعي."
+            : "تعذر إنشاء عنوان المحادثة.");
+        }
         let title = String(data?.choices?.[0]?.message?.content || "").trim();
         title = title.replace(/^[\s"'“”`]+|[\s"'“”`]+$/g, "").replace(/^(العنوان|عنوان المحادثة)\s*[:：-]\s*/i, "").replace(/[\r\n]+/g, " ").trim().slice(0, 48);
         if (!title) throw new Error("لم يرجع النموذج عنوانًا صالحًا.");
@@ -401,62 +416,48 @@ export default {
         }), {status:200,headers:cors});
       }
 
-      const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          messages,
-          temperature: 0.7,
-          max_tokens: 1800
-        })
-      });
-
-      const data = await upstream.json();
-      if (!upstream.ok) {
-        const providerMessage = String(data?.error?.message || "Groq request failed.");
-        if (upstream.status === 429 && /tokens per minute|\bTPM\b/i.test(providerMessage)) {
-          const parseDurationMs = value => {
-            if (!value) return 0;
-            const raw = String(value).trim();
-            if (/^\d+(?:\.\d+)?$/.test(raw)) return Number(raw) * 1000;
-            const minutes = Number((raw.match(/([\d.]+)m/i) || [])[1] || 0);
-            const seconds = Number((raw.match(/([\d.]+)s/i) || [])[1] || 0);
-            const milliseconds = Number((raw.match(/([\d.]+)ms/i) || [])[1] || 0);
-            return (minutes * 60 + seconds) * 1000 + milliseconds;
-          };
-          const requested = Number((providerMessage.match(/Requested\s+(\d+)/i) || [])[1] || 0);
-          const limit = Number((providerMessage.match(/Limit\s+(\d+)/i) || [])[1] || 0);
-          const requestTooLarge = requested > 0 && limit > 0 && requested > limit;
-          const retryAfterMs = Math.max(1000,
-            parseDurationMs(upstream.headers.get("retry-after")) ||
-            parseDurationMs(upstream.headers.get("x-ratelimit-reset-tokens")) ||
-            parseDurationMs((providerMessage.match(/try again in\s+([\w.]+(?:m[\w.]*)?)/i) || [])[1]) ||
-            60000
-          );
-          return new Response(JSON.stringify({
-            error: requestTooLarge
-              ? "الطلب الواحد أكبر من حد الموديل (" + requested + " مقابل " + limit + " توكن). الانتظار وحده لن يحل المشكلة؛ قسّم الرسالة أو اختصر جزءًا من سياق المحادثة."
-              : "تم الوصول إلى حد التوكنات في الدقيقة. انتظر انتهاء العداد وسيعيد CLASH المحاولة تلقائيًا.",
-            rateLimit: !requestTooLarge,
-            tooLarge: requestTooLarge,
-            retryAfterMs,
-            status: upstream.status
-          }), {
-            status: requestTooLarge ? 413 : 429,
-            headers: cors
-          });
-        }
-        return new Response(JSON.stringify({
-          error: providerMessage,
-          status: upstream.status
-        }), {
-          status: 502,
-          headers: cors
+      // Start with GPT-OSS 20B so the daily quota of 120B is not consumed first.
+      // If any model is rate-limited, automatically move to the next available model.
+      const chatModels = [...new Set(["openai/gpt-oss-20b", VISION_MODEL, MODEL])];
+      let data = null;
+      let chatRateLimited = false;
+      let lastChatError = "";
+      for (const model of chatModels) {
+        const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            temperature: 0.7,
+            reasoning_effort: model === VISION_MODEL ? "none" : "low",
+            max_completion_tokens: 1800
+          })
         });
+        const payload = await upstream.json().catch(() => ({}));
+        if (upstream.ok) {
+          data = payload;
+          break;
+        }
+        const providerMessage = String(payload?.error?.message || "Groq request failed.");
+        const isRateLimited = upstream.status === 429 || /rate.?limit|requests per day|requests per minute|tokens per minute|\\bRPD\\b|\\bRPM\\b|\\bTPM\\b|\\bTPD\\b/i.test(providerMessage);
+        if (isRateLimited) {
+          chatRateLimited = true;
+          lastChatError = providerMessage;
+          continue;
+        }
+        throw new Error(providerMessage.slice(0, 420));
+      }
+      if (!data) {
+        return new Response(JSON.stringify({
+          error: chatRateLimited
+            ? "وصل CLASH إلى حد الاستخدام المتاح حاليًا في جميع موديلات الرد. جرّب مرة أخرى بعد إعادة ضبط الحدود."
+            : "تعذر الحصول على رد من موديلات CLASH.",
+          rateLimit: chatRateLimited
+        }), { status: chatRateLimited ? 429 : 502, headers: cors });
       }
 
       return new Response(JSON.stringify({
