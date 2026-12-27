@@ -812,8 +812,9 @@ let projects=[],currentProjectId=null,workspaceFiles={},workspaceSource='',works
 let imageAttachment=null,lastPhotoFile=null,photoThumbUrl=null,displayedImageFile=null;
 let visionProcessor=null,visionModel=null,visionLibrary=null,visionLoadPromise=null;
 let photoEditorFile=null,photoEditorUrl=null,lamaRuntime=null,lamaSession=null,lamaSessionPromise=null,photoMaskDrawing=false,photoLastPointer=null;
-let lastSceneData=null;\ntry{const savedPhoto=JSON.parse(localStorage.getItem('clash_last_photo_scene_v1')||'null');if(savedPhoto&&savedPhoto.imageUrl)lastSceneData=savedPhoto;}catch(error){}
+let lastSceneData=null;
 try{const savedScene=JSON.parse(localStorage.getItem('clash_last_scene_v2')||'null');if(savedScene&&Array.isArray(savedScene.shapes))lastSceneData=savedScene;}catch(error){}
+try{const savedPhoto=JSON.parse(localStorage.getItem('clash_last_photo_scene_v1')||'null');if(savedPhoto&&savedPhoto.imageUrl)lastSceneData=savedPhoto;}catch(error){}
 let lastGeneratedImage=null,lastReferenceImage=null,lastImagePrompt='';
 try{
  const savedImage=JSON.parse(localStorage.getItem('clash_last_image')||'null');
