@@ -1449,7 +1449,7 @@ return {kind,runnable:false,document:''}}
 function showPreview(source,language){currentPreview={source,language};const preview=makePreviewDocument(source,language);previewTitle.textContent='معاينة '+(language||'الكود');previewNote.hidden=preview.runnable;previewFrame.hidden=!preview.runnable;previewFrame.srcdoc=preview.runnable?preview.document:'';previewNote.textContent=preview.runnable?'':'المعاينة المباشرة متاحة حاليًا لأكواد HTML وCSS وJavaScript. تقدر تحمّل الملف من الزر بالأعلى.';previewOverlay.classList.add('open');document.body.classList.add('preview-open')}
 function closePreview(){previewOverlay.classList.remove('open');document.body.classList.remove('preview-open');previewFrame.srcdoc='';currentPreview=null}
 
-function addLine(role,text){app.classList.add('has-chat');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);conversation.scrollTop=conversation.scrollHeight;return bubble}
+function addLine(role,text){const follow=role==='user'||isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;app.classList.add('has-chat');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);if(follow)conversation.scrollTop=conversation.scrollHeight;return bubble}
 function appendInlineFormatted(parent,text){
   const tokenPattern=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let last=0,match;
@@ -1561,7 +1561,7 @@ function renderSmartText(target,text){
 
 function clashWantsWebSearch(value){
  const text=String(value||'');
- return /(ابحث|ابحثلي|ابحث لي|دورلي|دور لي|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
+ return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
 }
 function extractClashArtifacts(value){
  const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
@@ -1936,7 +1936,7 @@ async function animateAssistantReply(target,text){
  const textNode=document.createTextNode('');
  target.append(textNode);
  const batch=Math.max(1,Math.ceil(chars.length/520));
- const follow=isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;
+ const shouldFollow=()=>isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;
  let index=0;
  while(index<chars.length){
   if(!target.isConnected)break;
@@ -1945,13 +1945,13 @@ async function animateAssistantReply(target,text){
   }
   const next=chars.slice(index,index+batch).join('');
   textNode.appendData(next);index+=batch;
-  if(follow){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}
+  if(shouldFollow()){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}
   await new Promise(resolve=>setTimeout(resolve,8));
  }
  if(index<chars.length)throw new Error('انقطع عرض الرد قبل اكتماله.');
  renderAssistantReply(target,String(text||''));
  target.classList.remove('assistant-typing');
- if(follow)scrollConversationToBottom(false);
+ if(shouldFollow())scrollConversationToBottom(false);
  refreshScrollBottomButton();
 }
 function copyIconMarkup(done=false){
@@ -2566,7 +2566,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
   busy=true;update();const imageReply=addLine('ai','جارٍ بناء المشهد...');
   try{const resultText=await clashGenerateImage(text,imageReply,imageEdit);pushHistory({role:'assistant',content:resultText});}
   catch(error){imageReply.textContent='تعذر إنشاء المشهد: '+error.message;imageReply.style.color='#d99';pushHistory({role:'assistant',content:'تعذر إنشاء المشهد: '+error.message});}
-  finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
+  finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false);}
   return;
  }
  const wantsWebSearch=clashWantsWebSearch(text);
