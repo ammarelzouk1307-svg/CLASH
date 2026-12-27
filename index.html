@@ -1064,8 +1064,9 @@ function handleWorkspaceEditorInput(){
  if(workspacePreviewTimer)clearTimeout(workspacePreviewTimer);
  if(workspaceTab==='preview')workspacePreviewTimer=setTimeout(setWorkspacePreview,450);
 }
+let conversationUserPausedFollow=false;
 function isConversationNearBottom(){
- return conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop<130;
+ return conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop<42;
 }
 function scrollConversationToBottom(smooth=true){
  conversation.scrollTo({top:conversation.scrollHeight,behavior:smooth?'smooth':'auto'});
@@ -1073,7 +1074,7 @@ function scrollConversationToBottom(smooth=true){
 }
 function refreshScrollBottomButton(){
  const distance=conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop;
- app.classList.toggle('show-scroll-bottom',history.length>0&&distance>150&&!voiceMode);
+ app.classList.toggle('show-scroll-bottom',history.length>0&&distance>42&&!voiceMode);
 }
 function renderChatList(){
  renderProjectsList();newChatButton.disabled=busy;newProjectChatButton.disabled=busy;exitProjectButton.disabled=busy;
@@ -1936,14 +1937,14 @@ async function animateAssistantReply(target,text){
  const textNode=document.createTextNode('');
  target.append(textNode);
  const batch=Math.max(1,Math.ceil(chars.length/520));
- let follow=isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;
+ let follow=!conversationUserPausedFollow&&(isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight);
  let index=0;
  while(index<chars.length){
   if(!target.isConnected)break;
   if(!activeRequestController||activeRequestController.signal.aborted){
    const stopped=new Error('تم إيقاف الرد.');stopped.name='AbortError';throw stopped;
   }
-  if(follow&&!isConversationNearBottom())follow=false;
+  if(conversationUserPausedFollow||(follow&&!isConversationNearBottom()))follow=false;
   const next=chars.slice(index,index+batch).join('');
   textNode.appendData(next);index+=batch;
   if(follow){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}
@@ -1986,6 +1987,16 @@ function clashNormalize(value){
  return String(value||'').toLowerCase().normalize('NFKC')
   .replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
   .replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+}
+function clashRequestedImageCount(value){
+ const raw=String(value||'');const t=clashNormalize(raw);
+ const digit=raw.match(/(?:عدد)?\s*([2-4]|[٢-٤])\s*(?:صور|صوره|صورة|images?|pictures?)/i);
+ if(digit){const n=Number(digit[1].replace(/[٢٣٤]/g,c=>String('٢٣٤'.indexOf(c)+2)));return Math.max(2,Math.min(4,n));}
+ if(/ثلاث صور|ثلاثه صور|تلات صور|3 صور|٣ صور/.test(t))return 3;
+ if(/اربع صور|اربعه صور|4 صور|٤ صور/.test(t))return 4;
+ if(/صورتين|صورتان|صورتين مختلفتين/.test(t))return 2;
+ if(/كذا صوره|كذا صور|اكتر من صوره|اكثر من صوره|عدة صور|مجموعة صور|multiple images|several images/i.test(t))return 2;
+ return 1;
 }
 function clashWantsImage(value){
  const t=clashNormalize(value);
@@ -2257,18 +2268,18 @@ async function exportVectorPng(svgCode){
   setTimeout(()=>URL.revokeObjectURL(pngUrl),1500);
  }finally{URL.revokeObjectURL(sourceUrl)}
 }
-async function clashGenerateImage(prompt,reply,isEdit){
- reply.textContent='CLASH بيحوّل وصفك إلى مخطط رسم ثنائي الأبعاد...';
+async function clashGenerateImage(prompt,reply,isEdit,options={}){
+ reply.textContent=options.append?'CLASH بيجهّز الصورة '+(options.index||2)+'...':'CLASH بيحوّل وصفك إلى مخطط رسم ثنائي الأبعاد...';
  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
  const response=await fetch(base+'/scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,messages:history.slice(-14),previousScene:isEdit?lastSceneData:null})});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||'تعذر فهم الرسم.');
  if(!data.scene||!Array.isArray(data.scene.shapes))throw new Error('لم يصل مخطط رسم ثنائي الأبعاد صالح.');
- reply.textContent='تم تصميم العناصر. CLASH يرسم الصورة الآن باستخدام SVG...';
+ reply.textContent=options.append?'تم تجهيز الصورة، جاري رسمها...':'تم تصميم العناصر. CLASH يرسم الصورة الآن باستخدام SVG...';
  const rendered=clashRenderScene(data.scene);
  lastSceneData=data.scene;try{localStorage.setItem('clash_last_scene_v2',JSON.stringify(lastSceneData));}catch(error){}
- reply.replaceChildren();
- const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تطوير الرسم السابق مع الحفاظ على فكرته والعناصر التي لم تطلب تغييرها.':'تم إنشاء رسمة متجهية متعددة الطبقات بتفاصيل منحنية قابلة للتعديل.';
+ if(!options.append)reply.replaceChildren();
+ if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم تطوير الرسم السابق مع الحفاظ على فكرته والعناصر التي لم تطلب تغييرها.':'تم إنشاء رسمة متجهية متعددة الطبقات بتفاصيل منحنية قابلة للتعديل.';reply.append(intro);}
  const card=document.createElement('div');card.className='clash-image-card';
  const head=document.createElement('div');head.className='clash-image-head';
  const title=document.createElement('strong');title.textContent=String(data.scene.title||'CLASH · رسم ثنائي الأبعاد');
@@ -2287,7 +2298,7 @@ async function clashGenerateImage(prompt,reply,isEdit){
  copyCode.addEventListener('click',async()=>{const ok=await copyText(rendered.svg);copyCode.textContent=ok?'تم نسخ الكود':'تعذر النسخ';setTimeout(()=>copyCode.textContent='نسخ الكود',1300)});
  downloadSvg.addEventListener('click',()=>{const blob=new Blob([rendered.svg],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='clash-2d-artwork.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});
  downloadPng.addEventListener('click',async()=>{downloadPng.disabled=true;downloadPng.textContent='جارٍ التجهيز...';try{await exportVectorPng(rendered.svg)}catch(error){alert(error.message)}finally{downloadPng.disabled=false;downloadPng.textContent='تحميل PNG'}});
- actions.append(showCode,copyCode,downloadSvg,downloadPng);card.append(head,image,meta,actions,codeWrap);reply.append(intro,card);
+ actions.append(showCode,copyCode,downloadSvg,downloadPng);card.append(head,image,meta,actions,codeWrap);reply.append(card);
  return isEdit?'تم تحديث الرسم السابق.':'تم إنشاء الرسم ثنائي الأبعاد.';
 }
 
@@ -2565,7 +2576,7 @@ async function send(artifactChoice='',reusedUserBubble=null){
  const makeImage=!files.length&&(clashWantsImage(text)||imageEdit);
  if(makeImage){
   busy=true;update();const imageReply=addLine('ai','جارٍ بناء المشهد...');
-  try{const resultText=await clashGenerateImage(text,imageReply,imageEdit);pushHistory({role:'assistant',content:resultText});}
+  try{const imageCount=imageEdit?1:clashRequestedImageCount(text);let resultText='';for(let imageIndex=0;imageIndex<imageCount;imageIndex++){const variation=imageCount>1?'\n\nأنشئ نسخة مستقلة مختلفة بصريًا عن الصور السابقة. الصورة رقم '+(imageIndex+1)+' من '+imageCount+'. غيّر التكوين والألوان وتوزيع العناصر مع الحفاظ على الفكرة الأساسية.':'';resultText=await clashGenerateImage(text+variation,imageReply,imageEdit,{append:imageIndex>0,index:imageIndex+1});}if(imageCount>1){const note=document.createElement('div');note.className='clash-image-meta';note.textContent='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';imageReply.append(note);resultText='تم إنشاء '+imageCount+' صور مختلفة في نفس المحادثة.';}pushHistory({role:'assistant',content:resultText});}
   catch(error){imageReply.textContent='تعذر إنشاء المشهد: '+error.message;imageReply.style.color='#d99';pushHistory({role:'assistant',content:'تعذر إنشاء المشهد: '+error.message});}
   finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false);}
   return;
@@ -2645,7 +2656,8 @@ clashImageLightboxClose.addEventListener('click',closeClashImageLightbox);
 clashImageLightbox.addEventListener('click',event=>{if(event.target===clashImageLightbox)closeClashImageLightbox()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&clashImageLightbox.classList.contains('open'))closeClashImageLightbox()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
-scrollBottomButton.addEventListener('click',()=>scrollConversationToBottom(true));
+conversation.addEventListener('scroll',()=>{if(isConversationNearBottom())conversationUserPausedFollow=false;else conversationUserPausedFollow=true;refreshScrollBottomButton()},{passive:true});
+scrollBottomButton.addEventListener('click',()=>{conversationUserPausedFollow=false;scrollConversationToBottom(true);refreshScrollBottomButton()});
 window.addEventListener('resize',refreshScrollBottomButton);
 newProjectButton.addEventListener('click',openProjectCreate);
 projectCreateCancel.addEventListener('click',closeProjectCreate);
