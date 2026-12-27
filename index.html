@@ -507,6 +507,40 @@ async function askClashAboutPhoto(file,question,reply){
   history.push({role:'assistant',content:reply.textContent});
  }finally{URL.revokeObjectURL(url)}
 }
+
+async function preparePhotoForCloud(file){
+ const bitmap=await createImageBitmap(file);
+ try{
+  const maxSide=1500,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw new Error('تعذر تجهيز الصورة داخل المتصفح.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL('image/jpeg',0.84);
+  if(dataUrl.length>9500000)throw new Error('حجم الصورة ما زال كبيرًا. جرّب صورة أصغر.');
+  return dataUrl;
+ }finally{if(bitmap.close)bitmap.close()}
+}
+async function askClashAboutPhotoCloud(file,question,reply){
+ reply.textContent='تجهيز نسخة مضغوطة من الصورة...';
+ const image=await preparePhotoForCloud(file);
+ const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
+ if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('رابط Worker غير مضبوط.');
+ reply.textContent='إرسال الصورة إلى Groq للتحليل...';
+ const response=await fetch(base+'/photo-analysis',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({image,question:String(question||'صف الصورة بالتفصيل.').slice(0,1800)})
+ });
+ let data={};try{data=await response.json()}catch(error){}
+ if(!response.ok)throw new Error(data.error||'فشل التحليل السحابي ('+response.status+').');
+ const answer=String(data.reply||'لم يصل رد من نموذج الرؤية.').trim();
+ reply.textContent=answer||'لم يصل رد من نموذج الرؤية.';
+ history.push({role:'assistant',content:reply.textContent});
+}
+
 function isPhotoFollowup(text){
  const t=clashNormalize(text);
  return /الصوره|صوره|فيها|منها|عليها|دي|ده|دا|هذه|هذا|the image|this photo|this picture|in it|on it|photo|picture|image|remove|erase|امسح|احذف|شيل|ضيف|اضف|عدل|تعديل|غير لون/.test(t);
@@ -800,7 +834,24 @@ async function send(){
  if(photoContext){
   busy=true;update();const reply=addLine('ai','CLASH يجهز محرك الرؤية المحلي...');
   try{await askClashAboutPhoto(photoContext,question,reply)}
-  catch(error){reply.textContent='تعذر تحليل الصورة محليًا: '+error.message;reply.style.color='#d99';history.push({role:'assistant',content:reply.textContent})}
+  catch(error){
+   const localError=String(error&&error.message||error||'خطأ غير معروف');
+   reply.textContent='تعذر التحليل المحلي ('+localError+'). لم يتم إرسال الصورة لأي خدمة. يمكنك تجربة التحليل السحابي اختياريًا.';
+   reply.style.color='#d99';
+   const note=document.createElement('div');note.className='photo-bubble-actions';
+   const button=document.createElement('button');button.type='button';button.textContent='تحليل الصورة عبر Groq (اختياري)';
+   button.addEventListener('click',async()=>{
+    if(button.disabled)return;
+    button.disabled=true;button.textContent='جارٍ التحليل...';busy=true;update();
+    try{await askClashAboutPhotoCloud(photoContext,question,reply)}
+    catch(cloudError){reply.textContent='تعذر التحليل عبر Groq: '+String(cloudError&&cloudError.message||cloudError);reply.style.color='#d99';button.disabled=false;button.textContent='إعادة المحاولة عبر Groq'}
+    finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}
+   });
+   note.append(button);
+   const privacy=document.createElement('div');privacy.className='file-hint';privacy.textContent='بالضغط على الزر ستُرسل نسخة مضغوطة من الصورة إلى Groq. لن يحدث ذلك دون ضغطك.';
+   reply.append(note,privacy);
+   history.push({role:'assistant',content:'تعذر التحليل المحلي: '+localError+'. التحليل السحابي متاح بموافقة صريحة.'});
+  }
   finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
   return;
  }
