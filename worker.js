@@ -70,48 +70,61 @@ export default {
       });
     }
 
-    if (url.pathname === "/image" && request.method === "OPTIONS") {
+
+    if (url.pathname === "/scene" && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
-
-    if (url.pathname === "/image" && request.method === "POST") {
-      if (!env.AI) {
-        return new Response(JSON.stringify({ error: "فعّل Workers AI binding باسم AI في إعدادات Worker على Cloudflare." }), { status: 503, headers: cors });
-      }
+    if (url.pathname === "/scene" && request.method === "POST") {
+      if (!env.GROQ_API_KEY) return new Response(JSON.stringify({ error: "مفتاح GROQ_API_KEY غير موجود في إعدادات Worker." }), { status: 500, headers: cors });
       try {
         const body = await request.json();
-        const prompt = String(body.prompt || "").trim().slice(0, 7000);
-        if (!prompt) return new Response(JSON.stringify({ error: "وصف الصورة فارغ." }), { status: 400, headers: cors });
-        const form = new FormData();
-        form.append("prompt", prompt);
-        form.append("width", "1024");
-        form.append("height", "768");
-        form.append("guidance", "4");
-        const referenceImage = body.referenceImage;
-        if (referenceImage) {
-          if (typeof referenceImage !== "string" || referenceImage.length > 1200000) return new Response(JSON.stringify({ error: "الصورة المرجعية كبيرة جدًا." }), { status: 413, headers: cors });
-          const match = referenceImage.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
-          if (!match) return new Response(JSON.stringify({ error: "صيغة الصورة المرجعية غير مدعومة." }), { status: 400, headers: cors });
-          const mime = match[1].toLowerCase() === "jpg" ? "image/jpeg" : "image/" + match[1].toLowerCase();
-          const binary = atob(match[2]);
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          form.append("input_image_0", new Blob([bytes], { type: mime }), "clash-reference.jpg");
-        }
-        const wrapped = new Request("https://clash.internal/image-model", { method: "POST", body: form });
-        const generated = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", { multipart: { body: wrapped.body, contentType: wrapped.headers.get("content-type") } });
-        if (!generated || typeof generated.image !== "string" || !generated.image) throw new Error("لم يرجع موديل الصور ملف صورة صالحًا.");
-        return new Response(JSON.stringify({ image: generated.image, mode: referenceImage ? "edit" : "generate" }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
-      } catch (error) {
-        const providerError = String(error?.message || "خطأ غير معروف");
-        const flagged = /\\b3030\\b|output has been flagged/i.test(providerError);
-        const message = flagged
-          ? "رفض فلتر الأمان الصورة الناتجة من موديل الصور (3030). قد يحدث ذلك أحيانًا حتى مع أوصاف عادية. جرّب وصفًا أبسط ومحايدًا لنفس الفكرة أو أعد المحاولة لاحقًا. هذا لا يعني أن مفتاح Groq أو ربط AI به مشكلة."
-          : "تعذر توليد الصورة: " + providerError.slice(0, 500);
-        return new Response(JSON.stringify({ error: message, code: flagged ? "IMAGE_OUTPUT_FLAGGED" : "IMAGE_GENERATION_ERROR" }), {
-          status: flagged ? 422 : 502,
-          headers: cors
+        const prompt = String(body.prompt || "").trim().slice(0, 3000);
+        if (!prompt) return new Response(JSON.stringify({ error: "اكتب وصف المشهد أولًا." }), { status: 400, headers: cors });
+        const recent = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+        const context = recent.map(m => String(m?.role || "user").toUpperCase() + ": " + String(m?.content || "").slice(0, 520)).join("\n").slice(-6500);
+        const previousScene = body.previousScene && typeof body.previousScene === "object" ? JSON.stringify(body.previousScene).slice(0, 4500) : "";
+        const instruction = [
+          "You are CLASH Geometry Scene Planner. Convert the user's conversation into a compact 3D scene description. Do NOT generate pixels, SVG, code or image prompts. A browser-side geometric renderer will build the scene.",
+          "Return one valid JSON object and no Markdown. Schema: {setting:string,timeOfDay:day|sunset|night,ground:grass|road|sand|stone,camera:wide|medium|close,objects:[{type:string,label:string,color:#RRGGBB,x:number,z:number,scale:number,rotation:number}]}",
+          "Allowed object types: house, car, tree, sun, cloud, person, cat, dog, ball, table, flower, building, road, mountain, chair, bicycle, airplane, boat, rock.",
+          "Use 2 to 10 objects. x and z are between -6 and 6; scale between 0.45 and 1.8. Use logical positions for beside, behind, in front, above, inside, left and right.",
+          "Choose plausible colors and labels. Never add words or letters into the scene. Prefer daytime unless the user requests another time. Aim for a photographic scene, not a cartoon.",
+          "When a previous scene is supplied, preserve objects, positions, colors and setting unless the user explicitly asks to change them. Apply only requested edits.",
+          "For unsupported objects, choose the closest allowed geometric object."
+        ].join("\n");
+        const userContent = "Conversation context:\n" + context + "\n\nPrevious scene JSON:\n" + previousScene + "\n\nLatest user request:\n" + prompt + "\n\nCreate or update the scene JSON now.";
+        const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: instruction }, { role: "user", content: userContent }], temperature: 0.25, max_tokens: 1400 })
         });
+        const responseData = await upstream.json();
+        if (!upstream.ok) throw new Error(String(responseData?.error?.message || "تعذر فهم وصف المشهد من Groq.").slice(0, 400));
+        const raw = String(responseData?.choices?.[0]?.message?.content || "");
+        const first = raw.indexOf("{");
+        const last = raw.lastIndexOf("}");
+        if (first < 0 || last <= first) throw new Error("لم يرجع مخطط المشهد بصيغة JSON.");
+        const scene = JSON.parse(raw.slice(first, last + 1));
+        const allowed = new Set(["house","car","tree","sun","cloud","person","cat","dog","ball","table","flower","building","road","mountain","chair","bicycle","airplane","boat","rock"]);
+        const objects = Array.isArray(scene.objects) ? scene.objects.slice(0, 10).filter(o => o && allowed.has(o.type)).map(o => ({
+          type: o.type, label: String(o.label || o.type).slice(0, 60),
+          color: /^#[0-9a-f]{6}$/i.test(String(o.color || "")) ? o.color : "#8b969d",
+          x: Math.max(-6, Math.min(6, Number(o.x) || 0)),
+          z: Math.max(-6, Math.min(6, Number(o.z) || 0)),
+          scale: Math.max(0.45, Math.min(1.8, Number(o.scale) || 1)),
+          rotation: Math.max(-6.28, Math.min(6.28, Number(o.rotation) || 0))
+        })) : [];
+        if (!objects.length) throw new Error("لم أتعرف على عناصر يمكن بناؤها هندسيًا. جرّب وصفًا يحتوي على أشياء واضحة.");
+        const result = {
+          setting: String(scene.setting || "outdoor scene").slice(0, 120),
+          timeOfDay: ["day","sunset","night"].includes(scene.timeOfDay) ? scene.timeOfDay : "day",
+          ground: ["grass","road","sand","stone"].includes(scene.ground) ? scene.ground : "grass",
+          camera: ["wide","medium","close"].includes(scene.camera) ? scene.camera : "wide",
+          objects: objects
+        };
+        return new Response(JSON.stringify({ scene: result }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
+      } catch (error) {
+        return new Response(JSON.stringify({ error: "تعذر بناء خريطة المشهد: " + String(error?.message || "خطأ غير معروف").slice(0, 450) }), { status: 502, headers: cors });
       }
     }
     if (url.pathname === "/chat" && request.method === "OPTIONS") {
