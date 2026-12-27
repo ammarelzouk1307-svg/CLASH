@@ -562,7 +562,17 @@ async function askClashAboutPhotoCloud(file,question,reply){
 
 function isPhotoFollowup(text){
  const t=clashNormalize(text);
- return /الصوره|صوره|فيها|منها|عليها|دي|ده|دا|هذه|هذا|the image|this photo|this picture|in it|on it|photo|picture|image|remove|erase|امسح|احذف|شيل|ضيف|اضف|عدل|تعديل|غير لون/.test(t);
+ // Only reuse the previous photo when the user explicitly refers to an image.
+ // Avoid short words such as "دي/ده" that occur inside ordinary Egyptian chat.
+ const explicitImageReference=[
+  'الصوره','صوره','الصوره دي','الصوره ده','في الصوره','داخل الصوره',
+  'على الصوره','من الصوره','الصوره اللي','الصوره السابقه','الصوره المرفقه',
+  'الصوره ديه','الصوره ديه','this image','that image','the image',
+  'this photo','that photo','the photo','this picture','that picture',
+  'the picture','in the image','in this photo','about the image'
+ ];
+ return explicitImageReference.some(phrase=>t===phrase||t.startsWith(phrase+' ')||t.includes(' '+phrase+' ')) ||
+  /^(?:عدل|عدلي|امسح|احذف|شيل|ازيل|ازاله|غير لون) (?:الصوره|الصوره دي|الصوره المرفقه)/.test(t);
 }
 
 
