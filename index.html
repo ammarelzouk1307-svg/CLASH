@@ -456,6 +456,9 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .project-entry-action.delete:hover{border-color:#60383c;background:#301f21;color:#ffc9ce}
 .project-entry-action:disabled{opacity:.35;cursor:default}
 @media(max-width:999px){.scroll-bottom-button{bottom:100px}.app.project-active .scroll-bottom-button{left:50%}}
+
+.line.ai .bubble.assistant-typing::after{content:"";display:inline-block;width:2px;height:1.05em;margin-inline-start:3px;vertical-align:-.14em;border-radius:2px;background:#ddd;animation:assistantCaret .7s steps(1,end) infinite}
+@keyframes assistantCaret{50%{opacity:0}}
 </style>
 </head>
 <body>
@@ -725,7 +728,7 @@ function updateWorkspaceProjectLabel(){
 }
 function updateWorkspaceMobileButton(){
  const hasCode=!!workspaceSource.trim();
- workspaceMobileButton.hidden=!projects.some(p=>p.id===currentProjectId)||!hasCode;
+ workspaceMobileButton.hidden=!projects.some(p=>p.id===currentProjectId);
  app.classList.toggle('has-workspace-code',hasCode);
  refreshProjectWorkspaceVisibility();
 }
@@ -747,7 +750,7 @@ function setWorkspaceTab(tab,openOnMobile=false){
  if(openOnMobile&&window.matchMedia('(max-width: 999px)').matches){workspacePanel.classList.add('mobile-open');workspaceMobileMenu.classList.remove('open');workspaceMobileMenu.setAttribute('aria-hidden','true')}
 }
 function showWorkspaceChooser(defaultTab='code'){
- if(!workspaceSource.trim())return;
+ if(!projects.some(p=>p.id===currentProjectId))return;
  if(window.matchMedia('(max-width: 999px)').matches){workspaceMobileMenu.classList.add('open');workspaceMobileMenu.setAttribute('aria-hidden','false')}
  else setWorkspaceTab(defaultTab);
 }
@@ -1242,12 +1245,12 @@ function detectBareCodeBlock(text){
   return null;
 }
 function appendCodeCard(target,source,language){
-  setWorkspaceCode(source,language);setWorkspaceTab('code');
+  if(projects.some(p=>p.id===currentProjectId)){setWorkspaceCode(source,language);setWorkspaceTab('code')}
   const card=document.createElement('div');card.className='code-card';
   const head=document.createElement('div');head.className='code-head';
   const label=document.createElement('span');label.className='code-lang';label.textContent=language||'code';
   const tools=document.createElement('div');tools.className='code-tools';
-  const run=document.createElement('button');run.type='button';run.className='code-run';run.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7z"/></svg><span>معاينة</span>';run.addEventListener('click',()=>{setWorkspaceCode(source,language);showWorkspaceChooser('preview')});
+  const run=document.createElement('button');run.type='button';run.className='code-run';run.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7z"/></svg><span>معاينة</span>';run.addEventListener('click',()=>{if(projects.some(p=>p.id===currentProjectId)){setWorkspaceCode(source,language);showWorkspaceChooser('preview')}else showPreview(source,language)});
   const copy=createCopyButton(source,'code-copy','نسخ الكود');tools.append(run,copy);head.append(label,tools);
   const pre=document.createElement('pre');const code=document.createElement('code');code.textContent=source;pre.append(code);card.append(head,pre);
   const lineCount=source.split('\n').length;
@@ -1302,6 +1305,31 @@ function renderAssistantReply(target,text){
   if(!foundCode){renderSmartText(target,text);return}
   if(last<text.length)renderSmartText(target,text.slice(last));
   target.classList.add('code-response');
+}
+async function animateAssistantReply(target,text){
+ const chars=Array.from(String(text||''));
+ target.replaceChildren();
+ target.classList.add('assistant-typing');
+ const textNode=document.createTextNode('');
+ target.append(textNode);
+ const batch=Math.max(1,Math.ceil(chars.length/520));
+ const follow=isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;
+ let index=0;
+ while(index<chars.length){
+  if(!target.isConnected)break;
+  if(!activeRequestController||activeRequestController.signal.aborted){
+   const stopped=new Error('تم إيقاف الرد.');stopped.name='AbortError';throw stopped;
+  }
+  const next=chars.slice(index,index+batch).join('');
+  textNode.appendData(next);index+=batch;
+  if(follow){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}
+  await new Promise(resolve=>setTimeout(resolve,8));
+ }
+ if(index<chars.length)throw new Error('انقطع عرض الرد قبل اكتماله.');
+ renderAssistantReply(target,String(text||''));
+ target.classList.remove('assistant-typing');
+ if(follow)scrollConversationToBottom(false);
+ refreshScrollBottomButton();
 }
 function copyIconMarkup(done=false){
   return done
@@ -1763,7 +1791,7 @@ async function send(){
   const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
   activeRequestController=new AbortController();const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text)}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
-  renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');pushHistory({role:'assistant',content:data.reply||''});speakClashReply(data.reply||'');
+  await animateAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');pushHistory({role:'assistant',content:data.reply||''});speakClashReply(data.reply||'');
  }catch(error){if(error&&error.name==='AbortError'){reply.textContent='تم إيقاف الرد.';reply.style.color='';}else{reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99';}}
  finally{activeRequestController=null;busy=false;update();if(!voiceMode)writing.focus();conversation.scrollTop=conversation.scrollHeight;}
 }
@@ -1788,6 +1816,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&previewOver
 previewDownload.addEventListener('click',()=>{if(currentPreview){const ext=fileExtensionForLanguage(currentPreview.language);downloadSource(currentPreview.source,'clash-preview.'+ext)}});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 scrollBottomButton.addEventListener('click',()=>scrollConversationToBottom(true));
+window.addEventListener('resize',refreshScrollBottomButton);
 newProjectButton.addEventListener('click',openProjectCreate);
 projectCreateCancel.addEventListener('click',closeProjectCreate);
 projectCreateOverlay.addEventListener('click',event=>{if(event.target===projectCreateOverlay)closeProjectCreate()});
