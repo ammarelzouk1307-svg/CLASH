@@ -121,7 +121,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .clash-image-card{width:100%;margin:12px 0 8px;border:1px solid #35434b;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#101b23,#090e14);box-shadow:0 14px 35px #0007}
 .clash-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #28343d}
 .clash-image-head strong{font-size:13px;color:#e8f6fa}.clash-image-head span{font-size:10px;color:#7fcbd4}
-.clash-image-art{display:block;width:100%;height:auto;background:#10202b}
+.clash-image-art{display:block;width:100%;height:auto;max-height:720px;object-fit:contain;background:#080808}
 .clash-image-meta{padding:11px 13px;color:#b8c9d2;font-size:11px;line-height:1.8}
 .clash-image-actions{display:flex;gap:8px;padding:0 13px 13px}
 .clash-image-actions button{border:1px solid #3a4a54;background:#18232c;color:#dcebf0;border-radius:9px;padding:7px 11px;font-size:11px;cursor:pointer}
@@ -172,6 +172,13 @@ const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
 const previewOverlay=document.getElementById('previewOverlay'),previewFrame=document.getElementById('previewFrame'),previewNote=document.getElementById('previewNote'),previewTitle=document.getElementById('previewTitle'),previewDownload=document.getElementById('previewDownload'),previewClose=document.getElementById('previewClose');
 let history=[],busy=false,pendingAttachments=[],currentPreview=null;
+let lastGeneratedImage=null,lastReferenceImage=null,lastImagePrompt='';
+try{
+ const savedImage=JSON.parse(localStorage.getItem('clash_last_image')||'null');
+ if(savedImage&&typeof savedImage.reference==='string'&&typeof savedImage.prompt==='string'){
+  lastReferenceImage=savedImage.reference;lastGeneratedImage=savedImage.reference;lastImagePrompt=savedImage.prompt;
+ }
+}catch(error){}
 function update(){const hasText=writing.value.trim().length>0||pendingAttachments.length>0||history.length>0;app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);writing.style.height='45px';writing.style.height=Math.max(45,Math.min(writing.scrollHeight,170))+'px';sendButton.disabled=(!writing.value.trim()&&!pendingAttachments.length)||busy}
 function renderAttachmentChips(){attachmentChips.replaceChildren();attachmentChips.hidden=!pendingAttachments.length;pendingAttachments.forEach((file,index)=>{const chip=document.createElement('div');chip.className='attachment-chip';const label=document.createElement('span');label.textContent=file.name;const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='×';remove.setAttribute('aria-label','إزالة المرفق');remove.addEventListener('click',()=>{pendingAttachments.splice(index,1);renderAttachmentChips();update()});chip.append(label,remove);attachmentChips.append(chip)})}
 async function readPickedFiles(files){const allowed=['txt','md','html','htm','css','js','mjs','json','py','csv','xml','yaml','yml','log','sql','java','c','cpp','h','sh'];for(const file of files){if(pendingAttachments.length>=3){alert('يمكن إرفاق 3 ملفات كحد أقصى في الرسالة الواحدة.');break}const ext=(file.name.split('.').pop()||'txt').toLowerCase();if(!allowed.includes(ext)){alert('المتاح حاليًا ملفات النصوص والأكواد مثل HTML وCSS وJS وTXT وJSON.');continue}if(file.size>256*1024){alert('الملف كبير جدًا. الحد الأقصى 256 كيلوبايت لكل ملف.');continue}try{const content=await file.text();const already=pendingAttachments.some(item=>item.name===file.name);if(!already)pendingAttachments.push({name:file.name,content,ext})}catch(error){alert('تعذرت قراءة الملف: '+file.name)}}renderAttachmentChips();update()}
@@ -436,44 +443,106 @@ function clashBuildSvg(scene){
  const sorted=[...objects].sort((a,b)=>a.z-b.z);
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500"><defs><linearGradient id="clashSky" x2="0" y2="1"><stop stop-color="#10283a"/><stop offset="1" stop-color="#1b3740"/></linearGradient></defs><rect width="900" height="500" fill="url(#clashSky)"/><path d="M0 405Q220 380 450 405T900 400V500H0Z" fill="#142c29"/>'+links+sorted.map(clashShape).join('')+'</svg>';
 }
-async function clashGenerateImage(prompt,reply,line){
- reply.textContent='CLASH AI يفهم الوصف ويستخرج العناصر...';
- await new Promise(r=>setTimeout(r,180));
- const scene=clashParseScene(prompt);
- reply.textContent='تم تحليل الوصف. يجري بناء خريطة العلاقات والقواعد الهندسية...';
- await new Promise(r=>setTimeout(r,180));
- const svg=clashBuildSvg(scene);
- const valid=scene.objects.length>0;
+async function clashMakeReference(dataUrl){
+ try{
+  const source=await createImageBitmap(await (await fetch(dataUrl)).blob());
+  const scale=Math.min(480/source.width,480/source.height,1);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(source.width*scale));
+  canvas.height=Math.max(1,Math.round(source.height*scale));
+  canvas.getContext('2d',{alpha:false}).drawImage(source,0,0,canvas.width,canvas.height);
+  source.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
+  if(!blob)return null;
+  return await new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);
+  });
+ }catch(error){return null}
+}
+function clashWantsImageEdit(value){
+ if(!lastReferenceImage)return false;
+ const t=clashNormalize(value);
+ const terms=['الصوره اللي فوق','الصوره السابقه','الصوره اللي فاتت','اللي فوق','اللي فاتت','خليها واقعي','واقعيه اكتر','اكثر واقعيه','اجعلها واقعيه','عدل الصوره','غير الصوره','غيرها','خليها','ضيف','اضف','احذف','شيل','كبر','صغر','زود التفاصيل','غير لون','بدل الخلفيه','make it more realistic','more realistic','edit this image','modify the image','change it'];
+ return terms.some(k=>t.includes(clashNormalize(k)));
+}
+function clashBuildImagePrompt(currentText,isEdit){
+ const prior=history.slice(-17,-1).map(m=>String(m.content||'').slice(0,500)).filter(Boolean).join('\n');
+ let prompt;
+ if(isEdit){
+  prompt='Use the supplied reference image as the source. Preserve the main subject, identity, camera angle, scene layout and all details that the user did not ask to change.\nPrevious image brief: '+lastImagePrompt+'\nRelevant conversation: '+prior+'\nRequested edit: '+currentText+'\nMake only the requested changes; keep everything else consistent.';
+ }else{
+  prompt=(prior?'Relevant conversation context (use only details that help fulfill the latest image request):\n'+prior+'\n\n':'')+'Latest image request:\n'+currentText;
+ }
+ const n=clashNormalize(prompt);
+ const stylized=/cartoon|anime|illustration|vector|watercolor|oil painting|كرتون|انمي|رسوم|رسم توضيحي|لوحه زيتيه/.test(n);
+ const realism=/واقعي|واقعيه|realistic|photoreal|صوره حقيقيه/.test(n);
+ if(!stylized||realism){
+  prompt+='\n\nVisual quality: highly photorealistic, natural physically accurate lighting, lifelike materials and surface textures, detailed but believable environment, realistic perspective, natural shadows and reflections, subtle photographic imperfections, professional real-world photography. Avoid vector shapes, flat illustration and cartoon appearance.';
+ }else{
+  prompt+='\n\nFollow the visual art style explicitly requested by the user while maintaining coherent anatomy, perspective, lighting and scene details.';
+ }
+ return prompt.slice(0,7000);
+}
+async function clashGenerateImage(prompt,reply,referenceImage,isEdit){
+ reply.textContent=isEdit?'CLASH بيراجع الصورة السابقة ويفهم التعديل...':'CLASH بيحلل سياق المحادثة وبيجهز الصورة...';
+ const response=await fetch(WORKER_URL.replace(/\/$/,'')+'/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,referenceImage:referenceImage||null})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'فشل توليد الصورة');
+ if(!data.image)throw new Error('موديل الصور لم يرجع صورة صالحة.');
+ const dataUrl='data:image/jpeg;base64,'+data.image;
+ const reference=await clashMakeReference(dataUrl);
+ if(!reference)throw new Error('تم إنشاء الصورة لكن تعذر تجهيزها كمرجع للتعديلات التالية.');
+ lastGeneratedImage=dataUrl;lastReferenceImage=reference;lastImagePrompt=prompt;
+ try{localStorage.setItem('clash_last_image',JSON.stringify({prompt:lastImagePrompt,reference:lastReferenceImage}));}catch(error){}
  reply.replaceChildren();
  const intro=document.createElement('div');intro.className='reply-paragraph';
- intro.textContent=valid?'حوّلت وصفك إلى مشهد هندسي، وطبّقت العلاقات التي تعرّف عليها CLASH AI.':'اكتشف CLASH أنك تريد صورة، لكن قاموس العناصر التجريبي لم يتعرّف على عناصر واضحة في الوصف. جرّب سيارة أو منزل أو شجرة أو شمس أو كرة.';
- reply.append(intro);
- if(valid){
-   const card=document.createElement('div');card.className='clash-image-card';
-   const head=document.createElement('div');head.className='clash-image-head';
-   const title=document.createElement('strong');title.textContent='CLASH Visual · هندسة المشهد';
-   const tag=document.createElement('span');tag.textContent='CORE 0.1';
-   head.append(title,tag);
-   const image=document.createElement('img');image.className='clash-image-art';image.alt='رسم هندسي تجريبي أنشأه CLASH AI';image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-   const meta=document.createElement('div');meta.className='clash-image-meta';
-   meta.textContent='العناصر: '+scene.objects.map(o=>o.name).join('، ')+' · العلاقات المكتشفة: '+scene.relations.length+' · نظام الإحداثيات: 900 × 500';
-   const steps=document.createElement('div');steps.className='clash-image-steps';
-   ['فهم الوصف','استخراج العناصر','خريطة العلاقات','حل هندسي','تحقق أولي'].forEach(x=>{const chip=document.createElement('span');chip.textContent=x;steps.append(chip)});
-   const actions=document.createElement('div');actions.className='clash-image-actions';
-   const download=document.createElement('button');download.type='button';download.textContent='تحميل الصورة SVG';download.addEventListener('click',()=>{const blob=new Blob([svg],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='clash-ai-image.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)});
-   actions.append(download);card.append(head,image,meta,steps,actions);reply.append(card);
- }
- const note=document.createElement('p');note.className='reply-paragraph';note.style.color='#a8b7c2';note.style.fontSize='12px';
- note.textContent='هذه نسخة تجريبية تعتمد على قواعد هندسية وأشكال SVG ثابتة؛ ليست بعدُ مولّد صور واقعية مدرّبًا. الخطوة التالية هي تطوير فهم اللغة، ثم محرك أشكال وتفاصيل أكثر تقدمًا.';
- reply.append(note);
- return valid?'تم إنشاء مخطط هندسي تجريبي لعناصر المشهد.':'تعذر استخراج عناصر مدعومة من الوصف.';
+ intro.textContent=isEdit?'تم تعديل الصورة السابقة باستخدامها كمرجع.':'تم إنشاء صورة جديدة بموديل مخصص لتوليد الصور.';
+ const card=document.createElement('div');card.className='clash-image-card';
+ const head=document.createElement('div');head.className='clash-image-head';
+ const title=document.createElement('strong');title.textContent='CLASH Visual · FLUX.2';
+ const tag=document.createElement('span');tag.textContent=isEdit?'IMAGE EDIT':'PHOTOREAL';head.append(title,tag);
+ const image=document.createElement('img');image.className='clash-image-art';image.alt='صورة أنشأها CLASH AI';image.src=dataUrl;
+ const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='توليد صور واقعية · اطلب تعديل الصورة برسالة جديدة في نفس المحادثة.';
+ const steps=document.createElement('div');steps.className='clash-image-steps';
+ ['فهم سياق المحادثة','تحليل الطلب','توليد الصورة','مراجعة التعديل'].forEach(x=>{const chip=document.createElement('span');chip.textContent=x;steps.append(chip)});
+ const actions=document.createElement('div');actions.className='clash-image-actions';
+ const download=document.createElement('button');download.type='button';download.textContent='تحميل الصورة';
+ download.addEventListener('click',()=>{const a=document.createElement('a');a.href=dataUrl;a.download='clash-ai-image.jpg';a.click()});
+ actions.append(download);card.append(head,image,meta,steps,actions);reply.append(intro,card);
+ return isEdit?'تم تعديل الصورة السابقة بنجاح.':'تم إنشاء الصورة بنجاح.';
 }
-
-async function send(){const text=writing.value.trim();if((!text&&!pendingAttachments.length)||busy)return;
-const files=pendingAttachments.slice();const displayText=[text,files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
-const attachmentText=files.map(file=>'\n\n[محتوى الملف المرفق: '+file.name+']\n```'+file.ext+'\n'+file.content.slice(0,2600)+(file.content.length>2600?'\n[ملاحظة: تم اختصار بقية الملف لتناسب حد الإرسال.]':'')+'\n```').join('');
-const requestText=(text||'من فضلك راجع الملفات المرفقة.')+attachmentText;
-writing.value='';pendingAttachments=[];renderAttachmentChips();update();addLine('user',displayText);if(!files.length&&clashWantsImage(text)){history.push({role:'user',content:text});busy=true;update();const imageReply=addLine('ai','جارٍ تجهيز الصورة...');try{const resultText=await clashGenerateImage(text,imageReply,imageReply.parentElement);history.push({role:'assistant',content:resultText})}catch(error){imageReply.textContent='تعذر إنشاء المخطط: '+error.message}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}return;}history.push({role:'user',content:requestText});update();busy=true;update();const reply=addLine('ai','جاري التفكير...');try{if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');const response=await fetch(WORKER_URL.replace(/\/$/, '')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');history.push({role:'assistant',content:data.reply||''})}catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99'}finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight}}
+async function send(){
+ const text=writing.value.trim();
+ if((!text&&!pendingAttachments.length)||busy)return;
+ const files=pendingAttachments.slice();
+ const displayText=[text,files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
+ const attachmentText=files.map(file=>'\n\n[محتوى الملف المرفق: '+file.name+']\n```'+file.ext+'\n'+file.content.slice(0,2600)+(file.content.length>2600?'\n[ملاحظة: تم اختصار بقية الملف لتناسب حد الإرسال.]':'')+'\n```').join('');
+ const requestText=(text||'من فضلك راجع الملفات المرفقة.')+attachmentText;
+ writing.value='';pendingAttachments=[];renderAttachmentChips();update();
+ addLine('user',displayText);history.push({role:'user',content:requestText});
+ const imageEdit=!files.length&&clashWantsImageEdit(text);
+ const makeImage=!files.length&&(clashWantsImage(text)||imageEdit);
+ if(makeImage){
+  const imagePrompt=clashBuildImagePrompt(text,imageEdit);
+  const reference=imageEdit?lastReferenceImage:null;
+  busy=true;update();
+  const imageReply=addLine('ai','جارٍ تجهيز الصورة...');
+  try{const resultText=await clashGenerateImage(imagePrompt,imageReply,reference,imageEdit);history.push({role:'assistant',content:resultText});}
+  catch(error){imageReply.textContent='تعذر إنشاء الصورة: '+error.message;imageReply.style.color='#d99';history.push({role:'assistant',content:'تعذر إنشاء الصورة: '+error.message});}
+  finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
+  return;
+ }
+ update();busy=true;update();
+ const reply=addLine('ai','جاري التفكير...');
+ try{
+  if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');
+  const response=await fetch(WORKER_URL.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
+  renderAssistantReply(reply,data.reply||'لم يصل رد');addAssistantCopy(reply.parentElement,data.reply||'لم يصل رد');
+  history.push({role:'assistant',content:data.reply||''});
+ }catch(error){reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99';}
+ finally{busy=false;update();writing.focus();conversation.scrollTop=conversation.scrollHeight;}
+}
 sendButton.addEventListener('click',send);writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
 attachButton.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',event=>{readPickedFiles([...event.target.files]);fileInput.value=''});
