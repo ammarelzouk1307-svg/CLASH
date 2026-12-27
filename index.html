@@ -779,7 +779,7 @@ function closeProjectCreate(){
 }
 function handleWorkspaceEditorInput(){
  workspaceSource=workspaceEditor.value;
- workspaceLanguage=guessCodeLanguage(workspaceSource,workspaceLanguage);
+ workspaceLanguage=guessCodeLanguage(workspaceSource,'');
  workspaceLanguageLabel.textContent=workspaceLanguage.toUpperCase();
  workspaceFileName.textContent='main.'+workspaceFileExtension(workspaceLanguage);
  workspaceSaveState.textContent='جاري الحفظ...';updateWorkspaceMobileButton();
@@ -1137,7 +1137,7 @@ function detectBareCodeBlock(text){
   return null;
 }
 function appendCodeCard(target,source,language){
-  setWorkspaceCode(source,language);
+  setWorkspaceCode(source,language);setWorkspaceTab('code');
   const card=document.createElement('div');card.className='code-card';
   const head=document.createElement('div');head.className='code-head';
   const label=document.createElement('span');label.className='code-lang';label.textContent=language||'code';
@@ -1601,7 +1601,7 @@ async function send(){
  const displayText=[text||(selectedImage?'📷 '+selectedImage.name:''),files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
  const attachmentText=files.map(file=>'\n\n[محتوى الملف المرفق: '+file.name+']\n'+file.content.slice(0,2600)).join('');
  const wantsWorkspaceEdit=/عدل|تعديل|غير|غيّر|صلح|أصلح|طور|طوّر|أضف|ضيف|احذف|شيل|كمل|اكتب الكود|في المشروع|edit|modify|fix|update|change|add|remove|rewrite|refactor/i.test(text);
- const workspaceContext=workspaceSource.trim()&&wantsWorkspaceEdit?'\n\n[الكود الحالي في مساحة المشروع؛ عدّل عليه وأعد الكود الكامل بعد التعديل]:\n'+workspaceSource.slice(0,14000):'';
+ const workspaceContext=workspaceSource.trim()&&(currentProjectId||wantsWorkspaceEdit)?'\n\n[الكود الحالي في مساحة المشروع؛ عدّل عليه وأعد الكود الكامل بعد التعديل]:\n'+workspaceSource.slice(0,14000):'';
  const requestText=question+attachmentText+workspaceContext;
  writing.value='';pendingAttachments=[];imageAttachment=null;renderAttachmentChips();update();
  const userBubble=addLine('user',displayText);
