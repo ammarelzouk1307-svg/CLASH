@@ -530,7 +530,7 @@ function openChatDrawer(){
 function openSavedConversation(id){
  if(busy)return;
  const chat=chats.find(item=>item.id===id);if(!chat)return;
- currentChatId=chat.id;history=Array.isArray(chat.history)?chat.history.slice():[];titleResolvedForCurrent=chat.titleMode!=='pending';titleRequestInFlight=false;
+ currentChatId=chat.id;history=Array.isArray(chat.history)?chat.history.slice():[];titleResolvedForCurrent=chat.titleMode!=='pending';titleRequestInFlight=false;editingChatId=null;pendingDeleteChatId=null;actionChatId=null;
  conversation.innerHTML=chat.html||'';
  if(!chat.html)renderSavedHistoryFallback(history);
  lastPhotoFile=null;imageAttachment=null;pendingAttachments=[];renderAttachmentChips();
@@ -540,7 +540,7 @@ function openSavedConversation(id){
 }
 function startNewConversation(){
  if(busy)return;
- history=[];currentChatId=null;titleResolvedForCurrent=false;titleRequestInFlight=false;lastPhotoFile=null;imageAttachment=null;pendingAttachments=[];
+ history=[];currentChatId=null;titleResolvedForCurrent=false;titleRequestInFlight=false;editingChatId=null;pendingDeleteChatId=null;actionChatId=null;lastPhotoFile=null;imageAttachment=null;pendingAttachments=[];
  if(photoThumbUrl){URL.revokeObjectURL(photoThumbUrl);photoThumbUrl=null}
  displayedImageFile=null;photoAttachmentThumb.removeAttribute('src');photoAttachmentName.textContent='صورة';
  writing.value='';conversation.replaceChildren();renderAttachmentChips();closeChatDrawer();update();
