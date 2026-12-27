@@ -2278,8 +2278,8 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
  if(!submit.ok||!submitted.requestId)throw new Error(submitted.error||'خدمة إنشاء الصور غير متاحة حاليًا.');
  const requestId=String(submitted.requestId);
  let result=null;
- for(let attempt=0;attempt<180;attempt++){
-  await new Promise(resolve=>setTimeout(resolve,3000));
+ for(let attempt=0;attempt<30;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,2000));
   const checkResponse=await fetch(base+'/scene-status?id='+encodeURIComponent(requestId),{cache:'no-store'});
   const check=await checkResponse.json().catch(()=>({}));
   if(!checkResponse.ok)throw new Error(check.error||'تعذر متابعة إنشاء الصورة.');
@@ -2287,9 +2287,9 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
   if(check.faulted)throw new Error(check.error||'تعذر إكمال إنشاء الصورة.');
   const seconds=Number(check.waitTime||0);
   const queue=Number(check.queuePosition||0);
-  setStatus('جاري إنشاء صورتك الواقعية... '+(queue>0?'ترتيب الانتظار: '+queue:seconds>0?'الوقت المتوقع: '+Math.ceil(seconds)+' ثانية':'يتم تجهيز الصورة الآن')+' · '+Math.min(attempt+1,180)+'/180');
+  setStatus('جاري إنشاء صورتك الواقعية... '+(queue>0?'ترتيب الانتظار: '+queue:seconds>0?'الوقت المتوقع: '+Math.ceil(seconds)+' ثانية':'يتم تجهيز الصورة الآن')+' · '+Math.min(attempt+1,30)+'/30');
  }
- if(!result)throw new Error('الطلب أخذ وقتًا أطول من المتوقع بسبب ضغط الخدمة. جرّب مرة أخرى بعد قليل.');
+ if(!result)throw new Error('لم تكتمل الصورة خلال دقيقة. الخدمة المجانية مزدحمة؛ جرّب لاحقًا.');
  lastSceneData={type:'photorealistic',imageUrl:result.imageUrl,prompt:String(prompt||'')};
  try{localStorage.setItem('clash_last_photo_scene_v1',JSON.stringify(lastSceneData));}catch(error){}
  if(!options.append)reply.replaceChildren();
