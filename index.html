@@ -141,7 +141,7 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .chat-delete:hover{background:#382326;border-color:#69383e;color:#ffc3c8}
 .chat-rename svg,.chat-delete svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .chat-edit-inline{display:flex;align-items:center;gap:6px;padding:2px 3px 4px}
-.chat-edit-input{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid #565656;border-radius:9px;outline:none;background:#090909;color:#f5f5f5;font:12px inherit}
+.chat-edit-input{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid #565656;border-radius:9px;outline:none;background:#090909;color:#f5f5f5;font:12px/1.4 Inter,\"Segoe UI\",Arial,sans-serif}
 .chat-edit-input:focus{border-color:#aaa;box-shadow:0 0 0 2px #ffffff12}
 .chat-edit-save,.chat-edit-cancel{width:34px;height:34px;display:grid;place-items:center;border:1px solid #3d3d3d;border-radius:9px;background:#252525;color:#ddd;cursor:pointer}
 .chat-edit-save{background:#ececec;color:#101010;border-color:#eee}
@@ -426,7 +426,15 @@ function persistCurrentConversation(){
 function pushHistory(entry,options={}){
  history.push(entry);
  persistCurrentConversation();
- if(entry.role==='assistant'&&!options.skipAiTitle&&history.filter(item=>item.role==='assistant').length===1){
+ if(entry.role==='assistant'&&options.skipAiTitle&&!titleResolvedForCurrent){
+  titleResolvedForCurrent=true;
+  const localChat=chats.find(item=>item.id===currentChatId);
+  if(localChat&&localChat.titleMode==='pending'){
+   localChat.title='محادثة حول صورة';localChat.titleMode='local';
+   try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chats))}catch(error){}
+   renderChatList();
+  }
+ }else if(entry.role==='assistant'&&!titleResolvedForCurrent){
   generateAIConversationTitle();
  }
 }
@@ -492,6 +500,7 @@ async function generateAIConversationTitle(){
   // Keep the neutral title when title generation is unavailable; do not replace it with the first user message.
  }finally{
   titleRequestInFlight=false;renderChatList();
+  if(currentChatId&&currentChatId!==chatId&&!titleResolvedForCurrent)generateAIConversationTitle();
  }
 }
 function closeChatDrawer(){
@@ -506,7 +515,7 @@ function openChatDrawer(){
 function openSavedConversation(id){
  if(busy)return;
  const chat=chats.find(item=>item.id===id);if(!chat)return;
- currentChatId=chat.id;history=Array.isArray(chat.history)?chat.history.slice():[];
+ currentChatId=chat.id;history=Array.isArray(chat.history)?chat.history.slice():[];titleResolvedForCurrent=chat.titleMode!=='pending';titleRequestInFlight=false;
  conversation.innerHTML=chat.html||'';
  if(!chat.html)renderSavedHistoryFallback(history);
  lastPhotoFile=null;imageAttachment=null;pendingAttachments=[];renderAttachmentChips();
