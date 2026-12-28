@@ -2272,38 +2272,24 @@ async function exportVectorPng(svgCode){
 async function clashGenerateImage(prompt,reply,isEdit,options={}){
  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
  const setStatus=(message)=>{reply.textContent=message;};
- setStatus(options.append?'جارٍ إرسال طلب الصورة '+(options.index||2)+'...':'جارٍ إرسال طلب إنشاء الصورة...');
+ setStatus(options.append?'جارٍ تجهيز الصورة '+(options.index||2)+'...':'جارٍ توليد الصورة الواقعية...');
  const submit=await fetch(base+'/scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(prompt||'').slice(0,2400),isEdit:!!isEdit,previousImageUrl:lastSceneData?.imageUrl||''})});
  const submitted=await submit.json().catch(()=>({}));
- if(!submit.ok||!submitted.requestId)throw new Error(submitted.error||'خدمة إنشاء الصور غير متاحة حاليًا.');
- const requestId=String(submitted.requestId);
- let result=null;
- for(let attempt=0;attempt<30;attempt++){
-  await new Promise(resolve=>setTimeout(resolve,2000));
-  const checkResponse=await fetch(base+'/scene-status?id='+encodeURIComponent(requestId),{cache:'no-store'});
-  const check=await checkResponse.json().catch(()=>({}));
-  if(!checkResponse.ok)throw new Error(check.error||'تعذر متابعة إنشاء الصورة.');
-  if(check.done&&check.imageUrl){result=check;break;}
-  if(check.faulted)throw new Error(check.error||'تعذر إكمال إنشاء الصورة.');
-  const seconds=Number(check.waitTime||0);
-  const queue=Number(check.queuePosition||0);
-  setStatus('جاري إنشاء صورتك الواقعية... '+(queue>0?'ترتيب الانتظار: '+queue:seconds>0?'الوقت المتوقع: '+Math.ceil(seconds)+' ثانية':'يتم تجهيز الصورة الآن')+' · '+Math.min(attempt+1,30)+'/30');
- }
- if(!result)throw new Error('لم تكتمل الصورة خلال دقيقة. الخدمة المجانية مزدحمة؛ جرّب لاحقًا.');
+ if(!submit.ok||!submitted.imageUrl)throw new Error(submitted.error||'خدمة إنشاء الصور غير متاحة حاليًا.');
+ const result={imageUrl:String(submitted.imageUrl),model:String(submitted.model||'FLUX.2 Klein 4B')};
  lastSceneData={type:'photorealistic',imageUrl:result.imageUrl,prompt:String(prompt||'')};
  try{localStorage.setItem('clash_last_photo_scene_v1',JSON.stringify(lastSceneData));}catch(error){}
  if(!options.append)reply.replaceChildren();
  if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم إنشاء نسخة معدّلة من الصورة.':'تم إنشاء الصورة الواقعية بنجاح.';reply.append(intro);}
  const card=document.createElement('div');card.className='clash-image-card';
  const head=document.createElement('div');head.className='clash-image-head';
- const title=document.createElement('strong');title.textContent=String(prompt||'صورة جديدة').replace(/\s+/g,' ').slice(0,58)||'صورة جديدة';
+ const title=document.createElement('strong');title.textContent=String(prompt||'صورة جديدة').replace(/\\s+/g,' ').slice(0,58)||'صورة جديدة';
  const tag=document.createElement('span');tag.textContent='CLASH IMAGE';head.append(title,tag);
  const image=document.createElement('img');image.className='clash-image-art';image.alt='صورة واقعية أنشأها CLASH';image.loading='eager';image.src=result.imageUrl;
- image.addEventListener('error',()=>{meta.textContent='الصورة اتولدت لكن رابط العرض انتهت صلاحيته. جرّب إنشاءها مرة أخرى.';});
- const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='الصورة جاهزة. يمكنك تكبيرها أو تحميلها. الخدمة تعتمد على شبكة متطوعين وقد تشارك الطلبات؛ تجنب إدخال أي معلومات شخصية أو خاصة.';
+ const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='الصورة جاهزة. يمكنك تكبيرها أو تحميلها. تم التوليد عبر Cloudflare Workers AI.';
  const actions=document.createElement('div');actions.className='clash-image-actions';
  const download=document.createElement('button');download.type='button';download.textContent='تحميل الصورة';
- download.addEventListener('click',async()=>{download.disabled=true;download.textContent='جارٍ التحميل...';try{const response=await fetch(base+'/scene-image?url='+encodeURIComponent(result.imageUrl));if(!response.ok)throw new Error('تعذر تنزيل الصورة');const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download='CLASH-realistic-image.webp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),2000);}catch(error){window.open(result.imageUrl,'_blank','noopener');}finally{download.disabled=false;download.textContent='تحميل الصورة';}});
+ download.addEventListener('click',async()=>{download.disabled=true;download.textContent='جارٍ التحميل...';try{const response=await fetch(result.imageUrl);if(!response.ok)throw new Error('تعذر تنزيل الصورة');const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download='CLASH-realistic-image.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),2000);}catch(error){meta.textContent='تعذر تنزيل الصورة. اضغط مطولًا على الصورة واختر حفظ الصورة.';}finally{download.disabled=false;download.textContent='تحميل الصورة';}});
  actions.append(download);card.append(head,image,meta,actions);reply.append(card);
  return isEdit?'تم إنشاء نسخة معدّلة من الصورة.':'تم إنشاء الصورة الواقعية.';
 }
