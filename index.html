@@ -857,7 +857,7 @@ try{
  }
 }catch(error){}
 const CLASH_ARCHIVE_DB_NAME='clash_local_archive_v2';
-let clashArchiveDatabasePromise=null,clashArchivedArtifactsCache={};
+let clashArchiveDatabasePromise=null,clashArchivedArtifactsCache={},clashArchivePendingWrites=new Set(),clashArchiveLastError='';
 function clashOpenArchiveDatabase(){
  if(!('indexedDB'in window))return Promise.reject(new Error('IndexedDB غير متاح'));
  if(clashArchiveDatabasePromise)return clashArchiveDatabasePromise;
@@ -876,10 +876,30 @@ function clashOpenArchiveDatabase(){
  return clashArchiveDatabasePromise;
 }
 function clashArchiveWrite(storeName,id,data){
- return clashOpenArchiveDatabase().then(db=>new Promise((resolve,reject)=>{
+ const operation=clashOpenArchiveDatabase().then(db=>new Promise((resolve,reject)=>{
   const tx=db.transaction(storeName,'readwrite');tx.objectStore(storeName).put({id:String(id),data,updatedAt:Date.now()});
-  tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('تعذر حفظ الأرشيف'));tx.onabort=()=>reject(tx.error||new Error('تم إيقاف الحفظ'));
+  tx.oncomplete=()=>{clashArchiveLastError='';resolve(true)};
+  tx.onerror=()=>reject(tx.error||new Error('تعذر حفظ الأرشيف'));
+  tx.onabort=()=>reject(tx.error||new Error('تم إيقاف الحفظ'));
  }));
+ clashArchivePendingWrites.add(operation);
+ operation.then(()=>clashArchivePendingWrites.delete(operation),error=>{
+  clashArchiveLastError=String(error?.message||'تعذر حفظ الأرشيف');
+  clashArchivePendingWrites.delete(operation);
+ });
+ return operation;
+}
+async function clashFlushArchiveWrites(){
+ const pending=[...clashArchivePendingWrites];
+ if(pending.length)await Promise.allSettled(pending);
+}
+async function clashRequestPersistentStorage(){
+ try{
+  if(!navigator.storage?.persist)return false;
+  const granted=await navigator.storage.persist();
+  try{localStorage.setItem('clash_archive_persistence_v1',granted?'granted':'not-granted')}catch(error){}
+  return granted;
+ }catch(error){return false}
 }
 function clashArchiveRead(storeName,id){
  return clashOpenArchiveDatabase().then(db=>new Promise((resolve,reject)=>{
@@ -1094,7 +1114,7 @@ function loadWorkspaceForCurrentContext(){
 function createProject(name){
  if(busy)return false;
  const clean=String(name||'').trim().slice(0,48);if(!clean)return false;
- flushWorkspaceSave();
+ flushWorkspaceSave();if(history.length)persistCurrentConversation();
  const project={id:'project-'+makeChatId(),name:clean,createdAt:Date.now(),updatedAt:Date.now()};
  projects=[project,...projects].slice(0,40);currentProjectId=project.id;persistProjects();
  workspaceSource='';workspaceLanguage='html';setWorkspaceCode('','html',true);
@@ -1103,7 +1123,7 @@ function createProject(name){
 function activateProject(id){
  if(busy)return;
  const project=projects.find(p=>p.id===id);if(!project)return;
- flushWorkspaceSave();
+ flushWorkspaceSave();if(history.length)persistCurrentConversation();
  currentProjectId=project.id;persistProjects();persistLastLocation();
  const latest=chats.filter(chat=>chat.projectId===project.id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
  closeChatDrawer();
@@ -1294,7 +1314,8 @@ function persistCurrentConversation(){
   html:snapshot,scrollTop:Math.max(0,Math.round(conversation.scrollTop||0)),updatedAt:Date.now()
  };
  chats=[record,...chats.filter(item=>item.id!==currentChatId)];
- clashArchiveWrite('chats',record.id,record).catch(()=>{});
+ const archiveSave=clashArchiveWrite('chats',record.id,record);
+ archiveSave.catch(()=>{});
  try{
   localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chats));
   localStorage.setItem(CURRENT_CHAT_KEY,currentChatId);
@@ -1307,6 +1328,7 @@ function persistCurrentConversation(){
  }
  persistLastLocation();
  renderChatList();
+ return archiveSave;
 }
 function pushHistory(entry,options={}){
  history.push(entry);
@@ -1407,6 +1429,7 @@ function openChatDrawer(){
 }
 function openSavedConversation(id,skipWorkspaceFlush=false){
  if(busy)return;
+ if(history.length)persistCurrentConversation();
  if(!skipWorkspaceFlush)flushWorkspaceSave();
  if(voiceMode||voiceOutputIsActive())closeVoiceMode();
  if(voiceMode)closeVoiceMode();
@@ -1436,6 +1459,7 @@ function exitProjectToChats(){
 }
 function startNewConversation(skipWorkspaceFlush=false){
  if(busy)return;
+ if(history.length)persistCurrentConversation();
  if(!skipWorkspaceFlush)flushWorkspaceSave();
  if(voiceMode||voiceOutputIsActive())closeVoiceMode();
  if(voiceMode)closeVoiceMode();
@@ -1518,8 +1542,8 @@ newChatButton.addEventListener('click',startRegularConversation);
 newProjectChatButton.addEventListener('click',()=>startNewConversation());
 exitProjectButton.addEventListener('click',exitProjectToChats);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&chatDrawer.classList.contains('open'))closeChatDrawer()});
-window.addEventListener('pagehide',persistCurrentConversation);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistCurrentConversation()});
+window.addEventListener('pagehide',()=>{if(history.length)persistCurrentConversation();clashFlushArchiveWrites()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(history.length)persistCurrentConversation();clashFlushArchiveWrites()}});
 conversation.addEventListener("scroll",()=>{
  refreshScrollBottomButton();
  if(!currentChatId)return;
@@ -2939,7 +2963,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   if(displayReply)addAssistantCopy(reply.parentElement,displayReply);
   pushHistory({role:'assistant',content:historyReply});
   if(!textEditorMode&&!artifacts.some(item=>item.type==='audio')&&String(displayReply||'').trim()){if(voiceMode)voiceShouldSpeak=true;speakClashReply(displayReply)}
- }catch(error){if(error&&error.name==='AbortError'){reply.textContent='تم إيقاف الرد.';reply.style.color='';}else{reply.textContent='تعذر الرد: '+error.message;reply.style.color='#d99';}}
+ }catch(error){const failureMessage=error&&error.name==='AbortError'?'تم إيقاف الرد.':'تعذر الرد: '+String(error?.message||error);reply.textContent=failureMessage;reply.style.color=error&&error.name==='AbortError'?'':'#d99';pushHistory({role:'assistant',content:failureMessage});}
  finally{activeRequestController=null;busy=false;update();if(!voiceMode)writing.focus();conversation.scrollTop=conversation.scrollHeight;}
 }
 sendButton.addEventListener('click',handleSendButton);
@@ -3001,7 +3025,7 @@ workspaceMobileCancel.addEventListener('click',()=>{workspaceMobileMenu.classLis
 workspaceMobileMenu.addEventListener('click',event=>{if(event.target===workspaceMobileMenu){workspaceMobileMenu.classList.remove('open');workspaceMobileMenu.setAttribute('aria-hidden','true')}});
 workspaceMobileMenu.querySelectorAll('[data-workspace-choice]').forEach(button=>button.addEventListener('click',()=>{setWorkspaceTab(button.dataset.workspaceChoice,true);workspaceMobileMenu.setAttribute('aria-hidden','true')}));
 workspacePanelClose.addEventListener('click',closeWorkspaceMobile);
-initializeProjects().then(()=>initializeChatManager()).then(()=>{updateWorkspaceMobileButton();update()}).catch(()=>{});
+initializeProjects().then(()=>initializeChatManager()).then(()=>{clashRequestPersistentStorage();updateWorkspaceMobileButton();update()}).catch(()=>{});
 updateWorkspaceMobileButton();
 update();
 </script>
