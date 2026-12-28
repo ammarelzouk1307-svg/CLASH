@@ -604,6 +604,8 @@ body.show-scroll-bottom .scroll-bottom-button{opacity:1;visibility:visible;point
 
 .pdf-choice-prompt{width:100%;padding:14px!important;border:1px solid #383838!important;border-radius:15px!important;background:linear-gradient(145deg,#191919,#101010)!important;box-shadow:0 12px 32px #0005}
 .pdf-choice-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.pdf-style-choice-label{display:block;margin-top:14px;color:#c5c5c5;font-size:11px;font-weight:700}
+.pdf-style-choice-select{display:block;width:100%;min-height:42px;margin-top:7px;padding:8px 11px;border:1px solid #454545;border-radius:10px;background:#171717;color:#f4f4f4;font:12px Arial,"Segoe UI",sans-serif;outline:none}
 .pdf-choice-btn{min-height:40px;flex:1 1 145px;padding:0 13px;border:1px solid #484848;border-radius:11px;background:#242424;color:#eee;font:600 12px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
 .pdf-choice-btn:hover:not(:disabled){transform:translateY(-1px);background:#333;border-color:#777}
 .pdf-choice-btn.primary{background:linear-gradient(145deg,#ededed,#c9c9c9);border-color:#eee;color:#111}
@@ -1973,6 +1975,8 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
  if(designName==='cards')page.querySelectorAll('main p').forEach(p=>{p.style.padding='10px 13px';p.style.margin='10px 0';p.style.border='1px solid #ececf3';p.style.borderRadius='10px';p.style.background='#fcfcff'});
  if(designName==='editorial')page.querySelectorAll('main h2').forEach(h=>{h.style.paddingBottom='8px';h.style.borderRight='0';h.style.borderBottom='2px solid '+theme.accent});
  if(designName==='minimal'){page.querySelectorAll('main h2').forEach(h=>{h.style.borderRight='0';h.style.borderBottom='1px solid '+theme.soft;h.style.paddingBottom='7px'});page.querySelectorAll('main blockquote').forEach(node=>{node.style.background='#fafafa'})}
+ if(designName==='table'){page.querySelectorAll('main table').forEach(table=>{table.style.fontSize='14px';table.style.border='2px solid '+theme.accent});page.querySelectorAll('main h2').forEach(h=>{h.style.background=theme.soft;h.style.padding='10px';h.style.borderRadius='8px'})}
+ if(designName==='academic'){page.querySelectorAll('main h1,main h2,main h3').forEach(h=>{h.style.fontFamily='Georgia,Arial,sans-serif';h.style.letterSpacing='.1px'});page.querySelectorAll('main p').forEach(p=>{p.style.textAlign='justify';p.style.margin='11px 0'})}
  document.body.append(page);
  try{
   if(document.fonts?.ready)await document.fonts.ready;
@@ -2714,7 +2718,7 @@ function buildCrossChatContext(question){
  }
  return output.slice(0,7800);
 }
-async function send(artifactChoice='',reusedUserBubble=null){
+async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'){
  const text=writing.value.trim();
  if((!text&&!pendingAttachments.length&&!imageAttachment)||busy)return;
  const files=pendingAttachments.slice(),selectedImage=imageAttachment;
@@ -2732,18 +2736,21 @@ async function send(artifactChoice='',reusedUserBubble=null){
   choiceBubble.classList.add('pdf-choice-prompt');
   const choiceActions=document.createElement('div');choiceActions.className='pdf-choice-actions';
   const codeChoice=document.createElement('button');codeChoice.type='button';codeChoice.className='pdf-choice-btn';codeChoice.textContent='عرض الكلام داخل كود';
-  const pdfChoice=document.createElement('button');pdfChoice.type='button';pdfChoice.className='pdf-choice-btn primary';pdfChoice.textContent='تحويل إلى PDF';
+  const styleLabel=document.createElement('label');styleLabel.className='pdf-style-choice-label';styleLabel.textContent='اختار شكل المستند';
+  const styleSelect=document.createElement('select');styleSelect.className='pdf-style-choice-select';styleSelect.setAttribute('aria-label','شكل مستند PDF');
+  [['auto','اختيار تلقائي — شكل مختلف كل مرة'],['report','تقرير بعناوين واضحة'],['table','جدول منظم'],['editorial','مقال تحريري أنيق'],['cards','بطاقات ومربعات'],['academic','تقرير أكاديمي'],['minimal','بسيط وهادئ']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;styleSelect.append(option)});
+  const pdfChoice=document.createElement('button');pdfChoice.type='button';pdfChoice.className='pdf-choice-btn primary';pdfChoice.textContent='إنشاء المستند';
   let picked=false;
   const choose=(mode)=>{
-   if(picked)return;picked=true;codeChoice.disabled=true;pdfChoice.disabled=true;
+   if(picked)return;picked=true;codeChoice.disabled=true;pdfChoice.disabled=true;styleSelect.disabled=true;
    writing.disabled=false;attachButton.disabled=false;sendButton.disabled=false;
    writing.value=savedText;pendingAttachments=savedFiles;imageAttachment=savedImage;renderAttachmentChips();update();
    pushHistory({role:'assistant',content:mode==='code'?'اختار المستخدم عرض نص المستند داخل صندوق كود.':'اختار المستخدم تجهيز المستند كملف PDF.'},{skipAiTitle:true});
-   send(mode,choiceUserBubble);
+   send(mode,choiceUserBubble,styleSelect.value||'auto');
   };
   codeChoice.addEventListener('click',()=>choose('code'));
   pdfChoice.addEventListener('click',()=>choose('pdf'));
-  choiceActions.append(codeChoice,pdfChoice);choiceBubble.append(choiceActions);
+  choiceActions.append(codeChoice,pdfChoice);choiceBubble.append(styleLabel,styleSelect,choiceActions);
   return;
  }
 
@@ -2831,9 +2838,10 @@ async function send(artifactChoice='',reusedUserBubble=null){
    searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
    reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
   }
-  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice}),signal:activeRequestController.signal});
+  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
+  artifacts.forEach(item=>{if(item.type==='pdf'){item.design=artifactStyle||'auto';item.theme='auto'}});
   const fencedProjectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
   const bareProjectCode=currentProjectId&&!artifacts.length&&!fencedProjectCode?detectBareCodeBlock(rawReply):null;
   const projectCode=fencedProjectCode||(bareProjectCode?{...bareProjectCode,summary:''}:null);
