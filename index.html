@@ -1863,7 +1863,7 @@ function appendClashArtifactCard(target,item,options={}){
   if(isPDF){
    const themeRow=document.createElement('label');themeRow.className='clash-artifact-theme-row';themeRow.append(document.createTextNode('ألوان المستند'));
    const theme=document.createElement('select');theme.className='clash-artifact-theme';theme.setAttribute('aria-label','ألوان المستند');
-   [['auto','ألوان متنوعة تلقائيًا'],['violet','بنفسجي ملكي'],['blue','أزرق احترافي'],['emerald','أخضر أنيق'],['gold','ذهبي فاخر']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;theme.append(option)});
+   [['auto','ألوان متنوعة تلقائيًا'],['violet','بنفسجي ملكي'],['blue','أزرق احترافي'],['emerald','أخضر أنيق'],['gold','ذهبي فاخر'],['blueNight','أزرق داكن وكتابة بيضاء'],['midnight','أسود أنيق وكتابة بيضاء']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;theme.append(option)});
    theme.value=item.theme||'auto';themeRow.append(theme);card.append(themeRow);
    const styleRow=document.createElement('div');styleRow.className='clash-artifact-style-grid';
    const sizeLabel=document.createElement('label');sizeLabel.className='clash-artifact-style-field';sizeLabel.append(document.createTextNode('حجم الخط'));
@@ -3092,8 +3092,8 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
   const pdfRequestStyle=String(text||'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
-  const pdfWantsBlueWhite=/(ازرق|زرقاء|ازرق|blue)/.test(pdfRequestStyle)&&/(ابيض|بيضاء|white)/.test(pdfRequestStyle);
-  const pdfTheme=pdfWantsBlueWhite?'blueNight':/(اسود|سوداء|داكن|غامق|black|dark)/.test(pdfRequestStyle)?'midnight':/(ازرق|زرقاء|blue)/.test(pdfRequestStyle)?'blue':/(اخضر|خضراء|emerald|green)/.test(pdfRequestStyle)?'emerald':/(ذهبي|ذهبيه|دهبي|gold)/.test(pdfRequestStyle)?'gold':/(بنفسجي|موف|purple|violet)/.test(pdfRequestStyle)?'violet':'auto';
+  const pdfWantsBlueWhite=/(ازرق|زرقاء|زرقه|زرقة|كحلي|سماوي|blue)/.test(pdfRequestStyle)&&/(ابيض|بيضاء|بيضا|white)/.test(pdfRequestStyle);
+  const pdfTheme=pdfWantsBlueWhite?'blueNight':/(اسود|سوداء|سودا|داكن|غامق|black|dark)/.test(pdfRequestStyle)?'midnight':/(ازرق|زرقاء|زرقه|زرقة|كحلي|سماوي|blue)/.test(pdfRequestStyle)?'blue':/(اخضر|خضراء|خضرا|emerald|green)/.test(pdfRequestStyle)?'emerald':/(ذهبي|ذهبيه|دهبي|gold)/.test(pdfRequestStyle)?'gold':/(بنفسجي|موف|purple|violet)/.test(pdfRequestStyle)?'violet':'auto';
   const pdfDesign=/(جدول|مقارن|احصائ|بيانات)/.test(pdfRequestStyle)?'table':/(سيره ذاتيه|cv|resume|مجله|مقال|قصه|روايه)/.test(pdfRequestStyle)?'editorial':/(بطاقات|كروت|خطه|نقاط|خطوات)/.test(pdfRequestStyle)?'cards':/(بحث|مدرسي|جامعي|اكاديمي|دراسه)/.test(pdfRequestStyle)?'academic':/(تقرير|رسمي|اعمال|business)/.test(pdfRequestStyle)?'report':artifactStyle||'auto';
   artifacts.forEach(item=>{if(item.type==='pdf'){item.design=pdfDesign;item.theme=pdfTheme}});
   const fencedProjectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
