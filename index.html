@@ -2610,7 +2610,7 @@ function isVoiceStopCommand(value){
  if(exact.has(command))return true;
  const commandPattern=/^(اسكت|اسكتي|اسكتوا|سكوت|اقف|اقفي|قف|وقف|وقفي|توقف|توقفي|استنى|استني|استنا|اتنى|اتني|انتظر|انتظري|بس|خلاص|كفاية|كفايه|بطل|بطلي|متكملش|ما تكملش|stop|pause|wait|quiet|shush)( يا| بقى| شويه| شوية| دلوقتي| حالا| حالاً| لحظه| لحظة| كلام| كلامك)*$/;
  if(commandPattern.test(command))return true;
- if(/^(وقف كلام|وقف كلامك|اسكت بقى|اسكتي بقى|خلاص كفاية|بس كفاية|كفاية كلام|كفايه كلام|متكملش كلام|متكملش كلامك|ما تكملش كلام|ما تكملش كلامك|استنى شوية|استني شوية|اتنى شويه|لحظة بس|لحظه بس|ثانية بس|ثانيه بس)$/.test(command))return true;
+ if(/^(وقف كلام|وقف كلامك|اسكت بقى|اسكتي بقى|خلاص كفاية|خلاص كده|بس كده|بس كفاية|كفاية بقى|كفاية كلام|كفايه كلام|متكملش كلام|متكملش كلامك|ما تكملش كلام|ما تكملش كلامك|بلاش تكمل|بلاش تكمل كلام|ممكن تسكت|ممكن تقف|ممكن توقف|ممكن تستنى|استنى شوية|استني شوية|اتنى شويه|وقف شوية|وقف شويه|وقف لحظة|لحظة بس|لحظه بس|ثانية بس|ثانيه بس)$/.test(command))return true;
  return false;
 }
 function voiceCommandMayBeAssistantEcho(transcript){
@@ -2674,9 +2674,8 @@ function startVoiceBargeMonitor(){
      if(item?.transcript)alternatives.push({text:String(item.transcript).trim(),confidence:Number(item.confidence)||0});
     }
     alternatives.sort((a,b)=>b.confidence-a.confidence);
-    for(const candidate of alternatives){
-     if(handleVoiceStopCommand(candidate.text))return;
-    }
+    const bestAlternative=alternatives[0];
+    if(bestAlternative&&handleVoiceStopCommand(bestAlternative.text))return;
    }
   };
   recognition.onerror=event=>{
@@ -2739,7 +2738,7 @@ async function startVoiceListening(useExplicitTrack=true){
  let finalText='',fatalError='',fallbackPending=false;
  const submitVoiceTurn=()=>{if(!voiceMode||busy)return;const spoken=writing.value.trim();if(!spoken)return;if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}voiceShouldSpeak=true;voiceStatus.textContent='وصل كلامك، CLASH بيجهز الرد...';stopVoiceRecognition();send()};
  recognition.onstart=()=>{if(voiceRecognition!==recognition)return;voicePanel.classList.remove('voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك دلوقتي... اتكلم براحتك';voiceListenButton.textContent='جارٍ الاستماع'};
- recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],part=String(result[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1850)};
+ recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],alternatives=Array.from({length:Math.min(result.length||1,3)},(_,index)=>result[index]).filter(Boolean).sort((a,b)=>(Number(b.confidence)||0)-(Number(a.confidence)||0)),part=String(alternatives[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1850)};
  recognition.onerror=event=>{
   const code=String(event.error||'');
   if(code==='audio-capture'&&trackMode&&!fallbackPending){fallbackPending=true;voiceStatus.textContent='بحاول أفتح الميكروفون بالطريقة المتوافقة مع Chrome...';return}
