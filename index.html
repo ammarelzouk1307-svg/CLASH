@@ -763,6 +763,11 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
 @keyframes clashVoiceHalo{0%{transform:scale(.76);opacity:.7}100%{transform:scale(1.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.voice-orb-wrap::before,.voice-orb-wrap::after{animation:none!important}}
 </style>
+
+<style id="clash-pdf-auto-layout">
+.pdf-choice-prompt,.pdf-choice-actions,.pdf-style-choice-label,.pdf-style-choice-select{display:none!important}
+.clash-artifact-theme-row,.clash-artifact-style-grid,.clash-artifact-app-url,.clash-artifact-image-search{display:none!important}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -1940,7 +1945,7 @@ function appendClashArtifactCard(target,item,options={}){
    setChosenImage(item.image||null);
    if(item.imageQuery)imageQuery.value=item.imageQuery;
   }
-  const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'المستند محفوظ مع المحادثة. عدّل النص والعنوان واختر الألوان ونمط التصميم وحجم الخط، وأضف جداول أو اقتباسات وصورة توضيحية ثم حوّله إلى PDF دون رصيد إضافي للتحويل.':'النص محفوظ مع المحادثة. التحويل يستخدم صوت Tiny Voca المصري المختار وينزّل ملف WAV.';
+  const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'CLASH اختار شكل المستند تلقائيًا حسب طلبك. يمكنك تعديل العنوان أو النص، وسيظهر لك PDF جاهز للمعاينة.':'النص محفوظ مع المحادثة. التحويل يستخدم صوت Tiny Voca المصري المختار وينزّل ملف WAV.';
   actions.append(button);card.append(editor,hint,actions);target.append(card);
   if(options.persist!==false)clashSaveArtifactCard(card);
   [title,editor,card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign,pdfAppUrl].filter(Boolean).forEach(field=>field.addEventListener('input',()=>clashSaveArtifactCard(card)));
@@ -2039,7 +2044,7 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
  const source=clashCleanPdfSource(content);
  if(source.replace(/\s/g,'').length<8)throw new Error('اكتب محتوى المستند قبل التحويل إلى PDF.');
  await clashLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>typeof window.html2canvas==='function');
- const themes={violet:{accent:'#6258d9',soft:'#f0efff',ink:'#27254f'},blue:{accent:'#2679c9',soft:'#eaf4ff',ink:'#173c62'},emerald:{accent:'#14866d',soft:'#e9f8f2',ink:'#174d40'},gold:{accent:'#b18425',soft:'#fbf4df',ink:'#5b4515'}};
+ const themes={violet:{accent:'#6258d9',soft:'#f0efff',ink:'#27254f'},blue:{accent:'#2679c9',soft:'#eaf4ff',ink:'#173c62'},emerald:{accent:'#14866d',soft:'#e9f8f2',ink:'#174d40'},gold:{accent:'#b18425',soft:'#fbf4df',ink:'#5b4515'},blueNight:{accent:'#79c2ff',soft:'#173f68',ink:'#ffffff',page:'#0b2340',text:'#f4f8ff'},midnight:{accent:'#dfbd68',soft:'#292b31',ink:'#ffffff',page:'#111318',text:'#f5f5f6'}};
  const palette=['violet','blue','emerald','gold'],designs=['report','editorial','cards','minimal','table','academic'];
  let resolvedTheme=themeName,resolvedDesign=pdfOptions.design||'auto';
  if(resolvedTheme==='auto'||!themes[resolvedTheme]){
@@ -2068,8 +2073,8 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
  const main=page.querySelector('main');
  if(pdfOptions.code){const codeCard=document.createElement('section');codeCard.className='clash-pdf-code-card';const codeHead=document.createElement('div');codeHead.className='clash-pdf-code-head';codeHead.textContent=String(pdfOptions.language||'code').toUpperCase();const codeBlock=document.createElement('pre');codeBlock.className='clash-pdf-code-block';codeBlock.textContent=source;codeCard.append(codeHead,codeBlock);main.append(codeCard)}else main.innerHTML=bodyHTML;
  if(pdfOptions.imageURL){const figure=document.createElement('figure');figure.className='clash-pdf-side-image';const image=document.createElement('img');image.crossOrigin='anonymous';image.src=String(pdfOptions.imageURL);image.alt=String(pdfOptions.imageTitle||'صورة توضيحية للمستند');figure.append(image);if(pdfOptions.imageDomain||pdfOptions.imageSource){const caption=document.createElement('figcaption');caption.textContent=(String(pdfOptions.imageSource||'').includes('مولدة')?'الصورة: ':'مصدر الصورة: ')+String(pdfOptions.imageDomain||pdfOptions.imageSource||'صورة مضافة');figure.append(caption)}main.prepend(figure)}
- const footer=page.querySelector('footer');const credit=document.createElement('span');credit.textContent='تم إنشاء «'+title+'» باستخدام تطبيق CLASH';const linkText=document.createElement('span');let appUrl='';try{const candidate=new URL(String(pdfOptions.appUrl||''));if(candidate.protocol==='https:'||candidate.protocol==='http:')appUrl=candidate.href}catch(error){}linkText.textContent='رابط التطبيق: '+(appUrl||'يضاف بعد النشر');footer.append(credit,linkText);
- page.style.cssText='position:fixed;display:block;visibility:visible;opacity:1;left:0;top:0;width:760px;min-height:900px;height:auto;box-sizing:border-box;margin:0;padding:38px 56px 46px;background:#fff;color:#202235;font-family:Arial,"Segoe UI",sans-serif;font-size:'+fontSize+'px;line-height:'+(compact?'1.65':'1.95')+';direction:rtl;text-align:right;z-index:2147483646;pointer-events:none;transform:none;overflow:visible;border-top:12px solid '+theme.accent;
+ const footer=page.querySelector('footer');const credit=document.createElement('span');credit.textContent='تم إنشاء «'+title+'» باستخدام تطبيق CLASH';const linkText=document.createElement('span');let appUrl='';try{const candidate=new URL(String(pdfOptions.appUrl||''));if(candidate.protocol==='https:'||candidate.protocol==='http:')appUrl=candidate.href}catch(error){}linkText.textContent='رابط التطبيق: '+(appUrl||'https://clash.ammarelzouk1307.workers.dev/');footer.append(credit,linkText);
+ page.style.cssText='position:fixed;display:block;visibility:visible;opacity:1;left:0;top:0;width:760px;min-height:900px;height:auto;box-sizing:border-box;margin:0;padding:38px 56px 46px;background:'+(theme.page||'#fff')+';color:'+(theme.text||'#202235')+';font-family:Arial,"Segoe UI",sans-serif;font-size:'+fontSize+'px;line-height:'+(compact?'1.65':'1.95')+';direction:rtl;text-align:right;z-index:2147483646;pointer-events:none;transform:none;overflow:visible;border-top:12px solid '+theme.accent;
  page.querySelector('header h1').style.color=theme.ink;
  const topLine=page.querySelector('.clash-pdf-topline');topLine.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:0 0 17px;border-bottom:1px solid #e7e7f1';
  page.querySelector('.clash-pdf-brand').style.cssText='font:900 13px Arial,sans-serif;letter-spacing:3px;color:'+theme.accent;
@@ -2080,10 +2085,10 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
  else if(designName==='minimal'){docHeader.style.cssText='padding:22px 0 18px;margin:18px 0 22px;border-bottom:1px solid #e8e8ee'}
  if(pdfOptions.code){const card=main.querySelector('.clash-pdf-code-card'),head=main.querySelector('.clash-pdf-code-head'),pre=main.querySelector('.clash-pdf-code-block');card.style.cssText='width:100%;margin:12px 0;border:1px solid #303030;border-radius:13px;overflow:hidden;background:#070707;direction:ltr';head.style.cssText='min-height:38px;display:flex;align-items:center;padding:6px 12px;border-bottom:1px solid #292929;background:#171717;color:#aaa;font:10px Arial,sans-serif;letter-spacing:1.2px';pre.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:100px;margin:0;padding:14px;border:0;background:#070707;color:#e9e9e9;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace'}
  if(pdfOptions.imageURL){const figure=main.querySelector('.clash-pdf-side-image'),image=figure?.querySelector('img');if(figure)figure.style.cssText='float:left;width:220px;max-width:42%;margin:5px 0 16px 20px;padding:7px;border:1px solid #e2e3eb;border-radius:13px;background:'+theme.soft+';break-inside:avoid';if(image){image.style.cssText='display:block;width:100%;max-height:240px;object-fit:cover;border-radius:8px';await new Promise((resolve,reject)=>{if(image.complete&&image.naturalWidth){resolve();return}image.onload=()=>resolve();image.onerror=()=>reject(new Error('تعذر تحميل الصورة المختارة من الإنترنت داخل PDF. اختر صورة أخرى.'))})}const caption=figure?.querySelector('figcaption');if(caption)caption.style.cssText='padding:6px 2px 0;color:'+theme.ink+';font-size:10px'}
- footer.style.cssText='display:flex;flex-direction:column;gap:5px;margin-top:42px;padding-top:13px;border-top:1px solid #e2e2ee;color:#77778c;font-size:10px;text-align:right';
+ footer.style.cssText='display:flex;flex-direction:column;gap:6px;margin-top:42px;padding:15px 18px;border:0;border-radius:12px;background:linear-gradient(115deg,#12365d,#2679c9);color:#fff;font-size:10px;font-weight:700;text-align:right';
  page.querySelector('.clash-pdf-title-rule').style.background='linear-gradient(90deg,'+theme.accent+',#49a5d8)';
  page.querySelectorAll('main h1,main h2,main h3').forEach(h=>{h.style.color=theme.accent;h.style.borderRight='3px solid '+theme.accent;h.style.paddingRight='11px'});
- page.querySelectorAll('main p,main li').forEach(p=>{p.style.color='#303246';p.style.fontSize=fontSize+'px';p.style.lineHeight=compact?'1.65':'2'});
+ page.querySelectorAll('main p,main li').forEach(p=>{p.style.color=theme.text||'#303246';p.style.fontSize=fontSize+'px';p.style.lineHeight=compact?'1.65':'2'});
  page.querySelectorAll('main strong').forEach(node=>{node.style.color=theme.ink;node.style.fontWeight='800'});
  page.querySelectorAll('main code').forEach(node=>{node.style.padding='2px 6px';node.style.borderRadius='5px';node.style.background=theme.soft;node.style.color=theme.ink;node.style.fontFamily='Consolas,monospace'});
  page.querySelectorAll('main a').forEach(node=>{node.style.color=theme.accent;node.style.textDecoration='underline'});
@@ -2093,12 +2098,12 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
  page.querySelectorAll('.clash-pdf-table-wrap').forEach(wrap=>{wrap.style.width='100%';wrap.style.margin='16px 0 22px';wrap.style.overflow='visible';wrap.style.breakInside='avoid'});
  page.querySelectorAll('main table').forEach(table=>{table.style.width='100%';table.style.borderCollapse='collapse';table.style.fontSize=Math.max(12,fontSize-2)+'px';table.style.lineHeight='1.7';table.style.border='1px solid #dfe2ec'});
  page.querySelectorAll('main th').forEach(cell=>{cell.style.padding='10px 9px';cell.style.textAlign='right';cell.style.background=theme.soft;cell.style.color=theme.ink;cell.style.border='1px solid #dfe2ec';cell.style.fontWeight='800'});
- page.querySelectorAll('main td').forEach(cell=>{cell.style.padding='9px';cell.style.textAlign='right';cell.style.verticalAlign='top';cell.style.border='1px solid #e2e4ec';cell.style.color='#303246'});
+ page.querySelectorAll('main td').forEach(cell=>{cell.style.padding='9px';cell.style.textAlign='right';cell.style.verticalAlign='top';cell.style.border='1px solid #e2e4ec';cell.style.color=theme.text||'#303246';if(theme.page)cell.style.background=theme.soft});
  page.querySelectorAll('main tr:nth-child(even) td').forEach(cell=>{cell.style.background='#fafbfe'});
  if(designName==='report')page.querySelectorAll('main h2').forEach(h=>{h.style.background=theme.soft;h.style.padding='10px 13px';h.style.borderRadius='8px';h.style.borderRight='4px solid '+theme.accent});
  if(designName==='cards')page.querySelectorAll('main p').forEach(p=>{p.style.padding='10px 13px';p.style.margin='10px 0';p.style.border='1px solid #ececf3';p.style.borderRadius='10px';p.style.background='#fcfcff'});
  if(designName==='editorial')page.querySelectorAll('main h2').forEach(h=>{h.style.paddingBottom='8px';h.style.borderRight='0';h.style.borderBottom='2px solid '+theme.accent});
- if(designName==='minimal'){page.querySelectorAll('main h2').forEach(h=>{h.style.borderRight='0';h.style.borderBottom='1px solid '+theme.soft;h.style.paddingBottom='7px'});page.querySelectorAll('main blockquote').forEach(node=>{node.style.background='#fafafa'})}
+ if(designName==='minimal'){page.querySelectorAll('main h2').forEach(h=>{h.style.borderRight='0';h.style.borderBottom='1px solid '+theme.soft;h.style.paddingBottom='7px'});page.querySelectorAll('main blockquote').forEach(node=>{node.style.background=theme.page?theme.soft:'#fafafa';node.style.color=theme.text||'#303246'})}
  if(designName==='table'){page.querySelectorAll('main table').forEach(table=>{table.style.fontSize='14px';table.style.border='2px solid '+theme.accent});page.querySelectorAll('main h2').forEach(h=>{h.style.background=theme.soft;h.style.padding='10px';h.style.borderRadius='8px'})}
  if(designName==='academic'){page.querySelectorAll('main h1,main h2,main h3').forEach(h=>{h.style.fontFamily='Georgia,Arial,sans-serif';h.style.letterSpacing='.1px'});page.querySelectorAll('main p').forEach(p=>{p.style.textAlign='justify';p.style.margin='11px 0'})}
  document.body.append(page);
@@ -2980,33 +2985,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
  const normalizedPdfIntent=String(text||'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
  const hasPdfAttachment=files.some(file=>file.ext==='pdf');
  const requestsPDF=/\bpdf\b|بي\s*دي\s*اف|بدي\s*اف|ال?بدي\s*اف|ال?بدياف|بي\s*دي\s*أف/i.test(normalizedPdfIntent)||(hasPdfAttachment&&/عدل|تعديل|غير|غيّر|صلح|أصلح|رتب|نسق|نسّق|ضيف|أضف|احذف|اختصر|لخص|حوّل|حول|edit|modify|change|update/i.test(normalizedPdfIntent));
- if(requestsPDF&&!artifactChoice&&!selectedImage){
-  const savedText=text,savedFiles=pendingAttachments.slice(),savedImage=imageAttachment;
-  writing.value='';pendingAttachments=[];imageAttachment=null;renderAttachmentChips();update();
-  writing.disabled=true;attachButton.disabled=true;sendButton.disabled=true;
-  const choiceDisplay=[savedText,savedFiles.length?'📎 '+savedFiles.map(file=>file.name).join('، '):''].filter(Boolean).join('\n')||'طلب تجهيز مستند PDF';
-  const choiceUserBubble=addLine('user',choiceDisplay);
-  const choiceBubble=addLine('ai','اختار طريقة تجهيز المحتوى قبل ما أبدأ:');
-  choiceBubble.classList.add('pdf-choice-prompt');
-  const choiceActions=document.createElement('div');choiceActions.className='pdf-choice-actions';
-  const codeChoice=document.createElement('button');codeChoice.type='button';codeChoice.className='pdf-choice-btn';codeChoice.textContent='عرض الكلام داخل كود';
-  const styleLabel=document.createElement('label');styleLabel.className='pdf-style-choice-label';styleLabel.textContent='اختار شكل المستند';
-  const styleSelect=document.createElement('select');styleSelect.className='pdf-style-choice-select';styleSelect.setAttribute('aria-label','شكل مستند PDF');
-  [['auto','اختيار تلقائي — شكل مختلف كل مرة'],['report','تقرير بعناوين واضحة'],['table','جدول منظم'],['editorial','مقال تحريري أنيق'],['cards','بطاقات ومربعات'],['academic','تقرير أكاديمي'],['minimal','بسيط وهادئ']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;styleSelect.append(option)});
-  const pdfChoice=document.createElement('button');pdfChoice.type='button';pdfChoice.className='pdf-choice-btn primary';pdfChoice.textContent='إنشاء المستند';
-  let picked=false;
-  const choose=(mode)=>{
-   if(picked)return;picked=true;codeChoice.disabled=true;pdfChoice.disabled=true;styleSelect.disabled=true;
-   writing.disabled=false;attachButton.disabled=false;sendButton.disabled=false;
-   writing.value=savedText;pendingAttachments=savedFiles;imageAttachment=savedImage;renderAttachmentChips();update();
-   pushHistory({role:'assistant',content:mode==='code'?'اختار المستخدم عرض نص المستند داخل صندوق كود.':'اختار المستخدم تجهيز المستند كملف PDF.'},{skipAiTitle:true});
-   send(mode,choiceUserBubble,styleSelect.value||'auto');
-  };
-  codeChoice.addEventListener('click',()=>choose('code'));
-  pdfChoice.addEventListener('click',()=>choose('pdf'));
-  choiceActions.append(codeChoice,pdfChoice);choiceBubble.append(styleLabel,styleSelect,choiceActions);
-  return;
- }
+ if(requestsPDF&&!artifactChoice&&!selectedImage) artifactChoice='pdf';
 
  const quickText=text.toLowerCase().replace(/[إأآ]/g,'ا').replace(/[؟?!.,،؛\s]/g,'').trim();
  if(quickText==='ايه'||quickText==='اية'){
@@ -3112,7 +3091,11 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
-  artifacts.forEach(item=>{if(item.type==='pdf'){item.design=artifactStyle||'auto';item.theme='auto'}});
+  const pdfRequestStyle=String(text||'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+  const pdfWantsBlueWhite=/(ازرق|زرقاء|ازرق|blue)/.test(pdfRequestStyle)&&/(ابيض|بيضاء|white)/.test(pdfRequestStyle);
+  const pdfTheme=pdfWantsBlueWhite?'blueNight':/(اسود|سوداء|داكن|غامق|black|dark)/.test(pdfRequestStyle)?'midnight':/(ازرق|زرقاء|blue)/.test(pdfRequestStyle)?'blue':/(اخضر|خضراء|emerald|green)/.test(pdfRequestStyle)?'emerald':/(ذهبي|ذهبيه|دهبي|gold)/.test(pdfRequestStyle)?'gold':/(بنفسجي|موف|purple|violet)/.test(pdfRequestStyle)?'violet':'auto';
+  const pdfDesign=/(جدول|مقارن|احصائ|بيانات)/.test(pdfRequestStyle)?'table':/(سيره ذاتيه|cv|resume|مجله|مقال|قصه|روايه)/.test(pdfRequestStyle)?'editorial':/(بطاقات|كروت|خطه|نقاط|خطوات)/.test(pdfRequestStyle)?'cards':/(بحث|مدرسي|جامعي|اكاديمي|دراسه)/.test(pdfRequestStyle)?'academic':/(تقرير|رسمي|اعمال|business)/.test(pdfRequestStyle)?'report':artifactStyle||'auto';
+  artifacts.forEach(item=>{if(item.type==='pdf'){item.design=pdfDesign;item.theme=pdfTheme}});
   const fencedProjectCode=currentProjectId&&!artifacts.length?extractProjectCode(rawReply):null;
   const bareProjectCode=currentProjectId&&!artifacts.length&&!fencedProjectCode?detectBareCodeBlock(rawReply):null;
   const projectCode=fencedProjectCode||(bareProjectCode?{...bareProjectCode,summary:''}:null);
@@ -3136,6 +3119,10 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   }
   if(displayReply)await animateAssistantReply(reply,displayReply);else reply.textContent='';
   artifacts.forEach(item=>appendClashArtifactCard(reply,item));
+  if(artifacts.some(item=>item.type==='pdf')){
+   const pdfButton=[...reply.querySelectorAll('.clash-artifact-card [data-clash-artifact-download]')].find(button=>button.dataset.artifactType==='pdf');
+   if(pdfButton){pdfButton.textContent='إنشاء نسخة PDF جديدة';setTimeout(()=>{if(pdfButton.isConnected)pdfButton.click()},80)}
+  }
   if(searchSources.length)appendClashWebSources(reply,searchSources);
   if(displayReply)addAssistantCopy(reply.parentElement,displayReply);
   pushHistory({role:'assistant',content:historyReply});
