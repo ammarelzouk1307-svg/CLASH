@@ -2649,6 +2649,7 @@ function stopVoiceBargeMonitor(){
 }
 function startVoiceBargeMonitor(){
  stopVoiceBargeMonitor();
+ voiceBargeTriggered=false;
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition||!voiceMode||!voiceOutputIsActive())return;
  try{
