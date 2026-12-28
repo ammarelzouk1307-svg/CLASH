@@ -782,37 +782,31 @@ body.preview-open .center{
 }
 
 
-/* CLASH snow-play welcome layer */
+/* CLASH snow playground: the composer edge is the ground */
 #snowStage{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;contain:layout paint}
-.snowflake{position:absolute;top:-18px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#dbeaff 52%,#8da8c4 100%);box-shadow:0 0 7px #d9edff66;opacity:.82;animation:snowFall var(--fall,9s) linear var(--delay,0s) infinite;will-change:transform}
-@keyframes snowFall{0%{transform:translate3d(0,-3vh,0) rotate(0);opacity:0}8%{opacity:.85}90%{opacity:.72}100%{transform:translate3d(var(--drift,35px),110vh,0) rotate(360deg);opacity:0}}
-.snow-ground{position:absolute;bottom:0;left:0;width:100%;height:0;background:linear-gradient(0deg,#d9eaff22,#d9eaff00);transition:height .8s;filter:blur(2px)}
-#snowStage.snowy .snow-ground{height:7vh}
-.snow-tray{position:absolute;bottom:calc(100% + 13px);right:10px;display:flex;gap:7px;align-items:flex-end;z-index:8;pointer-events:auto;direction:ltr}
-.snow-ball{width:25px;height:25px;border:1px solid #cbd9e9;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 0,#eaf4ff 44%,#a8bfd9 100%);box-shadow:0 2px 8px #a8c4e955;cursor:grab;touch-action:none;user-select:none;transition:transform .2s}
-.snow-ball:active{cursor:grabbing;transform:scale(1.14)}
-.snow-ball[data-built="true"]{opacity:.22;transform:scale(.7);pointer-events:none}
-.snow-build-zone{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);width:88px;height:100px;border:1px dashed #cfe4ff25;border-radius:35px;display:flex;align-items:flex-end;justify-content:center;z-index:7;pointer-events:none;opacity:0;transition:opacity .25s}
-.input-wrap.snow-ready .snow-build-zone{opacity:1}
-.snow-build-zone::after{content:"كوّن رجل الثلج";position:absolute;bottom:-17px;white-space:nowrap;color:#cbdcf0;font-size:9px;opacity:.65}
-.snowman{position:fixed;z-index:5;left:50%;bottom:115px;width:72px;height:91px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 10px #b7d9ff22);opacity:0;transition:opacity .35s}
-.snowman.visible{opacity:1}
-.snowman .body-ball{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff 0,#eef6ff 45%,#bdcee1 100%);border:1px solid #d9e8f7;box-shadow:inset -3px -4px 8px #a5b7ca55}
-.snowman .body-bottom{width:48px;height:48px;bottom:0;left:12px}
-.snowman .body-middle{width:35px;height:35px;bottom:37px;left:18px}
-.snowman .body-head{width:25px;height:25px;bottom:66px;left:23px}
-.snowman .eyes{position:absolute;bottom:81px;left:30px;width:3px;height:3px;background:#202b3a;border-radius:50%;box-shadow:8px 0 #202b3a}
-.snowman .nose{position:absolute;bottom:77px;left:35px;width:0;height:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-left:8px solid #f0a35c}
-.snowman .scarf{position:absolute;bottom:61px;left:19px;width:34px;height:5px;border-radius:4px;background:#8caad0;transform:rotate(-8deg)}
-.snowman.fly{animation:snowmanFly 2.3s cubic-bezier(.25,.8,.25,1) forwards}
-@keyframes snowmanFly{0%{transform:translate(-50%,0) rotate(0) scale(1);opacity:1}35%{transform:translate(calc(-50% + 24vw),-32vh) rotate(160deg) scale(1.15);opacity:1}75%{transform:translate(calc(-50% - 12vw),-75vh) rotate(420deg) scale(.85);opacity:.9}100%{transform:translate(calc(-50% + 6vw),-110vh) rotate(600deg) scale(.3);opacity:0}}
-.snow-burst{position:fixed;z-index:6;width:7px;height:7px;border-radius:50%;background:#eaf5ff;box-shadow:0 0 10px #b6d9ff;pointer-events:none;animation:snowBurst .9s ease-out forwards}
+.snowflake{position:absolute;top:-16px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#dbeaff 52%,#8da8c4 100%);box-shadow:0 0 8px #d9edff77;opacity:.9;transition:top var(--drop-time,2.8s) cubic-bezier(.18,.62,.34,1);will-change:top}
+.snow-ground{display:none}
+.snow-stack-layer{position:absolute;z-index:9;left:0;right:0;top:-142px;height:142px;overflow:visible;pointer-events:none}
+.snow-pile{position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;z-index:2}
+.snow-pile:before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(8px + var(--pile-rise,0px));border-radius:55% 48% 0 0/85% 90% 0 0;background:linear-gradient(180deg,#fff 0%,#edf6ff 52%,#bcd0e5 100%);box-shadow:0 -2px 9px #d9edff75,0 1px 0 #fff9;opacity:.92;transition:height .35s}
+.snow-pile:after{content:"اسحب من الثلج واصنع كرة";position:absolute;bottom:1px;left:50%;transform:translateX(-50%);color:#8b9caf;font-size:9px;white-space:nowrap;opacity:.5;pointer-events:none}
+.snow-grain{position:absolute;bottom:2px;border-radius:50%;background:radial-gradient(circle at 28% 25%,#fff,#dcecff 72%,#9fb8d3);box-shadow:0 0 5px #dcecff77;pointer-events:none}
+.snow-scoop{position:absolute;z-index:20;width:var(--ball-size);height:var(--ball-size);border-radius:50%;border:1px solid #dcecff;background:radial-gradient(circle at 30% 23%,#fff 0,#eef6ff 47%,#abc0d8 100%);box-shadow:inset -4px -5px 9px #9db2c966,0 3px 12px #a8c4e955;pointer-events:none;will-change:left,top}
+.snow-stack-ball{position:absolute;border:1px solid #dcecff;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff 0,#eef6ff 47%,#b7cbe0 100%);box-shadow:inset -4px -5px 9px #9db2c955,0 2px 8px #a8c4e944}
+.snow-stack-ball.snow-middle:before{content:"";position:absolute;left:-6px;right:-6px;top:10px;height:6px;border-radius:8px;background:#819fc5;box-shadow:0 2px 2px #657f9d55}
+.snow-stack-ball.snow-head:before{content:"";position:absolute;left:8px;top:10px;width:4px;height:4px;border-radius:50%;background:#263343;box-shadow:11px 0 #263343}
+.snow-stack-ball.snow-head:after{content:"";position:absolute;left:13px;top:16px;width:0;height:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-left:9px solid #eaa15d}
+.snowman-built .snow-stack-ball{animation:snowIdle 3s ease-in-out infinite}
+@keyframes snowIdle{0%,100%{filter:drop-shadow(0 0 0 #dcecff00)}50%{filter:drop-shadow(0 0 8px #dcecff55)}}
+.snow-stack-layer.snow-fly{animation:snowStackFly 2.35s cubic-bezier(.2,.78,.24,1) forwards}
+@keyframes snowStackFly{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}34%{transform:translate(18vw,-28vh) rotate(125deg) scale(1.12);opacity:1}72%{transform:translate(-12vw,-76vh) rotate(340deg) scale(.8);opacity:.9}100%{transform:translate(10vw,-112vh) rotate(560deg) scale(.3);opacity:0}}
+.snow-scoop-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);color:#afc2d9;font-size:9px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.input-wrap.snow-ready .snow-scoop-hint{opacity:.7}
+.snow-burst{position:fixed;z-index:30;width:7px;height:7px;border-radius:50%;background:#eaf5ff;box-shadow:0 0 10px #b6d9ff;pointer-events:none;animation:snowBurst .9s ease-out forwards}
 @keyframes snowBurst{from{transform:translate(0,0) scale(1);opacity:.95}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
-.snow-storm #snowStage .snowflake{animation-duration:2.5s!important;opacity:1}
-.snow-storm .snow-ground{height:12vh}
-.snowman.fly{opacity:1}
-@media(prefers-reduced-motion:reduce){.snowflake,.snowman.fly,.snow-burst{animation-duration:4s!important}}
-
+.snow-storm #snowStage .snowflake{transition-duration:1.05s!important}
+.snow-storm .snow-pile:before{height:28px;box-shadow:0 -3px 17px #d9edffbb}
+@media(prefers-reduced-motion:reduce){.snowflake,.snow-stack-ball,.snow-stack-layer.snow-fly,.snow-burst{animation-duration:4s!important;transition-duration:4s!important}}
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -882,11 +876,10 @@ body.preview-open .center{
   <div class="settings-section"><h3>تثبيت التطبيق</h3><p>ضيف CLASH على جهازك وافتحه كتطبيق مستقل من غير ما تحتاج تفتح المتصفح كل مرة.</p><div class="settings-install-row"><button class="settings-install-button" id="installAppButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg><span id="installAppButtonText">تثبيت CLASH</span></button><div class="settings-install-note" id="installAppNote" aria-live="polite">اضغط لعرض خطوات التثبيت المناسبة لجهازك.</div></div></div>
   <div class="settings-actions"><button id="settingsSave" type="button">حفظ الإعدادات</button></div>
  </section>
-</div><div id="snowStage" aria-hidden="true"><div class="snow-ground"></div></div>
-<div class="snowman" id="clashSnowman" aria-label="رجل ثلج"><span class="body-ball body-bottom"></span><span class="body-ball body-middle"></span><span class="body-ball body-head"></span><span class="eyes"></span><span class="nose"></span><span class="scarf"></span></div>
+</div><div id="snowStage" aria-hidden="true"></div>
 <section class="center" id="center">
 <div class="brand" aria-label="CLASH"><span class="brand-b">C</span><span class="brand-rest">LASH</span><div class="prompt">What’s on your mind?</div></div>
-<div class="input-wrap" id="snowInputWrap"><div class="snow-build-zone" id="snowBuildZone"></div><div class="snow-tray" id="snowTray" aria-label="كرات الثلج القابلة للسحب"><button type="button" class="snow-ball" data-snow-ball="1" aria-label="كرة ثلج ١"></button><button type="button" class="snow-ball" data-snow-ball="2" aria-label="كرة ثلج ٢"></button><button type="button" class="snow-ball" data-snow-ball="3" aria-label="كرة ثلج ٣"></button></div>
+<div class="input-wrap" id="snowInputWrap"><div class="snow-stack-layer" id="snowStackLayer"><div class="snow-scoop-hint">اسحب من حافة الثلج وركّب الكرات فوق بعض</div><div class="snow-pile" id="snowPile" aria-label="اسحب من هنا لتكوين كرة ثلج"></div></div>
 <div class="attachment-chips" id="attachmentChips" hidden></div>
 <div class="photo-attachment" id="photoAttachment" hidden>
   <img id="photoAttachmentThumb" alt="معاينة الصورة المرفقة">
@@ -3382,20 +3375,106 @@ initializeProjects().then(()=>initializeChatManager()).then(()=>{clashRequestPer
 updateWorkspaceMobileButton();
 update();
 
-// Interactive welcome snowfall, draggable snowballs and snowman animation.
+// Snow playground: falling snow settles on the composer edge; the user makes and stacks every snowball.
 (()=>{
- const stage=document.getElementById('snowStage'),wrap=document.getElementById('snowInputWrap'),zone=document.getElementById('snowBuildZone'),tray=document.getElementById('snowTray'),snowman=document.getElementById('clashSnowman');
- if(!stage||!wrap||!zone||!tray||!snowman)return;
- for(let i=0;i<46;i++){const f=document.createElement('i');f.className='snowflake';const size=2+Math.random()*5;f.style.cssText='left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;--fall:'+(6+Math.random()*12)+'s;--delay:'+-Math.random()*15+'s;--drift:'+(-55+Math.random()*110)+'px';stage.append(f)}
- let built=0,drag=null,stormTimer=null,typingTimer=null,lastTyping=0;
- const balls=[...tray.querySelectorAll('[data-snow-ball]')];
- function buildSnowman(){built=3;balls.forEach(b=>b.dataset.built='true');snowman.classList.add('visible');wrap.classList.remove('snow-ready');stage.classList.add('snowy');snowman.animate([{transform:'translateX(-50%) scale(.1)',opacity:0},{transform:'translateX(-50%) scale(1.15)',opacity:1},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})}
- balls.forEach(ball=>{ball.addEventListener('pointerdown',e=>{if(ball.dataset.built==='true')return;drag={ball,id:e.pointerId,x:e.clientX,y:e.clientY};ball.setPointerCapture(e.pointerId);ball.style.position='fixed';ball.style.zIndex='9999';ball.style.left=(e.clientX-12)+'px';ball.style.top=(e.clientY-12)+'px';ball.style.margin='0';ball.style.transform='scale(1.2)'});ball.addEventListener('pointermove',e=>{if(!drag||drag.ball!==ball)return;ball.style.left=(e.clientX-12)+'px';ball.style.top=(e.clientY-12)+'px'});ball.addEventListener('pointerup',e=>{if(!drag||drag.ball!==ball)return;const rect=zone.getBoundingClientRect(),hit=e.clientX>=rect.left-15&&e.clientX<=rect.right+15&&e.clientY>=rect.top-15&&e.clientY<=rect.bottom+15;ball.style.position='';ball.style.left='';ball.style.top='';ball.style.zIndex='';ball.style.margin='';ball.style.transform='';if(hit){ball.dataset.built='true';built++;if(built>=3)buildSnowman();else{wrap.classList.add('snow-ready');snowBurstAt(e.clientX,e.clientY,8)}}drag=null})});
- function snowBurstAt(x,y,count=18){for(let i=0;i<count;i++){const p=document.createElement('i');p.className='snow-burst';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--x',(-90+Math.random()*180)+'px');p.style.setProperty('--y',(-100+Math.random()*180)+'px');document.body.append(p);setTimeout(()=>p.remove(),950)}}
- function storm(){stage.classList.add('snowy');document.body.classList.add('snow-storm');snowBurstAt(innerWidth/2,Math.max(80,innerHeight*.55),34);if(snowman.classList.contains('visible')){snowman.classList.remove('fly');void snowman.offsetWidth;snowman.classList.add('fly');setTimeout(()=>{snowman.classList.remove('fly');snowman.style.opacity='0';setTimeout(()=>{snowman.style.opacity='';snowman.classList.remove('visible')},300)},2350)}clearTimeout(stormTimer);stormTimer=setTimeout(()=>document.body.classList.remove('snow-storm'),3200)}
- window.clashSnowTyping=()=>{const now=Date.now();if(now-lastTyping>1800){snowBurstAt(Math.random()*innerWidth,Math.max(60,innerHeight*.5),7);lastTyping=now}clearTimeout(typingTimer);typingTimer=setTimeout(()=>stage.classList.remove('snowy'),5500)};
+ const stage=document.getElementById('snowStage'),wrap=document.getElementById('snowInputWrap'),layer=document.getElementById('snowStackLayer'),pile=document.getElementById('snowPile');
+ if(!stage||!wrap||!layer||!pile)return;
+ const BALLS=[54,42,32],LAYER_HEIGHT=142;
+ let grains=0,placed=[],drag=null,stormTimer=null,typingTimer=null,lastTyping=0,spawnTimer=null;
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function addGrain(x){
+  if(grains>=145){const first=pile.querySelector('.snow-grain');if(first){first.remove();grains--}}
+  const g=document.createElement('i');g.className='snow-grain';const size=rand(3,7);
+  g.style.cssText='left:'+Math.max(1,Math.min(wrap.clientWidth-7,x))+'px;width:'+size+'px;height:'+size+'px;bottom:'+rand(0,12)+'px;opacity:'+rand(.48,.95);
+  pile.append(g);grains++;
+  pile.style.setProperty('--pile-rise',Math.min(19,grains*.15)+'px');
+ }
+ function dropFlake(){
+  if(document.hidden||document.body.classList.contains('snow-storm'))return;
+  const wr=wrap.getBoundingClientRect();if(wr.width<80||wr.top<0||wr.top>innerHeight)return;
+  const x=rand(8,Math.max(10,innerWidth-8)),f=document.createElement('i');
+  f.className='snowflake';f.style.left=x+'px';f.style.setProperty('--drop-time',rand(1.5,3.4)+'s');
+  stage.append(f);
+  requestAnimationFrame(()=>{f.style.top=Math.max(4,wr.top+rand(-3,3))+'px'});
+  f.addEventListener('transitionend',()=>{addGrain(x-wr.left);f.remove()},{once:true});
+  setTimeout(()=>{if(f.isConnected){addGrain(x-wr.left);f.remove()}},4300);
+ }
+ for(let i=0;i<18;i++)setTimeout(dropFlake,i*105);
+ spawnTimer=setInterval(dropFlake,255);
+ function snowBurstAt(x,y,count=18){
+  for(let i=0;i<count;i++){const p=document.createElement('i');p.className='snow-burst';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--x',rand(-115,115)+'px');p.style.setProperty('--y',rand(-125,125)+'px');document.body.append(p);setTimeout(()=>p.remove(),950)}
+ }
+ function stackTargets(){
+  const baseX=placed.length?placed[0].x:null;let centerY=-BALLS[0]/2;
+  if(placed.length){centerY=placed[placed.length-1].y-(placed[placed.length-1].size/2+BALLS[placed.length]/2)*.88}
+  return {x:baseX,y:centerY,size:BALLS[placed.length]};
+ }
+ function updateStackDecor(){
+  if(placed.length===3){layer.classList.add('snowman-built');wrap.classList.remove('snow-ready');}
+ }
+ function setBallPosition(ball,x,y,size){
+  ball.style.width=size+'px';ball.style.height=size+'px';
+  ball.style.left=(x-size/2)+'px';ball.style.top=(LAYER_HEIGHT+y-size/2)+'px';
+ }
+ pile.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  if(placed.length>=3){wrap.classList.add('snow-ready');return}
+  e.preventDefault();
+  const size=BALLS[placed.length],ball=document.createElement('span');ball.className='snow-scoop';ball.style.setProperty('--ball-size',size+'px');
+  layer.append(ball);drag={ball,id:e.pointerId,size};pile.setPointerCapture(e.pointerId);
+  moveScoop(e);
+ });
+ function moveScoop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const lr=layer.getBoundingClientRect(),x=e.clientX-lr.left,y=e.clientY-lr.top;
+  drag.ball.style.left=(x-drag.size/2)+'px';drag.ball.style.top=(y-drag.size/2)+'px';
+ }
+ pile.addEventListener('pointermove',moveScoop);
+ function finishScoop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const current=drag,wr=wrap.getBoundingClientRect(),target=stackTargets();
+  const x=e.clientX-wr.left,y=e.clientY-wr.top;
+  const goodX=placed.length===0?(x>current.size/2&&x<wr.width-current.size/2):(Math.abs(x-target.x)<34);
+  const goodY=Math.abs(y-target.y)<37;
+  current.ball.remove();drag=null;
+  if(!goodX||!goodY){
+   wrap.classList.add('snow-ready');snowBurstAt(e.clientX,e.clientY,5);
+   clearTimeout(typingTimer);typingTimer=setTimeout(()=>wrap.classList.remove('snow-ready'),1800);
+   return;
+  }
+  const ball=document.createElement('span');ball.className='snow-stack-ball';
+  if(placed.length===1)ball.classList.add('snow-middle');
+  if(placed.length===2)ball.classList.add('snow-head');
+  layer.append(ball);setBallPosition(ball,target.x??x,target.y,current.size);
+  placed.push({element:ball,x:target.x??x,y:target.y,size:current.size});
+  wrap.classList.add('snow-ready');
+  snowBurstAt(wr.left+(target.x??x),wr.top+target.y,9);
+  updateStackDecor();
+  if(placed.length<3){
+   const next=stackTargets();const gap=document.createElement('span');gap.className='snow-scoop-hint';gap.textContent='حط الكرة التالية فوق اللي قبلها';layer.append(gap);
+   setTimeout(()=>gap.remove(),2300);
+  }
+ }
+ pile.addEventListener('pointerup',finishScoop);
+ pile.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag.ball.remove();drag=null}});
+ function storm(){
+  document.body.classList.add('snow-storm');
+  const wr=wrap.getBoundingClientRect();snowBurstAt(wr.left+wr.width/2,wr.top,42);
+  layer.classList.remove('snow-fly');void layer.offsetWidth;
+  if(placed.length===3)layer.classList.add('snow-fly');
+  clearTimeout(stormTimer);
+  stormTimer=setTimeout(()=>{
+   layer.classList.remove('snow-fly','snowman-built');
+   layer.querySelectorAll('.snow-stack-ball,.snow-scoop').forEach(el=>el.remove());
+   placed=[];wrap.classList.remove('snow-ready');document.body.classList.remove('snow-storm');
+   pile.querySelectorAll('.snow-grain').forEach(el=>el.remove());grains=0;pile.style.setProperty('--pile-rise','0px');
+  },2550);
+ }
+ window.clashSnowTyping=()=>{
+  const now=Date.now();if(now-lastTyping>1600){const wr=wrap.getBoundingClientRect();snowBurstAt(rand(wr.left,wr.right),wr.top,5);lastTyping=now}
+ };
  window.clashSnowSend=storm;
+ window.addEventListener('resize',()=>{if(!placed.length)return;const wr=wrap.getBoundingClientRect();if(placed[0].x>wr.width-35)placed.forEach(item=>item.x=wr.width/2)});
 })();
-
 </script>
 </body></html>
