@@ -561,6 +561,15 @@ export default {
         requestedArtifactType = "pdf";
       }
       if (requestedArtifactType) {
+        const pdfStyleGuide = requestedArtifactType === "pdf" ? ({
+          table: "PDF STYLE: Use a clear Arabic table as the main structure when information is comparable. Add a concise title, short introduction, a real Markdown table with useful headings and rows, then a brief conclusion. Do not force a table for flowing prose.",
+          editorial: "PDF STYLE: Use an elegant editorial structure with a strong title, short lead, descriptive headings, short paragraphs, and occasional highlighted quotation. Avoid tables unless comparison genuinely needs one.",
+          cards: "PDF STYLE: Organize the content into clearly titled short sections suitable for visual cards, with concise paragraphs, numbered points, and practical summaries.",
+          academic: "PDF STYLE: Use a formal report with title, introduction, numbered sections, concise paragraphs, summary or conclusion, and a neutral academic tone.",
+          minimal: "PDF STYLE: Use a clean minimalist document with a title, simple headings, restrained formatting, short paragraphs, and generous whitespace.",
+          report: "PDF STYLE: Use a professional report with title, executive summary, descriptive headings, concise paragraphs, numbered recommendations when relevant, and a conclusion.",
+          auto: "PDF STYLE: Choose a fresh, visually suitable structure for this document. Vary naturally between a professional report, editorial article, structured table, compact cards, or formal report. Use a real Markdown table only when it helps organize comparable information."
+        })[String(body.artifactStyle || "auto")] || "PDF STYLE: Choose a fresh, visually suitable structure and vary it from previous documents.") : "";
         const formatGuide = requestedArtifactType === "pptx"
           ? 'Return valid JSON only, with shape {"title":"...","slides":[{"title":"...","body":"...","bullets":["..."]}]}. Make 5-9 useful slides.'
           : requestedArtifactType === "pdf"
@@ -573,7 +582,7 @@ export default {
           ? "Write the complete natural spoken script only. The app will synthesize it using the user's selected voice."
           : "Write the complete document content in clean Markdown/plain text. Do not wrap it in a code fence.";
         const artifactName = requestedArtifactType === "pptx" ? "presentation.pptx" : requestedArtifactType === "xlsx" ? "workbook.xlsx" : requestedArtifactType === "audio" ? "clash-audio.mp3" : requestedArtifactType === "pdf" ? "document.pdf" : requestedArtifactType === "docx" ? "document.docx" : requestedArtifactType === "svg" ? "clash-logo.svg" : requestedArtifactType === "html" ? "page.html" : requestedArtifactType === "csv" ? "table.csv" : requestedArtifactType === "json" ? "data.json" : requestedArtifactType === "txt" ? "document.txt" : "document.md";
-        systemMessage.content += "\\n\\nFILE DELIVERY MODE: The user requested a " + requestedArtifactType.toUpperCase() + " document. Create the complete content itself, not instructions about making a file. The client will render the content in its own editor. For PDF, the content must appear in an editable document box and must not be treated as an already-generated PDF; the PDF is created only after the user presses the conversion button. Output exactly this wrapper and nothing outside it: [[CLASH_FILE type=\"" + requestedArtifactType + "\" name=\"" + artifactName + "\"]] followed by the file content, followed by [[/CLASH_FILE]]. Do not put the wrapper in a Markdown code fence. " + formatGuide + " Keep the content complete, accurate and useful.";
+        systemMessage.content += "\\n\\nFILE DELIVERY MODE: The user requested a " + requestedArtifactType.toUpperCase() + " document. Create the complete content itself, not instructions about making a file. The client will render the content in its own editor. For PDF, the content must appear in an editable document box and must not be treated as an already-generated PDF; the PDF is created only after the user presses the conversion button. Output exactly this wrapper and nothing outside it: [[CLASH_FILE type=\"" + requestedArtifactType + "\" name=\"" + artifactName + "\"]] followed by the file content, followed by [[/CLASH_FILE]]. Do not put the wrapper in a Markdown code fence. " + formatGuide + pdfStyleGuide + " Keep the content complete, accurate and useful. Avoid literal escape sequences such as \\n, \\r or \\t in the document body; use real line breaks. Do not leave decorative asterisks, slash-n markers, Markdown fences, or raw formatting symbols visible in the final text.";
       }
       if (arabicIdentityQuestion || englishIdentityQuestion) {
         return new Response(JSON.stringify({
