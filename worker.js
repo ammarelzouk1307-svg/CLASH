@@ -578,7 +578,7 @@ export default {
           minimal: "PDF STYLE: Use a clean minimalist document with a title, simple headings, restrained formatting, short paragraphs, and generous whitespace.",
           report: "PDF STYLE: Use a professional report with title, executive summary, descriptive headings, concise paragraphs, numbered recommendations when relevant, and a conclusion.",
           auto: "PDF STYLE: Choose a fresh, visually suitable structure for this document. Vary naturally between a professional report, editorial article, structured table, compact cards, or formal report. Use a real Markdown table only when it helps organize comparable information."
-        })[String(body.artifactStyle || "auto")] || "PDF STYLE: Choose a fresh, visually suitable structure and vary it from previous documents.") : "";
+        })[String(body.artifactStyle || "auto")] || "PDF STYLE: Choose a fresh, visually suitable structure and vary it from previous documents." : "";
         const formatGuide = requestedArtifactType === "pptx"
           ? 'Return valid JSON only, with shape {"title":"...","slides":[{"title":"...","body":"...","bullets":["..."]}]}. Make 5-9 useful slides.'
           : requestedArtifactType === "pdf"
