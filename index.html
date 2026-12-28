@@ -837,7 +837,7 @@ settingsSave.addEventListener('click',()=>{const gender=document.querySelector('
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOverlay.hidden)closeClashSettings()});
 
 let history=[],busy=false,pendingAttachments=[],currentPreview=null,chats=[],currentChatId=null;
-let voiceMode=false,voiceRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceAudioPlayer=null,voiceAudioUrl=null,voicePlaybackContext=null,voicePlaybackSource=null,voicePlaybackActive=false,voiceTtsController=null,voiceBrowserFallback=false,voiceRestartTimer=null,voiceSentenceTimer=null;
+let voiceMode=false,voiceRecognition=null,voiceBargeRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceCurrentSpokenText='',voiceAudioPlayer=null,voiceAudioUrl=null,voicePlaybackContext=null,voicePlaybackSource=null,voicePlaybackActive=false,voiceTtsController=null,voiceBrowserFallback=false,voiceRestartTimer=null,voiceBargeRestartTimer=null,voiceSentenceTimer=null;
 let editingChatId=null,pendingDeleteChatId=null,actionChatId=null,titleResolvedForCurrent=false,titleRequestInFlight=false;
 let resumeScrollTimer=null;
 const CHAT_STORAGE_KEY='clash_saved_conversations_v1',CURRENT_CHAT_KEY='clash_current_conversation_v1',ARTIFACTS_STORAGE_KEY='clash_artifacts_by_chat_v1';
@@ -2584,12 +2584,125 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
 }
 function unlockVoicePlayback(){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;try{if(!voicePlaybackContext||voicePlaybackContext.state==='closed')voicePlaybackContext=new AudioCtx();if(voicePlaybackContext.state==='suspended')voicePlaybackContext.resume().catch(()=>{})}catch(error){}}
 function voiceOutputIsActive(){return voiceBrowserFallback?('speechSynthesis'in window&&speechSynthesis.speaking):(voicePlaybackActive||!!(voiceAudioPlayer&&!voiceAudioPlayer.paused&&!voiceAudioPlayer.ended))}
-function stopVoicePlayback(){if(voiceTtsController){voiceTtsController.abort();voiceTtsController=null}if('speechSynthesis'in window)speechSynthesis.cancel();voiceBrowserFallback=false;if(voicePlaybackSource){const source=voicePlaybackSource;voicePlaybackSource=null;source.onended=null;try{source.stop()}catch(error){}try{source.disconnect()}catch(error){}}voicePlaybackActive=false;if(voiceAudioPlayer){try{voiceAudioPlayer.pause();voiceAudioPlayer.removeAttribute('src');voiceAudioPlayer.load()}catch(error){}voiceAudioPlayer=null}if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}}
-function stopVoiceBargeMonitor(){if(voiceBargeFrame)cancelAnimationFrame(voiceBargeFrame);voiceBargeFrame=0;if(voiceBargeStream){voiceBargeStream.getTracks().forEach(track=>track.stop());voiceBargeStream=null}if(voiceBargeContext){voiceBargeContext.close().catch(()=>{});voiceBargeContext=null}voiceBargeAnalyser=null}
-async function startVoiceBargeMonitor(){stopVoiceBargeMonitor();try{voiceBargeStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx||!voiceMode||!voiceOutputIsActive()){stopVoiceBargeMonitor();return}voiceBargeContext=new AudioCtx();await voiceBargeContext.resume();voiceBargeAnalyser=voiceBargeContext.createAnalyser();voiceBargeAnalyser.fftSize=512;voiceBargeAnalyser.smoothingTimeConstant=.18;voiceBargeContext.createMediaStreamSource(voiceBargeStream).connect(voiceBargeAnalyser);const samples=new Float32Array(voiceBargeAnalyser.fftSize),bars=[...voiceMeter.querySelectorAll('i')];let loudFrames=0;const started=performance.now();const detect=()=>{if(!voiceBargeAnalyser||!voiceMode||!voiceOutputIsActive()){stopVoiceBargeMonitor();return}voiceBargeAnalyser.getFloatTimeDomainData(samples);let sum=0;for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i];const level=Math.sqrt(sum/samples.length);bars.forEach((bar,index)=>{const sample=Math.abs(samples[(index*17)%samples.length]);bar.style.height=(3+Math.min(25,level*250+sample*5))+'px';bar.style.opacity=String(.5+Math.min(.5,level*5))});if(performance.now()-started>900&&level>.06)loudFrames++;else loudFrames=Math.max(0,loudFrames-2);if(loudFrames>=8){voiceBargeTriggered=true;voicePanel.classList.remove('speaking');voiceStatus.textContent='سمعتك، اتكلم...';stopVoicePlayback();stopVoiceBargeMonitor();setTimeout(()=>{if(voiceMode)startVoiceListening()},180);return}voiceBargeFrame=requestAnimationFrame(detect)};detect()}catch(error){stopVoiceBargeMonitor()}}
+function stopVoicePlayback(){voiceCurrentSpokenText='';if(voiceTtsController){voiceTtsController.abort();voiceTtsController=null}if('speechSynthesis'in window)speechSynthesis.cancel();voiceBrowserFallback=false;if(voicePlaybackSource){const source=voicePlaybackSource;voicePlaybackSource=null;source.onended=null;try{source.stop()}catch(error){}try{source.disconnect()}catch(error){}}voicePlaybackActive=false;if(voiceAudioPlayer){try{voiceAudioPlayer.pause();voiceAudioPlayer.removeAttribute('src');voiceAudioPlayer.load()}catch(error){}voiceAudioPlayer=null}if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}}
+function normalizeVoiceCommandText(value){
+ return String(value||'').toLowerCase()
+  .replace(/[ًٌٍَُِّْـ]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[.,،؛:!?؟"'\x60~@#$%^&*()\[\]{}<>]/g,' ')
+  .replace(/\s+/g,' ').trim();
+}
+function isVoiceStopCommand(value){
+ const text=normalizeVoiceCommandText(value);
+ if(!text||text.length>90)return false;
+ if(/(^|\s)(مش|ما|مت|مات|لا|ماتخليش|متخليش|ما تخلينيش)(\s|$)/.test(text))return false;
+ let command=text
+  .replace(/^(يا\s+)?(clash|كلاش)\s*/,'')
+  .replace(/^(من فضلك|لو سمحت|يا ريت)\s*/,'')
+  .replace(/\s+(يا كلاش|يا clash)$/,'')
+  .trim();
+ const exact=new Set([
+  'اسكت','اسكتي','اسكتوا','سكوت','اقف','اقفي','قف','وقف','وقفي','توقف','توقفي',
+  'استنى','استني','استنا','اتنى','اتني','انتظر','انتظري',
+  'بس','خلاص','كفاية','كفايه','بطل','بطلي','متكملش','ما تكملش',
+  'stop','pause','wait','quiet','shush','hold on'
+ ]);
+ if(exact.has(command))return true;
+ const commandPattern=/^(اسكت|اسكتي|اسكتوا|سكوت|اقف|اقفي|قف|وقف|وقفي|توقف|توقفي|استنى|استني|استنا|اتنى|اتني|انتظر|انتظري|بس|خلاص|كفاية|كفايه|بطل|بطلي|متكملش|ما تكملش|stop|pause|wait|quiet|shush)( يا| بقى| شويه| شوية| دلوقتي| حالا| حالاً| لحظه| لحظة| كلام| كلامك)*$/;
+ if(commandPattern.test(command))return true;
+ if(/^(وقف كلام|وقف كلامك|اسكت بقى|اسكتي بقى|خلاص كفاية|بس كفاية|كفاية كلام|كفايه كلام|متكملش كلام|متكملش كلامك|ما تكملش كلام|ما تكملش كلامك|استنى شوية|استني شوية|اتنى شويه|لحظة بس|لحظه بس|ثانية بس|ثانيه بس)$/.test(command))return true;
+ return false;
+}
+function voiceCommandMayBeAssistantEcho(transcript){
+ const heard=normalizeVoiceCommandText(transcript),spoken=normalizeVoiceCommandText(voiceCurrentSpokenText);
+ if(!heard||!spoken)return false;
+ return spoken.includes(heard);
+}
+function handleVoiceStopCommand(transcript){
+ if(!voiceMode||!voiceOutputIsActive())return false;
+ if(!isVoiceStopCommand(transcript)||voiceCommandMayBeAssistantEcho(transcript))return false;
+ voiceBargeTriggered=true;
+ stopVoiceBargeMonitor();
+ stopVoicePlayback();
+ voiceCurrentSpokenText='';
+ voicePanel.classList.remove('speaking');
+ voicePanel.classList.add('listening');
+ voicePanel.classList.remove('voice-error');
+ voiceStatus.textContent='حاضر، وقفت. سامعك... قول اللي بعده.';
+ voiceTranscript.textContent='تم إيقاف الرد الصوتي بأمرك.';
+ writing.value='';
+ if(voiceBargeRestartTimer){clearTimeout(voiceBargeRestartTimer);voiceBargeRestartTimer=null}
+ setTimeout(()=>{if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening()},220);
+ return true;
+}
+function stopVoiceBargeMonitor(){
+ if(voiceBargeRestartTimer){clearTimeout(voiceBargeRestartTimer);voiceBargeRestartTimer=null}
+ if(voiceBargeRecognition){
+  const current=voiceBargeRecognition;voiceBargeRecognition=null;
+  current.onend=null;current.onerror=null;current.onresult=null;current.onstart=null;
+  try{current.abort?current.abort():current.stop()}catch(error){}
+ }
+ if(voiceBargeFrame)cancelAnimationFrame(voiceBargeFrame);voiceBargeFrame=0;
+ if(voiceBargeStream){voiceBargeStream.getTracks().forEach(track=>track.stop());voiceBargeStream=null}
+ if(voiceBargeContext){voiceBargeContext.close().catch(()=>{});voiceBargeContext=null}
+ voiceBargeAnalyser=null;
+}
+function startVoiceBargeMonitor(){
+ stopVoiceBargeMonitor();
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition||!voiceMode||!voiceOutputIsActive())return;
+ try{
+  const recognition=new SpeechRecognition();
+  voiceBargeRecognition=recognition;
+  recognition.lang='ar-EG';
+  recognition.continuous=true;
+  recognition.interimResults=false;
+  recognition.maxAlternatives=3;
+  recognition.onstart=()=>{
+   if(voiceBargeRecognition===recognition&&voiceMode&&voiceOutputIsActive()){
+    voiceStatus.textContent='CLASH بيكمل كلامه... قول «اسكت» أو «استنى» لو عايزه يوقف.';
+   }
+  };
+  recognition.onresult=event=>{
+   if(voiceBargeRecognition!==recognition||!voiceMode||!voiceOutputIsActive())return;
+   for(let i=event.resultIndex;i<event.results.length;i++){
+    const result=event.results[i];
+    if(!result.isFinal)continue;
+    const alternatives=[];
+    for(let j=0;j<Math.min(result.length||1,3);j++){
+     const item=result[j];
+     if(item?.transcript)alternatives.push({text:String(item.transcript).trim(),confidence:Number(item.confidence)||0});
+    }
+    alternatives.sort((a,b)=>b.confidence-a.confidence);
+    for(const candidate of alternatives){
+     if(handleVoiceStopCommand(candidate.text))return;
+    }
+   }
+  };
+  recognition.onerror=event=>{
+   const code=String(event?.error||'');
+   if(['not-allowed','service-not-allowed','audio-capture'].includes(code)){
+    voiceStatus.textContent='CLASH مكمل كلامه. أمر الإيقاف الصوتي غير متاح حاليًا؛ استخدم زر الإيقاف عند الحاجة.';
+   }
+  };
+  recognition.onend=()=>{
+   if(voiceBargeRecognition===recognition)voiceBargeRecognition=null;
+   if(voiceMode&&voiceOutputIsActive()&&!voiceBargeTriggered){
+    voiceBargeRestartTimer=setTimeout(()=>{
+     voiceBargeRestartTimer=null;
+     if(voiceMode&&voiceOutputIsActive()&&!voiceBargeRecognition)startVoiceBargeMonitor();
+    },260);
+   }
+  };
+  recognition.start();
+ }catch(error){
+  if(voiceBargeRecognition===recognition)voiceBargeRecognition=null;
+  voiceStatus.textContent='CLASH مكمل كلامه. لو عايزه يوقف استخدم زر الإيقاف لأن الاستماع للأوامر غير متاح في المتصفح.';
+ }
+}
 function stopVoiceMeter(){if(voiceAudioFrame)cancelAnimationFrame(voiceAudioFrame);voiceAudioFrame=0;if(voiceMicStream){voiceMicStream.getTracks().forEach(track=>track.stop());voiceMicStream=null}if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null;voiceMeter.querySelectorAll('i').forEach(bar=>bar.style.height='4px')}
 function stopVoiceRecognition(){if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}if(voiceRecognition){const current=voiceRecognition;voiceRecognition=null;current.onend=null;current.onerror=null;current.onresult=null;current.onstart=null;try{current.abort?current.abort():current.stop()}catch(error){}}if(voiceMeterTimer){clearInterval(voiceMeterTimer);voiceMeterTimer=null}stopVoiceMeter();voicePanel.classList.remove('listening','speaking')}
-function closeVoiceMode(){voiceMode=false;voiceShouldSpeak=false;voiceBargeTriggered=false;stopVoicePlayback();stopVoiceBargeMonitor();stopVoiceRecognition();voicePanel.classList.remove('voice-error');voicePanel.hidden=true;app.classList.remove('voice-active');voiceStatus.textContent='';voiceTranscript.textContent='سيظهر كلامك هنا...';update()}
+function closeVoiceMode(){voiceMode=false;voiceShouldSpeak=false;voiceBargeTriggered=false;voiceCurrentSpokenText='';stopVoicePlayback();stopVoiceBargeMonitor();stopVoiceRecognition();voicePanel.classList.remove('voice-error');voicePanel.hidden=true;app.classList.remove('voice-active');voiceStatus.textContent='';voiceTranscript.textContent='سيظهر كلامك هنا...';update()}
 async function startVoiceListening(useExplicitTrack=true){
  if(!voiceMode)return;
  if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}
@@ -2622,11 +2735,11 @@ async function startVoiceListening(useExplicitTrack=true){
   }
  }
  const recognition=new SpeechRecognition();voiceRecognition=recognition;
- recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+ recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
  let finalText='',fatalError='',fallbackPending=false;
  const submitVoiceTurn=()=>{if(!voiceMode||busy)return;const spoken=writing.value.trim();if(!spoken)return;if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}voiceShouldSpeak=true;voiceStatus.textContent='وصل كلامك، CLASH بيجهز الرد...';stopVoiceRecognition();send()};
  recognition.onstart=()=>{if(voiceRecognition!==recognition)return;voicePanel.classList.remove('voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك دلوقتي... اتكلم براحتك';voiceListenButton.textContent='جارٍ الاستماع'};
- recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],part=String(result[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1650)};
+ recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],part=String(result[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1850)};
  recognition.onerror=event=>{
   const code=String(event.error||'');
   if(code==='audio-capture'&&trackMode&&!fallbackPending){fallbackPending=true;voiceStatus.textContent='بحاول أفتح الميكروفون بالطريقة المتوافقة مع Chrome...';return}
@@ -2689,6 +2802,7 @@ function speakClashLocally(text,gender,allowRetry=true,forceDefaultVoice=false){
   utterance.rate=gender==='female'?0.98:0.94;
   utterance.pitch=gender==='female'?1.08:0.92;
   utterance.volume=1;
+  voiceCurrentSpokenText=String(text||'');
   let started=false;
   voiceBrowserFallback=true;
   utterance.onstart=()=>{
@@ -2699,7 +2813,7 @@ function speakClashLocally(text,gender,allowRetry=true,forceDefaultVoice=false){
    stopVoiceBargeMonitor();startVoiceBargeMonitor();
   };
   utterance.onend=()=>{
-   voiceBrowserFallback=false;stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');
+   voiceBrowserFallback=false;voiceCurrentSpokenText='';stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');
    if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140);
   };
   utterance.onerror=event=>{
@@ -2709,7 +2823,7 @@ function speakClashLocally(text,gender,allowRetry=true,forceDefaultVoice=false){
     voiceBrowserFallback=false;
     if(speakClashLocally(text,gender,false,true))return;
    }
-   voiceBrowserFallback=false;stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');
+   voiceBrowserFallback=false;voiceCurrentSpokenText='';stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');
    if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='المتصفح لم يستطع تشغيل الصوت المحلي. تأكد من توفر صوت عربي في إعدادات Windows.'}
   };
   if(typeof synth.resume==='function')synth.resume();
@@ -2733,6 +2847,7 @@ async function speakClashReply(text){
   if(blob.size<1000)throw new Error('ملف الصوت الناتج غير مكتمل.');
   if(controller.signal.aborted||!voiceMode)return;
   voiceAudioUrl=URL.createObjectURL(blob);
+  voiceCurrentSpokenText=String(text||'');
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
   if(AudioCtx){
    unlockVoicePlayback();
@@ -2741,6 +2856,7 @@ async function speakClashReply(text){
    const audioBuffer=await voicePlaybackContext.decodeAudioData(await blob.arrayBuffer());
    if(controller.signal.aborted||!voiceMode)return;
    stopVoiceBargeMonitor();
+   voiceCurrentSpokenText=String(text||'');
    const source=voicePlaybackContext.createBufferSource();
    const gain=voicePlaybackContext.createGain();
    gain.gain.value=1.25;
@@ -2763,8 +2879,8 @@ async function speakClashReply(text){
    startVoiceBargeMonitor();
   }else{
    const player=new Audio(voiceAudioUrl);
-   player.onended=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140)};
-   player.onerror=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل ملف الصوت الناتج.'}};
+   player.onended=()=>{voiceCurrentSpokenText='';stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140)};
+   player.onerror=()=>{voiceCurrentSpokenText='';stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل ملف الصوت الناتج.'}};
    voiceAudioPlayer=player;
    await player.play();
   }
@@ -2775,6 +2891,7 @@ async function speakClashReply(text){
   voicePlaybackActive=false;
   if(voiceAudioPlayer){voiceAudioPlayer.pause();voiceAudioPlayer=null}
   if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}
+  voiceCurrentSpokenText='';
   if(speakClashLocally(text,voiceGender))return;
   voicePanel.classList.remove('speaking');
   if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر الوصول إلى صوت Tiny Voca، وصوت الجهاز المحلي غير متاح حاليًا.'}
