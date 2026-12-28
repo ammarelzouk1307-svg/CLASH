@@ -168,82 +168,107 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     if (url.pathname === "/tts" && request.method === "POST") {
-      if (!env.SONEX_API_KEY) return new Response(JSON.stringify({ error: "مفتاح Sonex غير مضاف. أضف SONEX_API_KEY في Cloudflare Secrets لتفعيل الصوت." }), { status: 503, headers: cors });
       try {
         const body = await request.json();
-        const text = String(body.text || "").trim().slice(0, 4800);
-        if (!text) return new Response(JSON.stringify({ error: "لا يوجد نص لتحويله إلى صوت." }), { status: 400, headers: cors });
+        const spokenText = String(body.text || "").trim().slice(0, 4800);
+        if (!spokenText) return new Response(JSON.stringify({ error: "اكتب النص الذي تريد تحويله إلى صوت." }), { status: 400, headers: cors });
 
-        // Voice IDs stay in Cloudflare Worker variables, never in the browser.
-        const voiceGender = body.voiceGender === "female" ? "female" : "male";
-        const configuredVoiceId = voiceGender === "female"
-          ? env.SONEX_FEMALE_VOICE_ID
-          : (env.SONEX_MALE_VOICE_ID || env.SONEX_VOICE_ID || env.SONEX_TARIQ_VOICE_ID || "2zwoonp0ea");
-        let voiceId = String(configuredVoiceId || "").trim();
-        if (!voiceId) {
-          return new Response(JSON.stringify({ error: voiceGender === "female"
-            ? "معرّف الصوت النسائي غير مضاف. أضف SONEX_FEMALE_VOICE_ID في Cloudflare Variables."
-            : "معرّف الصوت الرجالي غير مضاف. أضف SONEX_MALE_VOICE_ID في Cloudflare Variables." }), { status: 503, headers: cors });
-        }
-        if (voiceId && !/^[A-Za-z0-9_-]{4,120}$/.test(voiceId)) return new Response(JSON.stringify({ error: "معرّف الصوت غير صالح." }), { status: 400, headers: cors });
-        if (!voiceId) {
-          const voicesResponse = await fetch("https://api.sonexlabs.com/v1/voices", {
-            headers: { "Authorization": "Bearer " + env.SONEX_API_KEY },
-            signal: request.signal
-          });
-          if (!voicesResponse.ok) {
-            const detail = await voicesResponse.text().catch(() => "");
-            throw new Error("تعذر جلب قائمة الأصوات من Sonex (" + voicesResponse.status + "). " + detail.slice(0, 160));
-          }
-          const voicesPayload = await voicesResponse.json();
-          const voices = Array.isArray(voicesPayload) ? voicesPayload :
-            (Array.isArray(voicesPayload?.voices) ? voicesPayload.voices :
-            Array.isArray(voicesPayload?.data) ? voicesPayload.data : []);
-          const tariqVoice = voices.find(voice => {
-            const name = String(voice?.name || "").trim().toLowerCase();
-            const gender = String(voice?.gender || "").trim().toLowerCase();
-            const languageText = [
-              voice?.language,
-              ...(Array.isArray(voice?.languages) ? voice.languages : []),
-              ...(Array.isArray(voice?.tags) ? voice.tags : [])
-            ].map(value => String(value || "").toLowerCase()).join(" ");
-            return name === "tariq" && gender === "male" && languageText.includes("arab");
-          });
-          if (!tariqVoice?.id) {
-            const foundNames = voices.filter(voice =>
-              String(voice?.gender || "").toLowerCase() === "male" &&
-              [voice?.language,...(Array.isArray(voice?.languages)?voice.languages:[])].some(value => String(value || "").toLowerCase().includes("arab"))
-            ).map(voice => String(voice?.name || "")).filter(Boolean);
-            throw new Error("لم أجد Tariq ضمن أصوات الحساب. الأصوات العربية الرجالية التي ظهرت: " + (foundNames.join("، ") || "لا توجد") + ". أضف SONEX_VOICE_ID لاختيار صوت يدويًا.");
-          }
-          voiceId = String(tariqVoice.id);
-        }
-
-        const upstream = await fetch("https://api.sonexlabs.com/v1/speech", {
+        const voice = body.voiceGender === "female" ? "Female" : "Male";
+        const space = "https://oddadmix-tiny-voca-neural-egyptian-code-switching.hf.space";
+        const submitted = await fetch(space + "/gradio_api/call/speak", {
           method: "POST",
-          headers: { "Authorization": "Bearer " + env.SONEX_API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ text, voice_id: voiceId, language: "auto", speed: 0.98, output_format: "mp3", sample_rate: 24000 }),
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ data: [spokenText, voice, 1.0] }),
           signal: request.signal
         });
-        if (!upstream.ok) {
-          const detail = await upstream.text().catch(() => "");
-          return new Response(JSON.stringify({ error: upstream.status === 402
-            ? "رصيد محفظة Sonex غير كافٍ لإنشاء الصوت. تم إيقاف طلب الصوت المدفوع؛ سيستخدم CLASH الصوت المحلي المجاني داخل المحادثة."
-            : "Sonex رفض إنشاء الصوت (" + upstream.status + "). " + detail.slice(0, 180) }), { status: upstream.status === 429 || upstream.status === 402 ? upstream.status : 502, headers: cors });
+        const submittedData = await submitted.json().catch(() => ({}));
+        if (!submitted.ok) {
+          const detail = String(submittedData?.error || submittedData?.detail || "").slice(0, 240);
+          const busySpace = submitted.status === 429 || submitted.status === 503;
+          return new Response(JSON.stringify({
+            error: busySpace
+              ? "خادم الصوت المصري مشغول أو في وضع التشغيل البارد على Hugging Face. جرّب بعد قليل."
+              : "تعذر إرسال النص إلى Tiny Voca (" + submitted.status + "). " + detail
+          }), { status: busySpace ? 503 : 502, headers: cors });
         }
-        const voiceFallback = String(upstream.headers.get("X-Voice-Fallback") || "").toLowerCase() === "true";
-        if (voiceFallback) {
-          const reason = upstream.headers.get("X-Voice-Fallback-Reason") || "معرّف الصوت غير معروف";
-          return new Response(JSON.stringify({ error: "Sonex رجّع صوتًا افتراضيًا بدل الصوت المختار: " + reason + ". لم أشغّل الصوت البديل." }), { status: 502, headers: cors });
+
+        const eventId = String(submittedData.event_id || "").trim();
+        if (!/^[A-Za-z0-9_-]{6,200}$/.test(eventId)) {
+          return new Response(JSON.stringify({ error: "خادم Tiny Voca لم يرجع رقم مهمة صالحًا." }), { status: 502, headers: cors });
         }
-        return new Response(upstream.body, { status: 200, headers: {
-          ...cors, "Content-Type": upstream.headers.get("Content-Type") || "audio/mpeg",
-          "Cache-Control": "no-store", "X-TTS-Voice": "Sonex",
-          "X-Chars-Billed": upstream.headers.get("X-Chars-Billed") || ""
+
+        const completedResponse = await fetch(space + "/gradio_api/call/speak/" + encodeURIComponent(eventId), {
+          method: "GET",
+          headers: { "Accept": "text/event-stream" },
+          signal: request.signal
+        });
+        if (!completedResponse.ok) {
+          const detail = (await completedResponse.text().catch(() => "")).slice(0, 240);
+          return new Response(JSON.stringify({
+            error: "تعذر استلام نتيجة Tiny Voca (" + completedResponse.status + "). " + detail
+          }), { status: completedResponse.status === 429 || completedResponse.status === 503 ? 503 : 502, headers: cors });
+        }
+
+        const eventStream = await completedResponse.text();
+        let completedData = null;
+        for (const block of eventStream.split(/\r?\n\r?\n/)) {
+          const eventName = (block.match(/^event:\s*([^\r\n]+)/m) || [])[1] || "";
+          const dataLines = block.split(/\r?\n/).filter(line => line.startsWith("data:")).map(line => line.slice(5).trim());
+          if (!dataLines.length) continue;
+          const dataText = dataLines.join("\n");
+          if (eventName === "error") {
+            let detail = dataText;
+            try { const parsedError = JSON.parse(dataText); detail = String(parsedError?.error || parsedError?.message || dataText); } catch (_) {}
+            throw new Error("Tiny Voca: " + detail.slice(0, 260));
+          }
+          if (eventName === "complete") {
+            try { completedData = JSON.parse(dataText); } catch (_) { throw new Error("نتيجة Tiny Voca وصلت بتنسيق غير مفهوم."); }
+            break;
+          }
+        }
+        if (completedData === null) throw new Error("انتهى انتظار Tiny Voca من غير نتيجة صوت مكتملة.");
+
+        const findAudioFile = value => {
+          if (Array.isArray(value)) {
+            for (const item of value) { const found = findAudioFile(item); if (found) return found; }
+            return null;
+          }
+          if (value && typeof value === "object") {
+            if (typeof value.url === "string" || (typeof value.path === "string" && /\.(wav|wave|mp3|mpeg|ogg|flac)$/i.test(value.path))) return value;
+            for (const item of Object.values(value)) { const found = findAudioFile(item); if (found) return found; }
+          }
+          if (typeof value === "string" && /^https?:\/\//i.test(value)) return { url: value };
+          return null;
+        };
+        const audioFile = findAudioFile(completedData);
+        if (!audioFile) throw new Error("Tiny Voca لم يرجع ملف صوت قابلًا للتحميل.");
+
+        let audioUrl = String(audioFile.url || "").trim();
+        if (!audioUrl && typeof audioFile.path === "string") audioUrl = space + "/gradio_api/file=" + audioFile.path;
+        const normalizedAudioUrl = new URL(audioUrl, space);
+        if (normalizedAudioUrl.origin !== new URL(space).origin) throw new Error("رابط ملف الصوت رجع من نطاق غير متوقع.");
+        const audioResponse = await fetch(normalizedAudioUrl.toString(), { method: "GET", signal: request.signal });
+        if (!audioResponse.ok) throw new Error("تعذر تنزيل ملف الصوت من Tiny Voca (" + audioResponse.status + ").");
+
+        const originalName = String(audioFile.orig_name || audioFile.path || "").toLowerCase();
+        const upstreamType = String(audioResponse.headers.get("Content-Type") || audioFile.mime_type || "").toLowerCase();
+        const audioFormat = /\.mp3$/i.test(originalName) || upstreamType.includes("mpeg") ? "mp3" : "wav";
+        const mimeType = audioFormat === "mp3" ? "audio/mpeg" : "audio/wav";
+        return new Response(audioResponse.body, { status: 200, headers: {
+          ...cors,
+          "Content-Type": mimeType,
+          "Content-Disposition": "attachment; filename=clash-audio." + audioFormat,
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+          "X-TTS-Voice": "TinyVoca",
+          "X-Audio-Format": audioFormat,
+          "X-TTS-Gender": voice
         }});
       } catch (error) {
         if (error?.name === "AbortError") throw error;
-        return new Response(JSON.stringify({ error: "تعذر إنشاء صوت Sonex: " + String(error?.message || "خطأ غير معروف").slice(0, 360) }), { status: 502, headers: cors });
+        return new Response(JSON.stringify({
+          error: "تعذر إنشاء الصوت المصري عبر Tiny Voca: " + String(error?.message || "خطأ غير معروف").slice(0, 360)
+        }), { status: 502, headers: cors });
       }
     }
 
@@ -592,7 +617,7 @@ export default {
           : requestedArtifactType === "audio"
           ? "Write the complete natural spoken script only. The app will synthesize it using the user's selected voice."
           : "Write the complete document content in clean Markdown/plain text. Do not wrap it in a code fence.";
-        const artifactName = requestedArtifactType === "pptx" ? "presentation.pptx" : requestedArtifactType === "xlsx" ? "workbook.xlsx" : requestedArtifactType === "audio" ? "clash-audio.mp3" : requestedArtifactType === "pdf" ? "document.pdf" : requestedArtifactType === "docx" ? "document.docx" : requestedArtifactType === "svg" ? "clash-logo.svg" : requestedArtifactType === "html" ? "page.html" : requestedArtifactType === "csv" ? "table.csv" : requestedArtifactType === "json" ? "data.json" : requestedArtifactType === "txt" ? "document.txt" : "document.md";
+        const artifactName = requestedArtifactType === "pptx" ? "presentation.pptx" : requestedArtifactType === "xlsx" ? "workbook.xlsx" : requestedArtifactType === "audio" ? "clash-audio.wav" : requestedArtifactType === "pdf" ? "document.pdf" : requestedArtifactType === "docx" ? "document.docx" : requestedArtifactType === "svg" ? "clash-logo.svg" : requestedArtifactType === "html" ? "page.html" : requestedArtifactType === "csv" ? "table.csv" : requestedArtifactType === "json" ? "data.json" : requestedArtifactType === "txt" ? "document.txt" : "document.md";
         systemMessage.content += "\\n\\nFILE DELIVERY MODE: The user requested a " + requestedArtifactType.toUpperCase() + " document. Create the complete content itself, not instructions about making a file. The client will render the content in its own editor. For PDF, the content must appear in an editable document box and must not be treated as an already-generated PDF; the PDF is created only after the user presses the conversion button. Output exactly this wrapper and nothing outside it: [[CLASH_FILE type=\"" + requestedArtifactType + "\" name=\"" + artifactName + "\"]] followed by the file content, followed by [[/CLASH_FILE]]. Do not put the wrapper in a Markdown code fence. " + formatGuide + pdfStyleGuide + " Keep the content complete, accurate and useful. Avoid literal escape sequences such as \\n, \\r or \\t in the document body; use real line breaks. Do not leave decorative asterisks, slash-n markers, Markdown fences, or raw formatting symbols visible in the final text.";
       }
       if (arabicIdentityQuestion || englishIdentityQuestion) {
