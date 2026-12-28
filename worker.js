@@ -279,46 +279,6 @@ export default {
         return new Response(JSON.stringify({ error: "تعذر توليد الصورة عبر Cloudflare Workers AI: " + detail }), { status: 502, headers: cors });
       }
     }
-    if (url.pathname === "/scene-status" && request.method === "GET") {
-      try {
-        const id = String(url.searchParams.get("id") || "");
-        if (!/^[0-9a-f-]{20,50}$/i.test(id)) return new Response(JSON.stringify({ error: "رقم طلب الصورة غير صالح." }), { status: 400, headers: cors });
-        const headers = { "Client-Agent": "CLASH:1.0:https://clash.ammarelzouk1307.workers.dev" };
-        const checkResponse = await fetch("https://aihorde.net/api/v2/generate/check/" + encodeURIComponent(id), { headers, signal: request.signal });
-        const check = await checkResponse.json().catch(() => ({}));
-        if (!checkResponse.ok) { const message = String(check.message || check.error || "تعذر متابعة طلب الصورة."); const isTimeoutIP = checkResponse.status === 403 && (String(check.rc || check.code || "").toLowerCase() === "timeoutip" || /ip address.*timeout|timeout.*ip/i.test(message)); return new Response(JSON.stringify({ error: isTimeoutIP ? "خدمة الصور أوقفت اتصال الخادم مؤقتًا بسبب حدّ الحماية. انتظر حتى ينتهي الحظر ثم جرّب مرة واحدة." : message }), { status: isTimeoutIP ? 429 : 502, headers: { ...cors, "Cache-Control": "no-store" } }); }
-        if (check.faulted) return new Response(JSON.stringify({ done: true, faulted: true, error: String(check.message || check.error || "لم يتمكن أي عامل متاح من إكمال الصورة. جرّب مرة أخرى.").slice(0, 220) }), { headers: cors });
-        if (!check.done) return new Response(JSON.stringify({ done: false, queuePosition: Number(check.queue_position || 0), waitTime: Number(check.wait_time || 0), waiting: Number(check.waiting || 0), processing: Number(check.processing || 0) }), { headers: { ...cors, "Cache-Control": "no-store" } });
-        const statusResponse = await fetch("https://aihorde.net/api/v2/generate/status/" + encodeURIComponent(id), { headers, signal: request.signal });
-        const status = await statusResponse.json().catch(() => ({}));
-        const generation = Array.isArray(status.generations) ? status.generations.find(item => item && typeof item.img === "string" && /^https:\/\//i.test(item.img)) : null;
-        if (!statusResponse.ok || !generation) return new Response(JSON.stringify({ done: true, faulted: true, error: String(status.message || status.error || "انتهى الطلب لكن الصورة لم تصل من العامل. حاول مرة أخرى.").slice(0, 220) }), { headers: cors });
-        return new Response(JSON.stringify({ done: true, imageUrl: generation.img, model: String(generation.model || "") }), { headers: { ...cors, "Cache-Control": "no-store" } });
-      } catch (error) {
-        if (error?.name === "AbortError") throw error;
-        return new Response(JSON.stringify({ error: "تعذر متابعة الصورة: " + String(error?.message || "خطأ غير معروف").slice(0, 200) }), { status: 502, headers: cors });
-      }
-    }
-    if (url.pathname === "/scene-image" && request.method === "GET") {
-      try {
-        const raw = String(url.searchParams.get("url") || "");
-        let target;
-        try { target = new URL(raw); } catch { return new Response("Invalid image URL", { status: 400, headers: cors }); }
-        const host = target.hostname.toLowerCase();
-        const allowed = target.protocol === "https:" && (host.endsWith(".r2.dev") || host.endsWith(".r2.cloudflarestorage.com") || host === "cdn.discordapp.com" || host.endsWith(".discordapp.com") || host.endsWith(".aihorde.net") || host === "aihorde.net" || host.endsWith(".stablehorde.net"));
-        if (!allowed) return new Response("Image host not allowed", { status: 403, headers: cors });
-        const upstream = await fetch(target.href, { signal: request.signal, headers: { "Accept": "image/*" } });
-        if (!upstream.ok) return new Response("Image unavailable", { status: 502, headers: cors });
-        const type = upstream.headers.get("Content-Type") || "";
-        if (!type.toLowerCase().startsWith("image/")) return new Response("Not an image", { status: 415, headers: cors });
-        const bytes = await upstream.arrayBuffer();
-        if (!bytes.byteLength || bytes.byteLength > 8 * 1024 * 1024) return new Response("Image too large", { status: 413, headers: cors });
-        return new Response(bytes, { headers: { ...cors, "Content-Type": type, "Content-Length": String(bytes.byteLength), "Content-Disposition": "attachment; filename=\"CLASH-image\"", "Cache-Control": "private, max-age=300" } });
-      } catch (error) {
-        if (error?.name === "AbortError") throw error;
-        return new Response("Unable to download image", { status: 502, headers: cors });
-      }
-    }
     if (url.pathname === "/photo-analysis" && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
