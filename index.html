@@ -697,11 +697,11 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
   <header class="settings-head"><div><strong id="settingsTitle">إعدادات CLASH</strong><span>الصوت وطريقة المحادثة</span></div><button id="settingsClose" type="button" aria-label="إغلاق">×</button></header>
   <div class="settings-section"><h3>صوت المساعد</h3><p>اختار الصوت المصري اللي تحب CLASH يرد بيه.</p>
    <div class="voice-choice-grid">
-    <label class="voice-choice"><input type="radio" name="clashVoiceGender" value="male" checked><span class="voice-choice-icon">♂</span><span class="voice-choice-copy"><strong>رجل مصري</strong><small>Otta · CartoonRaspyMale</small></span><span class="voice-choice-check">✓</span></label>
-    <label class="voice-choice"><input type="radio" name="clashVoiceGender" value="female"><span class="voice-choice-icon">♀</span><span class="voice-choice-copy"><strong>امرأة مصرية</strong><small>صوت Arabic · Egyptian · Female من Sonex</small></span><span class="voice-choice-check">✓</span></label>
+    <label class="voice-choice"><input type="radio" name="clashVoiceGender" value="male" checked><span class="voice-choice-icon">♂</span><span class="voice-choice-copy"><strong>رجل مصري</strong><small>Tiny Voca · صوت مصري رجالي</small></span><span class="voice-choice-check">✓</span></label>
+    <label class="voice-choice"><input type="radio" name="clashVoiceGender" value="female"><span class="voice-choice-icon">♀</span><span class="voice-choice-copy"><strong>امرأة مصرية</strong><small>Tiny Voca · صوت مصري نسائي</small></span><span class="voice-choice-check">✓</span></label>
    </div>
-   <div class="settings-inline-note" id="settingsVoiceNote">الصوت الحالي: رجل مصري — Otta · CartoonRaspyMale.</div>
-   <div class="settings-cloud-note"><span class="settings-cloud-icon">☁</span><div><strong>إدارة معرّفات الأصوات من Cloudflare</strong><small>أضف SONEX_MALE_VOICE_ID وSONEX_FEMALE_VOICE_ID في Variables داخل Worker. لن تحتاج إلى لصق أي معرّف داخل التطبيق.</small></div></div>
+   <div class="settings-inline-note" id="settingsVoiceNote">الصوت الحالي: رجل مصري — Tiny Voca.</div>
+   <div class="settings-cloud-note"><span class="settings-cloud-icon">☁</span><div><strong>محرك الصوت المصري Tiny Voca</strong><small>يستخدم نموذجًا مصريًا بصوت رجل أو امرأة عبر Hugging Face. لا يحتاج مفتاح Sonex، وقد يظهر انتظار إذا كان الخادم مشغولًا.</small></div></div>
   </div>
   <div class="settings-section"><h3>الرجوع للمحادثات السابقة</h3><p>لما تسأل CLASH عن شات قديم، هيبحث في المحادثات المحفوظة على نفس الجهاز ويرسل المقاطع المرتبطة بسؤالك إلى Groq عشان يجاوبك منها.</p></div>
   <div class="settings-section"><h3>تثبيت التطبيق</h3><p>ضيف CLASH على جهازك وافتحه كتطبيق مستقل من غير ما تحتاج تفتح المتصفح كل مرة.</p><div class="settings-install-row"><button class="settings-install-button" id="installAppButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg><span id="installAppButtonText">تثبيت CLASH</span></button><div class="settings-install-note" id="installAppNote" aria-live="polite">اضغط لعرض خطوات التثبيت المناسبة لجهازك.</div></div></div>
@@ -826,14 +826,14 @@ installAppButton.addEventListener('click',async()=>{
 });
 const VOICE_SETTINGS_KEY='clash_voice_settings_v1';
 function readVoiceSettings(){try{const saved=JSON.parse(localStorage.getItem(VOICE_SETTINGS_KEY)||'{}');return {gender:saved.gender==='female'?'female':'male'}}catch(error){return {gender:'male'}}}
-function selectedSonexVoiceGender(){return readVoiceSettings().gender}
-function updateSettingsVoicePreview(){const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';settingsVoiceNote.textContent=gender==='female'?'الصوت المحدد: امرأة مصرية · يتم جلب معرّفها من Cloudflare.':'الصوت المحدد: رجل مصري — Otta · CartoonRaspyMale.'}
+function selectedVoiceGender(){return readVoiceSettings().gender}
+function updateSettingsVoicePreview(){const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';settingsVoiceNote.textContent=gender==='female'?'الصوت المحدد: امرأة مصرية · Tiny Voca.':'الصوت المحدد: رجل مصري · Tiny Voca.'}
 function openClashSettings(){const saved=readVoiceSettings();document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.checked=input.value===saved.gender);updateSettingsVoicePreview();refreshInstallSettings();chatDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');settingsOverlay.hidden=false;requestAnimationFrame(()=>settingsOverlay.classList.add('open'))}
 function closeClashSettings(){settingsOverlay.classList.remove('open');setTimeout(()=>{settingsOverlay.hidden=true},220)}
 settingsOpen.addEventListener('click',openClashSettings);settingsClose.addEventListener('click',closeClashSettings);
 settingsOverlay.addEventListener('click',event=>{if(event.target===settingsOverlay)closeClashSettings()});
 document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.addEventListener('change',updateSettingsVoicePreview));
-settingsSave.addEventListener('click',()=>{const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';try{localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify({gender}))}catch(error){}settingsVoiceNote.textContent=gender==='female'?'تم حفظ اختيار المرأة المصرية. تأكد من إضافة SONEX_FEMALE_VOICE_ID في Cloudflare.':'تم حفظ اختيار الرجل المصري.';setTimeout(closeClashSettings,550)});
+settingsSave.addEventListener('click',()=>{const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';try{localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify({gender}))}catch(error){}settingsVoiceNote.textContent=gender==='female'?'تم حفظ صوت المرأة المصرية من Tiny Voca.':'تم حفظ صوت الرجل المصري من Tiny Voca.';setTimeout(closeClashSettings,550)});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOverlay.hidden)closeClashSettings()});
 
 let history=[],busy=false,pendingAttachments=[],currentPreview=null,chats=[],currentChatId=null;
@@ -1764,7 +1764,7 @@ function appendClashArtifactCard(target,item,options={}){
  const icon=document.createElement('span');icon.className='clash-artifact-icon';icon.textContent=({pdf:'PDF',pptx:'PPT',docx:'DOC',xlsx:'XLS',audio:'♫',svg:'SVG',html:'HTML',csv:'CSV',json:'JSON',md:'MD',txt:'TXT'})[type]||'FILE';
  const details=document.createElement('div');details.className='clash-artifact-details';
  const name=document.createElement('strong');name.className='clash-artifact-name';name.textContent=isPDF?'محرر مستند PDF':isAudio?'محرر النص الصوتي':item.name;
- const meta=document.createElement('small');meta.className='clash-artifact-meta';meta.textContent=isPDF?'عدّل النص والتصميم، ثم حوّله إلى PDF':isAudio?'عدّل النص، وسيُحوّل باستخدام الصوت المصري المختار من الإعدادات':({pptx:'عرض PowerPoint',docx:'مستند Word',xlsx:'جدول Excel',svg:'رسم متجهي قابل للتكبير',html:'ملف صفحة ويب',csv:'جدول CSV',json:'ملف بيانات JSON'})[type]||'ملف جاهز للتحميل';
+ const meta=document.createElement('small');meta.className='clash-artifact-meta';meta.textContent=isPDF?'عدّل النص والتصميم، ثم حوّله إلى PDF':isAudio?'حوّل النص إلى ملف صوت WAV بصوت Tiny Voca المصري المختار':({pptx:'عرض PowerPoint',docx:'مستند Word',xlsx:'جدول Excel',svg:'رسم متجهي قابل للتكبير',html:'ملف صفحة ويب',csv:'جدول CSV',json:'ملف بيانات JSON'})[type]||'ملف جاهز للتحميل';
  details.append(name,meta);row.append(icon,details);
  const actions=document.createElement('div');actions.className='clash-artifact-actions';
  const button=document.createElement('button');button.type='button';button.className='clash-artifact-download';button.dataset.clashArtifactDownload='1';button.dataset.artifactType=type;button.dataset.artifactName=item.name;
@@ -1838,7 +1838,7 @@ function appendClashArtifactCard(target,item,options={}){
    setChosenImage(item.image||null);
    if(item.imageQuery)imageQuery.value=item.imageQuery;
   }
-  const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'المستند محفوظ مع المحادثة. عدّل النص والعنوان واختر الألوان ونمط التصميم وحجم الخط، وأضف جداول أو اقتباسات وصورة توضيحية ثم حوّله إلى PDF دون رصيد إضافي للتحويل.':'النص محفوظ مع المحادثة. التحويل يستخدم الصوت المصري المختار ثم ينزّل MP3.';
+  const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'المستند محفوظ مع المحادثة. عدّل النص والعنوان واختر الألوان ونمط التصميم وحجم الخط، وأضف جداول أو اقتباسات وصورة توضيحية ثم حوّله إلى PDF دون رصيد إضافي للتحويل.':'النص محفوظ مع المحادثة. التحويل يستخدم صوت Tiny Voca المصري المختار وينزّل ملف WAV.';
   actions.append(button);card.append(editor,hint,actions);target.append(card);
   if(options.persist!==false)clashSaveArtifactCard(card);
   [title,editor,card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign,pdfAppUrl].filter(Boolean).forEach(field=>field.addEventListener('input',()=>clashSaveArtifactCard(card)));
@@ -2093,13 +2093,14 @@ async function generateClashArtifact(item,button){
   else if(type==='docx'){if(!/\.docx$/i.test(name))name+='.docx';await clashCreateDOCX(name,content)}
   else if(type==='xlsx'){if(!/\.xlsx$/i.test(name))name+='.xlsx';await clashCreateXLSX(name,content)}
   else if(type==='audio'){
-   if(!/\.(mp3|mpeg|wav)$/i.test(name))name+='.mp3';
    const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
-   const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:content.slice(0,4800),voiceGender:selectedSonexVoiceGender()})});
-   if(!response.ok){const issue=await response.json().catch(()=>({}));if(response.status===402||/402|insufficient balance|wallet/i.test(String(issue.error||''))){clashMarkSonexBalanceEmpty();throw new Error('محفظة Sonex فارغة. الصوت المحلي المجاني يعمل داخل المحادثة، لكن إنشاء ملف MP3 قابل للتنزيل يحتاج رصيدًا في Sonex.')}throw new Error(issue.error||'تعذر إنشاء الملف الصوتي.')}
-   if(response.headers.get('X-TTS-Voice')!=='Sonex')throw new Error('لم يتم تأكيد الصوت المختار، لذلك لم يتم حفظ صوت بديل.');
+   const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:content.slice(0,4800),voiceGender:selectedVoiceGender()})});
+   if(!response.ok){const issue=await response.json().catch(()=>({}));throw new Error(issue.error||'تعذر إنشاء الملف الصوتي.')}
+   if(response.headers.get('X-TTS-Voice')!=='TinyVoca')throw new Error('الخادم لم يؤكد إنشاء الصوت المصري من Tiny Voca.');
    const audioBlob=await response.blob();
    if(audioBlob.size<1000)throw new Error('الملف الصوتي الناتج غير مكتمل.');
+   const audioFormat=String(response.headers.get('X-Audio-Format')||'wav').toLowerCase()==='mp3'?'mp3':'wav';
+   name=name.replace(/\.(mp3|mpeg|wav)$/i,'')+'.'+audioFormat;
    clashDownloadBlob(audioBlob,name);
   }else{
    const types={svg:'image/svg+xml;charset=utf-8',html:'text/html;charset=utf-8',json:'application/json;charset=utf-8',csv:'text/csv;charset=utf-8',md:'text/markdown;charset=utf-8',js:'text/javascript;charset=utf-8',py:'text/plain;charset=utf-8',txt:'text/plain;charset=utf-8'};
@@ -2652,12 +2653,6 @@ function chooseArabicSystemVoice(gender){
  }
  return chooseArabicMaleVoice();
 }
-function clashSonexBalanceEmpty(){
- try{return Number(localStorage.getItem('clash_sonex_no_balance_until_v1')||0)>Date.now()}catch(error){return false}
-}
-function clashMarkSonexBalanceEmpty(){
- try{localStorage.setItem('clash_sonex_no_balance_until_v1',String(Date.now()+12*60*60*1000))}catch(error){}
-}
 function speakClashLocally(text,gender,allowRetry=true,forceDefaultVoice=false){
  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
  try{
@@ -2702,20 +2697,14 @@ async function speakClashReply(text){
  if(!voiceShouldSpeak)return;
  voiceShouldSpeak=false;
  stopVoicePlayback();
- const voiceGender=selectedSonexVoiceGender();
- if(clashSonexBalanceEmpty()){
-  if(speakClashLocally(text,voiceGender))return;
-  voicePanel.classList.add('voice-error');
-  voiceStatus.textContent='رصيد Sonex غير متاح، والمتصفح لا يوفر حاليًا صوتًا محليًا. فعّل صوتًا عربيًا في Windows ثم أعد المحاولة.';
-  return;
- }
+ const voiceGender=selectedVoiceGender();
  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
  const controller=new AbortController();
  voiceTtsController=controller;
  try{
   const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text||'').slice(0,4800),voiceGender}),signal:controller.signal});
-  if(!response.ok){const problem=await response.json().catch(()=>({}));throw new Error(problem.error||'تعذر إنشاء الصوت المحدد في الإعدادات.')}
-  if(response.headers.get('X-TTS-Voice')!=='Sonex')throw new Error('الخادم لم يؤكد الصوت المختار؛ أوقفت تشغيل أي صوت بديل.');
+  if(!response.ok){const problem=await response.json().catch(()=>({}));throw new Error(problem.error||'تعذر إنشاء الصوت المصري.')}
+  if(response.headers.get('X-TTS-Voice')!=='TinyVoca')throw new Error('الخادم لم يؤكد الصوت المصري المختار.');
   const blob=await response.blob();
   if(blob.size<1000)throw new Error('ملف الصوت الناتج غير مكتمل.');
   if(controller.signal.aborted||!voiceMode)return;
@@ -2746,7 +2735,7 @@ async function speakClashReply(text){
    };
    source.start(0);
    voicePanel.classList.add('speaking');
-   voiceStatus.textContent='CLASH بيتكلم...';
+   voiceStatus.textContent='CLASH بيتكلم بصوت مصري...';
    startVoiceBargeMonitor();
   }else{
    const player=new Audio(voiceAudioUrl);
@@ -2757,8 +2746,6 @@ async function speakClashReply(text){
   }
  }catch(error){
   if(error&&error.name==='AbortError')return;
-  const failureText=String(error?.message||error||'');
-  if(/402|insufficient balance|wallet|رصيد|محفظة/i.test(failureText))clashMarkSonexBalanceEmpty();
   voiceTtsController=null;
   if(voicePlaybackSource){const source=voicePlaybackSource;voicePlaybackSource=null;source.onended=null;try{source.stop()}catch(stopError){}try{source.disconnect()}catch(stopError){}}
   voicePlaybackActive=false;
@@ -2766,7 +2753,7 @@ async function speakClashReply(text){
   if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}
   if(speakClashLocally(text,voiceGender))return;
   voicePanel.classList.remove('speaking');
-  if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر صوت Sonex، وصوت الجهاز المحلي غير متاح. تأكد من تفعيل صوت عربي في Windows.'}
+  if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر الوصول إلى صوت Tiny Voca، وصوت الجهاز المحلي غير متاح حاليًا.'}
  }finally{if(voiceTtsController===controller)voiceTtsController=null}
 }
 function stopClashReply(){if(activeRequestController){activeRequestController.abort();activeRequestController=null}voiceShouldSpeak=false;stopVoicePlayback();voiceStatus.textContent='تم إيقاف الرد.';closeVoiceMode()}
