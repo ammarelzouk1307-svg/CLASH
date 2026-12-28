@@ -2096,7 +2096,7 @@ async function generateClashArtifact(item,button){
    if(!/\.(mp3|mpeg|wav)$/i.test(name))name+='.mp3';
    const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
    const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:content.slice(0,4800),voiceGender:selectedSonexVoiceGender()})});
-   if(!response.ok){const issue=await response.json().catch(()=>({}));throw new Error(issue.error||'تعذر إنشاء الملف الصوتي.')}
+   if(!response.ok){const issue=await response.json().catch(()=>({}));if(response.status===402||/402|insufficient balance|wallet/i.test(String(issue.error||''))){clashMarkSonexBalanceEmpty();throw new Error('محفظة Sonex فارغة. الصوت المحلي المجاني يعمل داخل المحادثة، لكن إنشاء ملف MP3 قابل للتنزيل يحتاج رصيدًا في Sonex.')}throw new Error(issue.error||'تعذر إنشاء الملف الصوتي.')}
    if(response.headers.get('X-TTS-Voice')!=='Sonex')throw new Error('لم يتم تأكيد الصوت المختار، لذلك لم يتم حفظ صوت بديل.');
    const audioBlob=await response.blob();
    if(audioBlob.size<1000)throw new Error('الملف الصوتي الناتج غير مكتمل.');
@@ -2635,13 +2635,64 @@ async function startVoiceListening(useExplicitTrack=true){
  }
 }
 function chooseArabicMaleVoice(){const all=speechSynthesis.getVoices();const arabic=all.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));const preferred=['male','hamed','hamid','maged','majed','majid','tarik','tariq','hisham','hesham','naif','nayef','fahd','omar','youssef','yousef','ahmed','mohamed'];const male=arabic.filter(v=>String(v.gender||'').toLowerCase()==='male'||preferred.some(word=>String(v.name).toLowerCase().includes(word)));return male.find(v=>/^ar[-_]EG$/i.test(v.lang))||male[0]||arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0]||null}
+function chooseArabicSystemVoice(gender){
+ const voices='speechSynthesis'in window?speechSynthesis.getVoices():[];
+ const arabic=voices.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));
+ if(!arabic.length)return null;
+ if(gender==='female'){
+  const femaleWords=['female','woman','hoda','huda','laila','layla','salma','amira','zeina','zaina','zira','heba','habiba','mona','sara'];
+  return arabic.find(v=>/^ar[-_]EG$/i.test(v.lang)&&femaleWords.some(word=>String(v.name).toLowerCase().includes(word)))||
+   arabic.find(v=>femaleWords.some(word=>String(v.name).toLowerCase().includes(word)))||
+   arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0];
+ }
+ return chooseArabicMaleVoice()||arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0];
+}
+function clashSonexBalanceEmpty(){
+ try{return Number(localStorage.getItem('clash_sonex_no_balance_until_v1')||0)>Date.now()}catch(error){return false}
+}
+function clashMarkSonexBalanceEmpty(){
+ try{localStorage.setItem('clash_sonex_no_balance_until_v1',String(Date.now()+12*60*60*1000))}catch(error){}
+}
+function speakClashLocally(text,gender){
+ if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
+ try{
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(String(text||'').slice(0,4800));
+  const voice=chooseArabicSystemVoice(gender);
+  if(voice)utterance.voice=voice;
+  utterance.lang=voice?.lang||'ar-EG';
+  utterance.rate=gender==='female'?0.98:0.94;
+  utterance.pitch=gender==='female'?1.08:0.92;
+  utterance.volume=1;
+  voiceBrowserFallback=true;
+  utterance.onstart=()=>{
+   if(!voiceMode)return;
+   voicePanel.classList.add('speaking');voicePanel.classList.remove('voice-error');
+   voiceStatus.textContent='Sonex رصيده غير متاح حاليًا؛ CLASH بيتكلم بصوت عربي من جهازك مجانًا.';
+   stopVoiceBargeMonitor();startVoiceBargeMonitor();
+  };
+  utterance.onend=()=>{
+   voiceBrowserFallback=false;stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');
+   if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140);
+  };
+  utterance.onerror=event=>{
+   voiceBrowserFallback=false;stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');
+   if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='صوت الجهاز غير متاح. لإرجاع صوت Sonex يلزم إعادة شحن محفظته.'}
+  };
+  speechSynthesis.speak(utterance);
+  return true;
+ }catch(error){voiceBrowserFallback=false;return false}
+}
 async function speakClashReply(text){
  if(!voiceShouldSpeak)return;
  voiceShouldSpeak=false;
  stopVoicePlayback();
+ const voiceGender=selectedSonexVoiceGender();
+ if(clashSonexBalanceEmpty()){
+  if(speakClashLocally(text,voiceGender))return;
+ }
  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
  const controller=new AbortController();
- const voiceGender=selectedSonexVoiceGender();
  voiceTtsController=controller;
  try{
   const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text||'').slice(0,4800),voiceGender}),signal:controller.signal});
@@ -2699,6 +2750,11 @@ async function speakClashReply(text){
   }
  }catch(error){
   if(error&&error.name==='AbortError')return;
+  const failureText=String(error?.message||error||'');
+  if(/402|insufficient balance|wallet|رصيد|محفظة/i.test(failureText)){
+   clashMarkSonexBalanceEmpty();
+   if(speakClashLocally(text,voiceGender))return;
+  }
   voiceTtsController=null;
   if(voicePlaybackSource){const source=voicePlaybackSource;voicePlaybackSource=null;source.onended=null;try{source.stop()}catch(stopError){}try{source.disconnect()}catch(stopError){}}
   voicePlaybackActive=false;
