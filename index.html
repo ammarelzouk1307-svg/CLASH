@@ -1118,7 +1118,7 @@ function createProject(name){
  const project={id:'project-'+makeChatId(),name:clean,createdAt:Date.now(),updatedAt:Date.now()};
  projects=[project,...projects].slice(0,40);currentProjectId=project.id;persistProjects();
  workspaceSource='';workspaceLanguage='html';setWorkspaceCode('','html',true);
- startNewConversation(true);updateWorkspaceProjectLabel();renderProjectsList();renderChatList();return true;
+ startNewConversation(true,true);updateWorkspaceProjectLabel();renderProjectsList();renderChatList();return true;
 }
 function activateProject(id){
  if(busy)return;
@@ -1127,7 +1127,7 @@ function activateProject(id){
  currentProjectId=project.id;persistProjects();persistLastLocation();
  const latest=chats.filter(chat=>chat.projectId===project.id).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
  closeChatDrawer();
- if(latest)openSavedConversation(latest.id,true);else startNewConversation(true);
+ if(latest)openSavedConversation(latest.id,true,true);else startNewConversation(true,true);
  loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();renderProjectsList();renderChatList();
 }
 function renameProject(id){
@@ -1427,9 +1427,9 @@ function openChatDrawer(){
  chatDrawer.setAttribute('aria-hidden','false');menuButton.setAttribute('aria-expanded','true');
  renderChatList();
 }
-function openSavedConversation(id,skipWorkspaceFlush=false){
+function openSavedConversation(id,skipWorkspaceFlush=false,skipCurrentSave=false){
  if(busy)return;
- if(history.length)persistCurrentConversation();
+ if(!skipCurrentSave&&history.length)persistCurrentConversation();
  if(!skipWorkspaceFlush)flushWorkspaceSave();
  if(voiceMode||voiceOutputIsActive())closeVoiceMode();
  if(voiceMode)closeVoiceMode();
@@ -1447,19 +1447,19 @@ function openSavedConversation(id,skipWorkspaceFlush=false){
 }
 function startRegularConversation(){
  if(busy)return;
- if(currentProjectId){flushWorkspaceSave();persistCurrentConversation();currentProjectId=null;persistProjects()}
+ if(currentProjectId){flushWorkspaceSave();persistCurrentConversation();currentProjectId=null;persistProjects();startNewConversation(true,true);return}
  startNewConversation(true);
 }
 function exitProjectToChats(){
  if(busy)return;
  flushWorkspaceSave();persistCurrentConversation();currentProjectId=null;persistProjects();
  const latest=chats.filter(chat=>!chat.projectId&&Array.isArray(chat.history)&&chat.history.length).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
- if(latest)openSavedConversation(latest.id,true);else startNewConversation(true);
+ if(latest)openSavedConversation(latest.id,true,true);else startNewConversation(true,true);
  openChatDrawer();
 }
-function startNewConversation(skipWorkspaceFlush=false){
+function startNewConversation(skipWorkspaceFlush=false,skipCurrentSave=false){
  if(busy)return;
- if(history.length)persistCurrentConversation();
+ if(!skipCurrentSave&&history.length)persistCurrentConversation();
  if(!skipWorkspaceFlush)flushWorkspaceSave();
  if(voiceMode||voiceOutputIsActive())closeVoiceMode();
  if(voiceMode)closeVoiceMode();
