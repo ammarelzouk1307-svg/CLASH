@@ -1381,9 +1381,17 @@ function initializeChatManager(){
   if(savedProjectId)currentProjectId=savedProjectId;
   else if(hasLastLocation)currentProjectId=null;
  }
- if(!selected&&!savedProjectId&&lastSceneData?.type==='photorealistic'&&lastSceneData.imageUrl){
-  currentChatId=makeChatId();history=[{role:'assistant',content:'آخر صورة أنشأتها محفوظة هنا.'}];
-  const savedPhotoBubble=addLine('ai','آخر صورة أنشأتها محفوظة هنا.');
+ const savedSceneAvailable=lastSceneData?.type==='photorealistic'&&!!lastSceneData.imageUrl;
+ const sceneBelongsHere=savedSceneAvailable&&(!lastSceneData.chatId||!selected||lastSceneData.chatId===currentChatId);
+ const hasSceneImage=!!conversation.querySelector('.clash-image-card .clash-image-art');
+ if(sceneBelongsHere&&!hasSceneImage){
+  conversation.querySelectorAll('.clash-image-card').forEach(card=>{if(card.querySelector('.saved-media-placeholder'))card.remove()});
+  if(!selected){
+   currentChatId=makeChatId();history=[{role:'assistant',content:'آخر صورة أنشأتها محفوظة هنا.'}];
+  }else{
+   history.push({role:'assistant',content:'تمت استعادة آخر صورة محفوظة.'});
+  }
+  const savedPhotoBubble=addLine('ai',selected?'تمت استعادة آخر صورة محفوظة.':'آخر صورة أنشأتها محفوظة هنا.');
   clashAppendSceneImageCard(savedPhotoBubble,lastSceneData.prompt||'آخر صورة',lastSceneData.imageUrl,'هذه آخر صورة محفوظة من CLASH. يمكنك تكبيرها أو تحميلها أو متابعة التعديل عليها.');
   persistCurrentConversation();
  }
