@@ -690,6 +690,45 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
 .app.voice-active .voice-panel .voice-attach-button:active{transform:scale(.94)}
 @media(max-width:600px){.app.voice-active .voice-panel .voice-attach-button{width:29px;height:29px}.app.voice-active .voice-panel .voice-attach-button svg{width:15px;height:15px}}
 
+
+/* FINAL STACK ORDER: composer above all app content, sidebar always above composer. */
+.center{
+ z-index:2147483000!important;
+ pointer-events:auto!important;
+}
+.app.writing .center{
+ z-index:2147483000!important;
+}
+.input-wrap{
+ position:relative!important;
+ z-index:2147483001!important;
+ pointer-events:auto!important;
+}
+#writing{
+ position:relative!important;
+ z-index:2!important;
+ pointer-events:auto!important;
+}
+.input-wrap .send-button,
+.input-wrap .attach-button,
+.input-wrap .voice-attach-button{
+ position:relative!important;
+ z-index:3!important;
+ pointer-events:auto!important;
+}
+.scroll-bottom-button{
+ z-index:2147482800!important;
+}
+.menu-trigger{
+ z-index:2147483540!important;
+}
+.drawer-backdrop{
+ z-index:2147483600!important;
+}
+.chat-drawer{
+ z-index:2147483646!important;
+}
+
 </style>
 </head>
 <body>
