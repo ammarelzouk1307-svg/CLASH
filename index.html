@@ -184,7 +184,11 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .photo-attachment-info strong{font-size:12px;color:#e8edf0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .photo-attachment-info span{font-size:10px;color:#84939a}
 .photo-chip-remove{border:1px solid #3a4a54;background:#1b2830;color:#dcebf0;border-radius:9px;padding:3px 9px;font-size:18px;cursor:pointer}
-.photo-bubble-image{display:block;width:min(360px,100%);max-height:360px;object-fit:contain;border-radius:12px;margin-top:9px;background:#090909;border:1px solid #303030}
+.line.user .bubble.has-photo{display:block;width:min(440px,86vw);max-width:100%;padding:10px;border:1px solid #3a4654;border-radius:18px;background:linear-gradient(145deg,#1d242c,#14191f);box-shadow:inset 0 1px 0 #ffffff08}
+.photo-bubble-media{display:block;width:100%;overflow:hidden;border:1px solid #303c49;border-radius:13px;background:#080c11}
+.photo-bubble-image{display:block;width:100%;max-width:100%;max-height:390px;object-fit:contain;margin:0;border:0;border-radius:0;background:#080c11}
+.photo-bubble-caption{padding:7px 9px 2px;color:#aab9c8;font-size:10px;line-height:1.4;text-align:right}
+.photo-bubble-actions{display:flex;gap:8px;margin-top:8px}
 
 
 .photo-editor-overlay{position:fixed;inset:0;z-index:250;background:#000e;display:none;align-items:center;justify-content:center;padding:12px}
@@ -1328,6 +1332,25 @@ function scrollConversationToBottom(smooth=true){
  conversation.scrollTo({top:conversation.scrollHeight,behavior:smooth?'smooth':'auto'});
  setTimeout(refreshScrollBottomButton,220);
 }
+function restoreConversationScrollPosition(chatId,savedTop){
+ const numeric=Number(savedTop),hasSaved=savedTop!==null&&savedTop!==undefined&&Number.isFinite(numeric)&&numeric>=0;
+ let applied=false;
+ const apply=()=>{
+  if(chatId&&currentChatId!==chatId)return;
+  const max=Math.max(0,conversation.scrollHeight-conversation.clientHeight);
+  conversation.scrollTop=hasSaved?Math.min(numeric,max):max;
+  refreshScrollBottomButton();applied=true;
+ };
+ requestAnimationFrame(()=>requestAnimationFrame(apply));
+ setTimeout(apply,260);
+ const images=[...conversation.querySelectorAll('img')];
+ if(images.some(image=>!image.complete)){
+  Promise.all(images.map(image=>image.complete?Promise.resolve():new Promise(resolve=>{
+   image.addEventListener('load',resolve,{once:true});image.addEventListener('error',resolve,{once:true});setTimeout(resolve,1800);
+  }))).then(()=>{if(!applied||chatId===currentChatId)setTimeout(apply,80)}).catch(()=>{});
+ }
+}
+
 function refreshScrollBottomButton(){
  const distance=conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop;
  document.body.classList.toggle('show-scroll-bottom',conversation.children.length>0&&distance>42);
@@ -1569,7 +1592,7 @@ function openSavedConversation(id,skipWorkspaceFlush=false,skipCurrentSave=false
  writing.value='';closeChatDrawer();
  try{localStorage.setItem(CURRENT_CHAT_KEY,currentChatId)}catch(error){}
  persistLastLocation();
- renderChatList();update();loadWorkspaceForCurrentContext();migrateSavedProjectCodeCards();updateWorkspaceProjectLabel();requestAnimationFrame(()=>scrollConversationToBottom(false));
+ renderChatList();update();loadWorkspaceForCurrentContext();migrateSavedProjectCodeCards();updateWorkspaceProjectLabel();clashRestoreLastPhotoFromConversation();restoreConversationScrollPosition(chat.id,chat.scrollTop);
 }
 function startRegularConversation(){
  if(busy)return;
@@ -1659,7 +1682,8 @@ async function initializeChatManager(){
  }
  persistProjects();persistLastLocation();
  renderChatList();loadWorkspaceForCurrentContext();migrateSavedProjectCodeCards();updateWorkspaceProjectLabel();
- requestAnimationFrame(()=>scrollConversationToBottom(false));
+ if(selected)clashRestoreLastPhotoFromConversation();
+ restoreConversationScrollPosition(currentChatId,selected?selected.scrollTop:null);
 }
 menuButton.addEventListener('click',()=>chatDrawer.classList.contains('open')?closeChatDrawer():openChatDrawer());
 drawerClose.addEventListener('click',closeChatDrawer);
@@ -1678,12 +1702,14 @@ conversation.addEventListener("scroll",()=>{
   const active=chats.find(item=>item.id===currentChatId);
   if(!active)return;
   active.scrollTop=Math.max(0,Math.round(conversation.scrollTop||0));
+  active.updatedAt=Date.now();
   try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chats))}catch(error){}
+  clashArchiveWrite('chats',active.id,active).catch(()=>{});
  },180);
 },{passive:true});
 
 function update(){
- const hasText=writing.value.trim().length>0||pendingAttachments.length>0||!!imageAttachment||history.length>0;
+ const hasText=writing.value.trim().length>0||pendingAttachments.length>0||!!imageAttachment||history.length>0||!!conversation.querySelector('.line.user');
  app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);
  writing.style.height='45px';writing.style.height=Math.max(45,Math.min(writing.scrollHeight,170))+'px';
  sendButton.disabled=false;
@@ -1757,10 +1783,28 @@ async function clashCompressImageFile(file){
  }finally{URL.revokeObjectURL(url)}
 }
 function appendPhotoBubble(bubble,fileOrDataUrl){
- const image=document.createElement('img');image.className='photo-bubble-image';image.src=typeof fileOrDataUrl==='string'?fileOrDataUrl:URL.createObjectURL(fileOrDataUrl);image.alt='صورة مرفقة من المستخدم';bubble.append(image);
+ bubble.classList.add('has-photo');
+ const media=document.createElement('div');media.className='photo-bubble-media';
+ const image=document.createElement('img');image.className='photo-bubble-image';
+ image.src=typeof fileOrDataUrl==='string'?fileOrDataUrl:URL.createObjectURL(fileOrDataUrl);
+ image.alt='الصورة المرفقة مع رسالة المستخدم';image.loading='lazy';media.append(image);
+ const caption=document.createElement('div');caption.className='photo-bubble-caption';caption.textContent='الصورة المرفقة مع رسالتك';media.append(caption);
+ bubble.append(media);
  const actions=document.createElement('div');actions.className='photo-bubble-actions';
  const edit=document.createElement('button');edit.type='button';edit.textContent='تعديل الصورة';
- edit.addEventListener('click',()=>openPhotoEditor(lastPhotoFile||file));actions.append(edit);bubble.append(actions);
+ edit.addEventListener('click',async()=>{if(!lastPhotoFile)await clashRestoreLastPhotoFromConversation();if(lastPhotoFile)openPhotoEditor(lastPhotoFile)});
+ actions.append(edit);bubble.append(actions);
+}
+async function clashRestoreLastPhotoFromConversation(){
+ const images=[...conversation.querySelectorAll('.line.user .photo-bubble-image')],image=images[images.length-1];
+ if(!image){lastPhotoFile=null;return}
+ const src=String(image.getAttribute('src')||'');
+ if(!src.startsWith('data:image/'))return;
+ try{
+  const response=await fetch(src);if(!response.ok)throw new Error('تعذر استعادة الصورة');
+  const blob=await response.blob();
+  lastPhotoFile=new File([blob],'clash-chat-photo.'+(blob.type.includes('png')?'png':'jpg'),{type:blob.type||'image/jpeg'});
+ }catch(error){lastPhotoFile=null}
 }function fileExtensionForLanguage(language){const map={html:'html',htm:'html',css:'css',js:'js',javascript:'js',mjs:'mjs',typescript:'ts',ts:'ts',tsx:'tsx',jsx:'jsx',python:'py',py:'py',json:'json',xml:'xml',sql:'sql',java:'java',c:'c',cpp:'cpp',bash:'sh',sh:'sh',markdown:'md',md:'md',yaml:'yaml',yml:'yaml',text:'txt',plaintext:'txt'};return map[language.toLowerCase()]||'txt'}
 function downloadSource(source,filename){const blob=new Blob([source],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function makePreviewDocument(source,language){const lang=language.toLowerCase();let kind=lang;
@@ -1772,7 +1816,7 @@ return {kind,runnable:false,document:''}}
 function showPreview(source,language){currentPreview={source,language};const preview=makePreviewDocument(source,language);previewTitle.textContent='معاينة '+(language||'الكود');previewNote.hidden=preview.runnable;previewFrame.hidden=!preview.runnable;previewFrame.srcdoc=preview.runnable?preview.document:'';previewNote.textContent=preview.runnable?'':'المعاينة المباشرة متاحة حاليًا لأكواد HTML وCSS وJavaScript. تقدر تحمّل الملف من الزر بالأعلى.';previewOverlay.classList.add('open');document.body.classList.add('preview-open')}
 function closePreview(){previewOverlay.classList.remove('open');document.body.classList.remove('preview-open');previewFrame.srcdoc='';currentPreview=null}
 
-function addLine(role,text){const follow=role==='user'||isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;app.classList.add('has-chat');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);if(follow)conversation.scrollTop=conversation.scrollHeight;return bubble}
+function addLine(role,text){const follow=role==='user'||isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;app.classList.add('has-chat');if(role==='user')app.classList.add('writing');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);if(follow)conversation.scrollTop=conversation.scrollHeight;return bubble}
 function appendInlineFormatted(parent,text){
  const tokenPattern=/(https?:\/\/[^\s<>"'\x60]+|www\.[^\s<>"'\x60]+|(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?::\d{2,5})?(?:\/[^\s<>"'\x60]*)?|\x60[^\x60]+\x60|\*\*[^*]+\*\*|\*[^*]+\*)/gi;
  let last=0,match;
@@ -1788,6 +1832,48 @@ function appendInlineFormatted(parent,text){
   last=tokenPattern.lastIndex;
  }
  if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
+}
+function guessCodeLanguage(source,hint=''){
+ const label=String(hint||'').trim().toLowerCase().replace(/^language-/, '').split(/[\s,;]+/)[0];
+ const aliases={js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'typescript',jsx:'javascript',py:'python',htm:'html',jsonc:'json',yml:'yaml',sh:'bash',shell:'bash',md:'markdown',txt:'text',plain:'text',plaintext:'text',svg:'xml'};
+ const known=['javascript','typescript','python','html','css','scss','json','yaml','bash','markdown','text','sql','xml','java','c','cpp','go','rust','php','ruby','swift','kotlin'];
+ if(aliases[label])return aliases[label];if(known.includes(label))return label;
+ const code=String(source||'').trim();if(!code)return 'text';
+ if(/^\s*(?:<!doctype\s+html|<html\b|<head\b|<body\b|<div\b|<section\b|<svg\b)/i.test(code))return 'html';
+ if(/^\s*<\?xml\b|<\/?[A-Za-z][\w:.-]*(?:\s[^<>]*)?>/m.test(code))return /<svg\b/i.test(code)?'xml':'html';
+ try{JSON.parse(code);return 'json'}catch(_){}
+ if(/^\s*(?:SELECT|WITH\s+[\w]+|INSERT\s+INTO|UPDATE\s+\w+\s+SET|CREATE\s+TABLE|DELETE\s+FROM)\b/im.test(code))return 'sql';
+ if(/^\s*(?:def\s+\w+\s*\(|class\s+\w+.*:|from\s+\w+\s+import\s+|import\s+\w+|print\s*\()/m.test(code))return 'python';
+ if(/^\s*(?:#include\s*[<"]|int\s+main\s*\(|std::)/m.test(code))return 'cpp';
+ if(/^\s*(?:package\s+main|func\s+\w+\s*\()/m.test(code))return 'go';
+ if(/^\s*(?:fn\s+main\s*\(|let\s+mut\s+\w+)/m.test(code))return 'rust';
+ if(/^\s*(?:public\s+class\s+\w+|public\s+static\s+void\s+main)/m.test(code))return 'java';
+ if(/^\s*(?:const|let|var|function|async\s+function|export\s+|import\s+|class\s+\w+|document\.|window\.|console\.)\b/m.test(code)||/=>|===|!==|\bconsole\.(?:log|error|warn)\s*\(/.test(code))return 'javascript';
+ if(/[.#]?[A-Za-z][\w#.: -]*\s*\{[\s\S]*?\b(?:color|background|margin|padding|display|font-size|width|height)\s*:/i.test(code))return 'css';
+ if(/^\s*[\w.-]+\s*:\s*.+(?:\n\s+[\w.-]+\s*:|$)/m.test(code))return 'yaml';
+ if(/^\s*(?:#!\/|echo\s+|if\s+\[\[?|\$[A-Z_]+\s*=)/m.test(code))return 'bash';
+ return 'text';
+}
+function looksLikeCodeLine(value){
+ const line=String(value||''),trimmed=line.trim();if(!trimmed)return false;
+ return /^\s*(?:\/\/|\/\*|\*\/|\*|#|<!--|-->|<!doctype\b|<\/?[A-Za-z][\w:.-]*(?:\s[^<>]*)?\/?>)/i.test(line)
+  ||/^\s*(?:const|let|var|function|async\s+function|class|return|if|else|for|while|switch|case|break|continue|try|catch|throw|import|export|from|def|pass|print|SELECT|INSERT|UPDATE|DELETE|CREATE|interface|type)\b/.test(line)
+  ||/(?:=>|===|!==|==|!=|&&|\|\||\+\+|--|:=)/.test(line)
+  ||/[{};]\s*$/.test(trimmed)
+  ||/^\s*[\w$.-]+\s*[:=]\s*.+[,;]?$/.test(line)
+  ||/^\s*(?:<\/?[A-Za-z][\w:.-]*|[\w.-]+\([^)]*\)\s*\{)/.test(line);
+}
+function detectBareCodeBlock(value){
+ const raw=String(value||'').replace(/\r/g,'').trim();if(!raw||raw.length>60000)return null;
+ let source=raw;
+ const fence=source.match(/^\s*(?:\x60{3,}|~{3,})[^\n]*\n([\s\S]*?)\n(?:\x60{3,}|~{3,})\s*$/);
+ if(fence)source=fence[1].trim();
+ const lines=source.split('\n').filter(line=>line.trim());if(!lines.length)return null;
+ const language=guessCodeLanguage(source,'');
+ const strongSyntax=/(?:=>|===|!==|<\/?[A-Za-z][^>]*>|[{};]\s*$|^\s*(?:const|let|var|function|class|def|import|export|SELECT|#include|fn\s+main)\b)/m.test(source);
+ const signals=lines.filter(looksLikeCodeLine).length,ratio=signals/lines.length;
+ if(!strongSyntax||language==='text'||(lines.length===1&&signals===0)||(lines.length>1&&ratio<0.38)||(lines.length>2&&signals<2))return null;
+ return {source,language};
 }
 function renderSmartText(target,text){
   const wholeCode=detectBareCodeBlock(text);
