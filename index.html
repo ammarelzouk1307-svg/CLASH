@@ -862,11 +862,13 @@ function clashOpenArchiveDatabase(){
  if(!('indexedDB'in window))return Promise.reject(new Error('IndexedDB غير متاح'));
  if(clashArchiveDatabasePromise)return clashArchiveDatabasePromise;
  clashArchiveDatabasePromise=new Promise((resolve,reject)=>{
-  const request=indexedDB.open(CLASH_ARCHIVE_DB_NAME,1);
+  const request=indexedDB.open(CLASH_ARCHIVE_DB_NAME,2);
   request.onupgradeneeded=()=>{
    const db=request.result;
    if(!db.objectStoreNames.contains('chats'))db.createObjectStore('chats',{keyPath:'id'});
    if(!db.objectStoreNames.contains('artifacts'))db.createObjectStore('artifacts',{keyPath:'id'});
+   if(!db.objectStoreNames.contains('projects'))db.createObjectStore('projects',{keyPath:'id'});
+   if(!db.objectStoreNames.contains('workspace'))db.createObjectStore('workspace',{keyPath:'id'});
   };
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error||new Error('تعذر فتح أرشيف المحادثات'));
@@ -981,18 +983,37 @@ function migrateSavedProjectCodeCards(){
 }
 function persistProjects(){
  try{localStorage.setItem(PROJECTS_STORAGE_KEY,JSON.stringify(projects.slice(0,40)));if(currentProjectId)localStorage.setItem(CURRENT_PROJECT_KEY,currentProjectId);else localStorage.removeItem(CURRENT_PROJECT_KEY)}catch(error){}
+ clashArchiveWrite('projects','all',projects.slice(0,40)).catch(()=>{});
 }
 function persistLastLocation(){
  try{localStorage.setItem(LAST_LOCATION_KEY,JSON.stringify({projectId:currentProjectId||null,chatId:currentChatId||null,updatedAt:Date.now()}))}catch(error){}
 }
-function initializeProjects(){
- try{const saved=JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY)||'[]');if(Array.isArray(saved))projects=saved.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string').slice(0,40)}catch(error){projects=[]}
+async function initializeProjects(){
+ let localProjects=[];
+ try{const saved=JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY)||'[]');if(Array.isArray(saved))localProjects=saved.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string')}catch(error){}
+ try{
+  const archived=await clashArchiveRead('projects','all');
+  if(Array.isArray(archived)&&archived.length){const map=new Map(archived.map(p=>[p.id,p]));localProjects.forEach(p=>map.set(p.id,{...(map.get(p.id)||{}),...p}));projects=[...map.values()].slice(0,40);try{localStorage.setItem(PROJECTS_STORAGE_KEY,JSON.stringify(projects))}catch(error){}}
+  else projects=localProjects.slice(0,40);
+ }catch(error){projects=localProjects.slice(0,40)}
+ try{
+  const local=JSON.parse(localStorage.getItem(WORKSPACE_FILES_KEY)||'{}');
+  if(local&&typeof local==='object')workspaceFiles=local;
+ }catch(error){}
+ try{
+  const archivedWorkspace=await clashArchiveRead('workspace','all');
+  if(archivedWorkspace&&typeof archivedWorkspace==='object'){
+   Object.entries(archivedWorkspace).forEach(([key,value])=>{if(!workspaceFiles[key]||(value?.updatedAt||0)>=(workspaceFiles[key]?.updatedAt||0))workspaceFiles[key]=value});
+   try{localStorage.setItem(WORKSPACE_FILES_KEY,JSON.stringify(workspaceFiles))}catch(error){}
+  }
+ }catch(error){}
  try{const savedId=localStorage.getItem(CURRENT_PROJECT_KEY);currentProjectId=projects.some(p=>p.id===savedId)?savedId:null}catch(error){currentProjectId=null}
 }
 function currentWorkspaceKey(){return currentProjectId?'project:'+currentProjectId:(currentChatId?'chat:'+currentChatId:'scratch')}
 function flushWorkspaceSave(){if(workspaceSaveTimer){clearTimeout(workspaceSaveTimer);workspaceSaveTimer=null}persistWorkspace()}
 function persistWorkspace(){
- try{workspaceFiles[currentWorkspaceKey()]={source:workspaceSource,language:workspaceLanguage,updatedAt:Date.now()};const entries=Object.entries(workspaceFiles).sort((a,b)=>(b[1]?.updatedAt||0)-(a[1]?.updatedAt||0)).slice(0,35);workspaceFiles=Object.fromEntries(entries);localStorage.setItem(WORKSPACE_FILES_KEY,JSON.stringify(workspaceFiles));workspaceSaveState.textContent='تم الحفظ تلقائيًا'}catch(error){workspaceSaveState.textContent='تعذر الحفظ؛ مساحة المتصفح ممتلئة'}
+ try{workspaceFiles[currentWorkspaceKey()]={source:workspaceSource,language:workspaceLanguage,updatedAt:Date.now()};const entries=Object.entries(workspaceFiles).sort((a,b)=>(b[1]?.updatedAt||0)-(a[1]?.updatedAt||0));workspaceFiles=Object.fromEntries(entries);localStorage.setItem(WORKSPACE_FILES_KEY,JSON.stringify(workspaceFiles));workspaceSaveState.textContent='تم الحفظ تلقائيًا'}catch(error){workspaceSaveState.textContent='الحفظ المحلي مستمر في الأرشيف'}
+ clashArchiveWrite('workspace','all',workspaceFiles).catch(()=>{});
 }
 function workspaceFileExtension(language){
  const lang=String(language||'code').toLowerCase();
@@ -1062,7 +1083,7 @@ function setWorkspaceCode(source,language='code',persist=true){
  if(workspaceTab==='preview')setWorkspacePreview();
 }
 function loadWorkspaceForCurrentContext(){
- try{const saved=JSON.parse(localStorage.getItem(WORKSPACE_FILES_KEY)||'{}');if(saved&&typeof saved==='object')workspaceFiles=saved}catch(error){workspaceFiles={}}
+ try{const saved=JSON.parse(localStorage.getItem(WORKSPACE_FILES_KEY)||'{}');if(saved&&typeof saved==='object'){Object.entries(saved).forEach(([key,value])=>{if(!workspaceFiles[key]||(value?.updatedAt||0)>=(workspaceFiles[key]?.updatedAt||0))workspaceFiles[key]=value})}}catch(error){}
  const saved=workspaceFiles[currentWorkspaceKey()];
  if(saved&&typeof saved.source==='string'&&saved.source.trim()){setWorkspaceCode(saved.source,saved.language||'code',false);return}
  const snippets=[...conversation.querySelectorAll('.code-card pre code')];
@@ -1223,7 +1244,7 @@ function clashSaveArtifactCard(card){
  if(!card||!currentChatId)return;
  const id=card.dataset.clashArtifactId||clashMakeArtifactId();card.dataset.clashArtifactId=id;
  const button=card.querySelector('[data-clash-artifact-download]'),editor=card.querySelector('.clash-artifact-editor'),title=card.querySelector('.clash-artifact-title-input'),source=card.querySelector('.clash-artifact-source'),theme=card.querySelector('.clash-artifact-theme');
- const item={id,type:String(button?.dataset.artifactType||'txt'),name:String(title?.value||button?.dataset.artifactName||'مستند').trim(),content:String(editor?editor.value:source?.textContent||'').slice(0,90000),theme:theme?.value||'auto',fontSize:Number(card.querySelector('.clash-artifact-font-size')?.value||16),layout:card.querySelector('.clash-artifact-layout')?.value||'comfortable',design:card.querySelector('.clash-artifact-design')?.value||'auto',appUrl:String(card.querySelector('.clash-artifact-app-url')?.value||''),imageQuery:String(card.querySelector('.clash-artifact-image-query')?.value||''),image:card.dataset.pdfImageUrl?{url:card.dataset.pdfImageUrl,source:card.dataset.pdfImageSource||'',title:card.dataset.pdfImageTitle||'',domain:card.dataset.pdfImageDomain||''}:null,updatedAt:Date.now()};
+ const item={id,type:String(button?.dataset.artifactType||'txt'),name:String(title?.value||button?.dataset.artifactName||'مستند').trim(),content:String(editor?editor.value:source?.textContent||''),theme:theme?.value||'auto',fontSize:Number(card.querySelector('.clash-artifact-font-size')?.value||16),layout:card.querySelector('.clash-artifact-layout')?.value||'comfortable',design:card.querySelector('.clash-artifact-design')?.value||'auto',appUrl:String(card.querySelector('.clash-artifact-app-url')?.value||''),imageQuery:String(card.querySelector('.clash-artifact-image-query')?.value||''),image:card.dataset.pdfImageUrl?{url:card.dataset.pdfImageUrl,source:card.dataset.pdfImageSource||'',title:card.dataset.pdfImageTitle||'',domain:card.dataset.pdfImageDomain||''}:null,updatedAt:Date.now()};
  try{
   const store=clashLoadArtifactStore(),list=Array.isArray(store[currentChatId])?store[currentChatId]:[];
   store[currentChatId]=[item,...list.filter(old=>old&&old.id!==id)];
@@ -1248,7 +1269,7 @@ function clashRestoreArtifactsForChat(chatId){
   if(editor)editor.value=String(item.content||'');
   if(source)source.textContent=String(item.content||'');
   if(title){title.value=String(item.name||'').replace(/\.(pdf|mp3|mpeg|wav)$/i,'');if(button)button.dataset.artifactName=item.name}
-  if(theme)theme.value=item.theme||'violet';const fontSize=card.querySelector('.clash-artifact-font-size'),layout=card.querySelector('.clash-artifact-layout'),design=card.querySelector('.clash-artifact-design'),appUrl=card.querySelector('.clash-artifact-app-url');if(fontSize)fontSize.value=String(item.fontSize||16);if(layout)layout.value=item.layout||'comfortable';if(design)design.value=item.design||'report';if(appUrl)appUrl.value=String(item.appUrl||'');if(item.image&&item.image.url){card.dataset.pdfImageUrl=item.image.url;card.dataset.pdfImageSource=item.image.source||'';card.dataset.pdfImageTitle=item.image.title||'';card.dataset.pdfImageDomain=item.image.domain||'';const preview=card.querySelector('.clash-artifact-image-selected'),previewImg=card.querySelector('.clash-artifact-image-preview'),previewInfo=card.querySelector('.clash-artifact-image-preview-info');if(preview&&previewImg){preview.hidden=false;previewImg.src=item.image.url;if(previewInfo)previewInfo.textContent='الصورة المختارة'+(item.image.domain?' · '+item.image.domain:'')}}
+  if(theme)theme.value=item.theme||'auto';const fontSize=card.querySelector('.clash-artifact-font-size'),layout=card.querySelector('.clash-artifact-layout'),design=card.querySelector('.clash-artifact-design'),appUrl=card.querySelector('.clash-artifact-app-url');if(fontSize)fontSize.value=String(item.fontSize||16);if(layout)layout.value=item.layout||'comfortable';if(design)design.value=item.design||'auto';if(appUrl)appUrl.value=String(item.appUrl||'');if(item.image&&item.image.url){card.dataset.pdfImageUrl=item.image.url;card.dataset.pdfImageSource=item.image.source||'';card.dataset.pdfImageTitle=item.image.title||'';card.dataset.pdfImageDomain=item.image.domain||'';const preview=card.querySelector('.clash-artifact-image-selected'),previewImg=card.querySelector('.clash-artifact-image-preview'),previewInfo=card.querySelector('.clash-artifact-image-preview-info');if(preview&&previewImg){preview.hidden=false;previewImg.src=item.image.url;if(previewInfo)previewInfo.textContent='الصورة المختارة'+(item.image.domain?' · '+item.image.domain:'')}}
  }
 }
 function clashForgetChatArtifacts(chatId){
