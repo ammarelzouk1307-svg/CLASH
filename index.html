@@ -643,6 +643,21 @@ body.show-scroll-bottom .scroll-bottom-button{opacity:1;visibility:visible;point
 .clash-image-lightbox-return{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:3;background:#111e;border-color:#777;box-shadow:0 5px 24px #000a}
 body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bottom-button{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translate(-50%,0) scale(1)!important;z-index:2147483000!important;bottom:68px!important}
 @media(max-width:600px){.clash-pdf-preview-head{min-height:56px;padding:8px}.clash-pdf-preview-head strong{font-size:11px}.clash-pdf-preview-head button{padding:0 9px}.clash-pdf-preview-return,.clash-image-lightbox-return{bottom:12px}}
+
+/* Sidebar chat history: independent, comfortable scrolling. */
+.chat-drawer{gap:9px!important;min-height:0}
+.chat-drawer>.drawer-header,.chat-drawer>.new-chat-button,.chat-drawer>.new-project-button,.chat-drawer>.exit-project-button,.chat-drawer>.drawer-section-label,.chat-drawer>.drawer-footer{flex:0 0 auto}
+.chat-drawer>.project-list{flex:0 1 auto!important;min-height:0!important;max-height:105px!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.chat-drawer>#chatListHeading{margin-top:3px;flex:0 0 auto}
+.chat-drawer>.chat-list{display:flex!important;flex:1 1 0%!important;width:100%;min-width:0;min-height:150px!important;max-height:none!important;height:0;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:smooth;scrollbar-width:thin!important;scrollbar-color:#777 #171719!important;padding:4px 3px 16px!important;contain:layout paint}
+.chat-drawer>.chat-list:focus{outline:1px solid #ffffff22;outline-offset:2px;border-radius:12px}
+.chat-drawer>.chat-list::-webkit-scrollbar{width:9px}
+.chat-drawer>.chat-list::-webkit-scrollbar-track{background:#171719;border-radius:10px}
+.chat-drawer>.chat-list::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#777,#444);border:2px solid #171719;border-radius:10px}
+.chat-drawer>.chat-list::-webkit-scrollbar-thumb:hover{background:#aaa}
+.chat-list>.chat-entry{flex:0 0 auto;min-height:54px}
+@media(max-height:720px){.chat-drawer{gap:7px!important;padding-top:12px!important;padding-bottom:10px!important}.chat-drawer>.project-list{max-height:72px!important}.chat-drawer>.chat-list{min-height:110px!important}.chat-drawer>.new-chat-button{min-height:56px!important}}
+@media(max-width:600px){.chat-drawer>.chat-list{min-height:140px!important;scrollbar-width:thin!important;overscroll-behavior-y:contain}}
 </style>
 </head>
 <body>
@@ -658,7 +673,7 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
  <div class="drawer-section-label projects-label">مشاريعك</div>
  <div class="project-list" id="projectList"><div class="project-list-empty">مشاريعك الجديدة هتظهر هنا.</div></div>
  <div class="drawer-section-label" id="chatListHeading">جميع المحادثات</div>
- <div class="chat-list" id="chatList"><div class="chat-list-empty">محادثاتك هتظهر هنا بعد أول رسالة.</div></div>
+ <div class="chat-list" id="chatList" role="region" aria-label="قائمة المحادثات القابلة للتمرير" tabindex="0"><div class="chat-list-empty">محادثاتك هتظهر هنا بعد أول رسالة.</div></div>
  <div class="drawer-footer"><button class="settings-open" id="settingsOpen" type="button"><span class="settings-open-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.2.9-1.2 2.1-1.4-.5a7.9 7.9 0 0 1-1.5.9l-.2 1.5h-2.5l-.3-1.5a7.9 7.9 0 0 1-1.6-.9l-1.3.5-1.3-2.1 1.2-.9a7.4 7.4 0 0 1 0-1.8l-1.2-.9 1.3-2.1 1.3.5a7.9 7.9 0 0 1 1.6-.9l.3-1.5h2.5l.2 1.5a7.9 7.9 0 0 1 1.5.9l1.4-.5 1.2 2.1-1.2.9a7.4 7.4 0 0 1 0 1.8Z" transform="translate(-2 -1) scale(1.1)"/></svg></span><span class="settings-open-copy"><strong>الإعدادات</strong><small>خصص صوت وتجربة CLASH</small></span><span class="settings-open-arrow" aria-hidden="true">‹</span></button><span>تُحفظ المحادثات على هذا الجهاز فقط</span></div>
 </aside>
 <aside class="workspace-panel" id="workspacePanel" aria-label="مساحة كتابة الكود ومعاينته">
