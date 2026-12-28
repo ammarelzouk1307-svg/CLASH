@@ -857,7 +857,7 @@ try{
  }
 }catch(error){}
 const CLASH_ARCHIVE_DB_NAME='clash_local_archive_v2';
-let clashArchiveDatabasePromise=null;
+let clashArchiveDatabasePromise=null,clashArchivedArtifactsCache={};
 function clashOpenArchiveDatabase(){
  if(!('indexedDB'in window))return Promise.reject(new Error('IndexedDB غير متاح'));
  if(clashArchiveDatabasePromise)return clashArchiveDatabasePromise;
@@ -908,7 +908,8 @@ async function clashLoadArchivedArtifacts(chatId){
   const merged=new Map(archived.map(item=>[item.id,item]));
   local.forEach(item=>{const old=merged.get(item.id);if(!old||(item.updatedAt||0)>=(old.updatedAt||0))merged.set(item.id,item)});
   store[chatId]=[...merged.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  localStorage.setItem(ARTIFACTS_STORAGE_KEY,JSON.stringify(store));
+  clashArchivedArtifactsCache[chatId]=store[chatId];
+  try{localStorage.setItem(ARTIFACTS_STORAGE_KEY,JSON.stringify(store))}catch(error){}
  }catch(error){}
 }
 function makeChatId(){
@@ -1245,16 +1246,16 @@ function clashSaveArtifactCard(card){
  const id=card.dataset.clashArtifactId||clashMakeArtifactId();card.dataset.clashArtifactId=id;
  const button=card.querySelector('[data-clash-artifact-download]'),editor=card.querySelector('.clash-artifact-editor'),title=card.querySelector('.clash-artifact-title-input'),source=card.querySelector('.clash-artifact-source'),theme=card.querySelector('.clash-artifact-theme');
  const item={id,type:String(button?.dataset.artifactType||'txt'),name:String(title?.value||button?.dataset.artifactName||'مستند').trim(),content:String(editor?editor.value:source?.textContent||''),theme:theme?.value||'auto',fontSize:Number(card.querySelector('.clash-artifact-font-size')?.value||16),layout:card.querySelector('.clash-artifact-layout')?.value||'comfortable',design:card.querySelector('.clash-artifact-design')?.value||'auto',appUrl:String(card.querySelector('.clash-artifact-app-url')?.value||''),imageQuery:String(card.querySelector('.clash-artifact-image-query')?.value||''),image:card.dataset.pdfImageUrl?{url:card.dataset.pdfImageUrl,source:card.dataset.pdfImageSource||'',title:card.dataset.pdfImageTitle||'',domain:card.dataset.pdfImageDomain||''}:null,updatedAt:Date.now()};
- try{
-  const store=clashLoadArtifactStore(),list=Array.isArray(store[currentChatId])?store[currentChatId]:[];
-  store[currentChatId]=[item,...list.filter(old=>old&&old.id!==id)];
-  localStorage.setItem(ARTIFACTS_STORAGE_KEY,JSON.stringify(store));
-  clashArchiveWrite('artifacts',currentChatId,store[currentChatId]).catch(()=>{});
- }catch(error){}
+ const store=clashLoadArtifactStore(),list=Array.isArray(store[currentChatId])?store[currentChatId]:[];
+ store[currentChatId]=[item,...list.filter(old=>old&&old.id!==id)];
+ clashArchivedArtifactsCache[currentChatId]=store[currentChatId];
+ clashArchiveWrite('artifacts',currentChatId,store[currentChatId]).catch(()=>{});
+ try{localStorage.setItem(ARTIFACTS_STORAGE_KEY,JSON.stringify(store))}catch(error){}
 }
 function clashRestoreArtifactsForChat(chatId){
  if(!chatId)return;
- const store=clashLoadArtifactStore(),items=Array.isArray(store[chatId])?store[chatId]:[];
+ const store=clashLoadArtifactStore(),localItems=Array.isArray(store[chatId])?store[chatId]:[],archivedItems=Array.isArray(clashArchivedArtifactsCache[chatId])?clashArchivedArtifactsCache[chatId]:[];
+ const mergedItems=new Map(archivedItems.map(item=>[item.id,item]));localItems.forEach(item=>mergedItems.set(item.id,item));const items=[...mergedItems.values()];
  for(const item of items){
   if(!item||!item.id||!String(item.content||'').trim())continue;
   let card=[...conversation.querySelectorAll('[data-clash-artifact-id]')].find(node=>node.dataset.clashArtifactId===item.id);
@@ -2952,8 +2953,7 @@ workspaceMobileCancel.addEventListener('click',()=>{workspaceMobileMenu.classLis
 workspaceMobileMenu.addEventListener('click',event=>{if(event.target===workspaceMobileMenu){workspaceMobileMenu.classList.remove('open');workspaceMobileMenu.setAttribute('aria-hidden','true')}});
 workspaceMobileMenu.querySelectorAll('[data-workspace-choice]').forEach(button=>button.addEventListener('click',()=>{setWorkspaceTab(button.dataset.workspaceChoice,true);workspaceMobileMenu.setAttribute('aria-hidden','true')}));
 workspacePanelClose.addEventListener('click',closeWorkspaceMobile);
-initializeProjects();
-initializeChatManager().then(()=>{updateWorkspaceMobileButton();update()}).catch(()=>{});
+initializeProjects().then(()=>initializeChatManager()).then(()=>{updateWorkspaceMobileButton();update()}).catch(()=>{});
 updateWorkspaceMobileButton();
 update();
 </script>
