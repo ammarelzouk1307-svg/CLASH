@@ -2283,7 +2283,7 @@ async function clashGenerateImage(prompt,reply,isEdit,options={}){
  if(!options.append){const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent=isEdit?'تم إنشاء نسخة معدّلة من الصورة.':'تم إنشاء الصورة الواقعية بنجاح.';reply.append(intro);}
  const card=document.createElement('div');card.className='clash-image-card';
  const head=document.createElement('div');head.className='clash-image-head';
- const title=document.createElement('strong');title.textContent=String(prompt||'صورة جديدة').replace(/\\s+/g,' ').slice(0,58)||'صورة جديدة';
+ const title=document.createElement('strong');title.textContent=String(prompt||'صورة جديدة').replace(/\s+/g,' ').slice(0,58)||'صورة جديدة';
  const tag=document.createElement('span');tag.textContent='CLASH IMAGE';head.append(title,tag);
  const image=document.createElement('img');image.className='clash-image-art';image.alt='صورة واقعية أنشأها CLASH';image.loading='eager';image.src=result.imageUrl;
  const meta=document.createElement('div');meta.className='clash-image-meta';meta.textContent='الصورة جاهزة. يمكنك تكبيرها أو تحميلها. تم التوليد عبر Cloudflare Workers AI.';
