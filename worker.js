@@ -64,6 +64,15 @@ export default {
       }});
     }
 
+    if (url.pathname === "/health" && request.method === "GET") {
+      return new Response(JSON.stringify({
+        ok: true,
+        workersAI: !!(env.AI && typeof env.AI.run === "function"),
+        imageModel: "@cf/black-forest-labs/flux-2-klein-4b",
+        bindingName: "AI"
+      }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
+    }
+
     // Open the Worker URL to see the CLASH app.
     if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") {
       return new Response(APP_HTML, {
@@ -242,7 +251,7 @@ export default {
     if (url.pathname === "/scene" && request.method === "POST") {
       try {
         if (!env.AI || typeof env.AI.run !== "function") {
-          return new Response(JSON.stringify({ error: "ربط Workers AI غير موجود. تأكد أن اسم الـBinding هو AI ثم احفظ الإعدادات." }), { status: 503, headers: cors });
+          return new Response(JSON.stringify({ error: "ربط Workers AI غير ظاهر في النسخة المنشورة. تم إضافة [ai] binding = AI إلى wrangler.toml؛ انشر Worker من جديد أو تأكد من وجود Workers AI باسم AI داخل Production." }), { status: 503, headers: cors });
         }
         const body = await request.json();
         const prompt = String(body.prompt || "").trim().slice(0, 2400);
