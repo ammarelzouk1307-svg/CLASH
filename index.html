@@ -1875,6 +1875,14 @@ function detectBareCodeBlock(value){
  if(!strongSyntax||language==='text'||(lines.length===1&&signals===0)||(lines.length>1&&ratio<0.38)||(lines.length>2&&signals<2))return null;
  return {source,language};
 }
+function renderFormattedText(target,text){
+ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
+ const fmt=v=>{let x=esc(v);x=x.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');return x;};
+ const lines=String(text??'').replace(/\r/g,'').split('\n');let out='',p=[],items=[],kind='';
+ const fp=()=>{if(p.length){out+='<p class=\"reply-paragraph\">'+p.map(fmt).join('<br>')+'</p>';p=[];}};
+ const fl=()=>{if(items.length){let t=kind==='ol'?'ol':'ul';out+='<'+t+' class=\"reply-list\">'+items.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</'+t+'>';items=[];kind='';}};
+ for(const raw of lines){let l=raw.trim();if(!l){fp();fl();continue;}let h=l.match(/^(#{1,3})\\s+(.+)$/),b=l.match(/^[-*+]\\s+(.+)$/),n=l.match(/^\\d+[.)]\\s+(.+)$/);if(h){fp();fl();let z=Math.min(5,h[1].length+2);out+='<h'+z+'>'+fmt(h[2])+'</h'+z+'>';continue;}if(b||n){fp();let t=n?'ol':'ul';if(kind&&kind!==t)fl();kind=t;items.push((b||n)[1]);continue;}fl();p.push(raw);}fp();fl();target.innerHTML=out||fmt(text);
+}
 function renderSmartText(target,text){
   const wholeCode=detectBareCodeBlock(text);
   if(wholeCode){appendCodeCard(target,wholeCode.source,wholeCode.language);target.classList.add('code-response');return}
