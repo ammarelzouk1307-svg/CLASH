@@ -427,67 +427,119 @@ export default {
         if (selfHarmQuery) return new Response(JSON.stringify({ error: "مش هقدر أبحث عن تفاصيل مؤذية. أقدر أساعد بمعلومات عامة وآمنة أو أسمع سؤالك بطريقة تحافظ على سلامتك." }), { status: 403, headers: cors });
         if (explicitAdultQuery) return new Response(JSON.stringify({ error: "البحث عن المحتوى الجنسي الصريح غير متاح." }), { status: 403, headers: cors });
         if (sensitiveTopic && accessIntent) return new Response(JSON.stringify({ error: "لا أستطيع البحث عن طرق الوصول إلى منتجات أو أنشطة خطرة أو مقيّدة بالعمر." }), { status: 403, headers: cors });
-        const response = await fetch("https://html.duckduckgo.com/html/", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
-            "Referer": "https://html.duckduckgo.com/"
-          },
-          body: new URLSearchParams({ q: query, kp: "1", kl: "eg-ar" }).toString(),
-          signal: request.signal
-        });
-        if (!response.ok) throw new Error("محرك البحث رجع الحالة " + response.status);
-        const page = await response.text();
-        const decodeEntities = value => String(value || "").replace(/<[^>]*>/g, " ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/\s+/g," ").trim();
-        const results = [], seen = new Set();
-        const anchors = /<a\b([^>]*\bclass=["'][^"']*result__a[^"']*["'][^>]*)>([\s\S]*?)<\/a>/gi;
-        let match;
-        while ((match = anchors.exec(page)) && results.length < 6) {
-          const href = match[1].match(/\bhref=["']([^"']+)["']/i)?.[1] || "";
+
+        const decodeEntities = value => String(value || "")
+          .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+          .replace(/<[^>]*>/g, " ")
+          .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+          .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+          .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+          .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+          .replace(/\s+/g, " ").trim();
+        const results = [];
+        const seen = new Set();
+        const addResult = (title, rawUrl, snippet) => {
           try {
-            const parsed = new URL(href, "https://html.duckduckgo.com");
-            const target = parsed.searchParams.get("uddg") || parsed.href;
-            if (!/^https?:\/\//i.test(target)) continue;
+            const parsed = new URL(String(rawUrl || "").trim(), "https://duckduckgo.com");
+            let target = parsed.searchParams.get("uddg") || parsed.searchParams.get("url") || parsed.href;
+            if (target.startsWith("//")) target = "https:" + target;
             const finalUrl = new URL(target);
-            if (!["http:","https:"].includes(finalUrl.protocol) || seen.has(finalUrl.href)) continue;
+            if (!["http:", "https:"].includes(finalUrl.protocol)) return;
+            if (/(^|\.)((duckduckgo|bing|google)\.com)$/i.test(finalUrl.hostname)) return;
+            if (seen.has(finalUrl.href)) return;
+            const cleanTitle = decodeEntities(title).slice(0, 180);
+            if (!cleanTitle || cleanTitle.length < 3) return;
             seen.add(finalUrl.href);
-            const tail = page.slice(anchors.lastIndex, anchors.lastIndex + 2200);
-            const snippetMatch = tail.match(/<a\b[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/a>|<div\b[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
-            results.push({ title: decodeEntities(match[2]).slice(0,180), url: finalUrl.href, domain: finalUrl.hostname.replace(/^www\./,""), snippet: decodeEntities(snippetMatch?.[1] || snippetMatch?.[2] || "").slice(0,420) });
-          } catch (error) {}
-        }
-        if (!results.length) {
-          try {
-            const fallbackResponse = await fetch("https://www.bing.com/search?format=rss&cc=eg&setlang=ar&adlt=strict&q=" + encodeURIComponent(query), {
-              headers: { "User-Agent": "Mozilla/5.0 (compatible; CLASH/1.0)" },
+            results.push({
+              title: cleanTitle,
+              url: finalUrl.href,
+              domain: finalUrl.hostname.replace(/^www\./i, ""),
+              snippet: decodeEntities(snippet).slice(0, 420)
+            });
+          } catch (_) {}
+        };
+
+        const parseDuckHtml = page => {
+          const anchors = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+          let match;
+          while ((match = anchors.exec(page)) && results.length < 8) {
+            const attrs = match[1] || "";
+            const href = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1] || "";
+            const isSearchResult = /result__a|result-link|links_main|uddg=/i.test(attrs + " " + href);
+            if (!isSearchResult) continue;
+            const tail = page.slice(anchors.lastIndex, anchors.lastIndex + 1800);
+            const snippetMatch = tail.match(/<(?:a|div|td|span)\b[^>]*class=["'][^"']*(?:result__snippet|result-snippet|result-snippet)\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:a|div|td|span)>/i);
+            addResult(match[2], href, snippetMatch?.[1] || "");
+          }
+        };
+
+        const providers = [
+          async () => {
+            const response = await fetch("https://html.duckduckgo.com/html/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "User-Agent": "Mozilla/5.0 (compatible; CLASH/1.0)",
+                "Accept": "text/html,application/xhtml+xml",
+                "Referer": "https://html.duckduckgo.com/"
+              },
+              body: new URLSearchParams({ q: query, kl: "eg-ar" }).toString(),
               signal: request.signal
             });
-            if (fallbackResponse.ok) {
-              const xml = await fallbackResponse.text();
-              const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
-              for (const item of items.slice(0, 6)) {
-                const block = item[1];
-                const title = decodeEntities(block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "");
-                const link = decodeEntities(block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1] || "");
-                const snippet = decodeEntities(block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] || "");
-                try {
-                  const parsed = new URL(link);
-                  if (!["http:","https:"].includes(parsed.protocol) || seen.has(parsed.href)) continue;
-                  seen.add(parsed.href);
-                  results.push({ title:title.slice(0,180), url:parsed.href, domain:parsed.hostname.replace(/^www\\./,""), snippet:snippet.slice(0,420) });
-                } catch (error) {}
-              }
+            if (!response.ok) throw new Error("DuckDuckGo HTML HTTP " + response.status);
+            parseDuckHtml(await response.text());
+          },
+          async () => {
+            const response = await fetch("https://lite.duckduckgo.com/lite/?kl=eg-ar&q=" + encodeURIComponent(query), {
+              headers: { "User-Agent": "Mozilla/5.0 (compatible; CLASH/1.0)", "Accept": "text/html" },
+              signal: request.signal
+            });
+            if (!response.ok) throw new Error("DuckDuckGo Lite HTTP " + response.status);
+            parseDuckHtml(await response.text());
+          },
+          async () => {
+            const response = await fetch("https://www.bing.com/search?format=rss&cc=eg&setlang=ar&q=" + encodeURIComponent(query), {
+              headers: { "User-Agent": "Mozilla/5.0 (compatible; CLASH/1.0)", "Accept": "application/rss+xml, application/xml, text/xml" },
+              signal: request.signal
+            });
+            if (!response.ok) throw new Error("Bing RSS HTTP " + response.status);
+            const xml = await response.text();
+            const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
+            for (const item of items.slice(0, 8)) {
+              const block = item[1];
+              const title = block.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "";
+              const link = block.match(/<link\b[^>]*>([\s\S]*?)<\/link>/i)?.[1] || "";
+              const snippet = block.match(/<description\b[^>]*>([\s\S]*?)<\/description>/i)?.[1] || "";
+              addResult(title, decodeEntities(link), snippet);
             }
-          } catch (fallbackError) {
-            if (fallbackError?.name === "AbortError") throw fallbackError;
+          }
+        ];
+
+        const providerErrors = [];
+        for (const provider of providers) {
+          if (results.length >= 5) break;
+          try { await provider(); }
+          catch (providerError) {
+            if (providerError?.name === "AbortError") throw providerError;
+            providerErrors.push(String(providerError?.message || "provider error").slice(0, 100));
           }
         }
-        if (!results.length) throw new Error("محرك البحث لم يرجع نتائج قابلة للقراءة.");
-        return new Response(JSON.stringify({ query, results }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
+        if (!results.length) {
+          return new Response(JSON.stringify({
+            error: "محركات البحث لم تُرجع نتائج قابلة للقراءة حاليًا. جرّب مرة أخرى بعد قليل.",
+            retryable: true,
+            providers: providerErrors
+          }), { status: 502, headers: cors });
+        }
+        return new Response(JSON.stringify({ query, results: results.slice(0, 8), language: "ar" }), {
+          status: 200, headers: { ...cors, "Cache-Control": "no-store" }
+        });
       } catch (error) {
         if (error?.name === "AbortError") throw error;
-        return new Response(JSON.stringify({ error: "تعذر البحث على الإنترنت الآن: " + String(error?.message || "خطأ غير معروف").slice(0,220) }), { status: 502, headers: cors });
+        return new Response(JSON.stringify({
+          error: "تعذر البحث على الإنترنت الآن: " + String(error?.message || "خطأ غير معروف").slice(0, 220),
+          retryable: true
+        }), { status: 502, headers: cors });
       }
     }
 
