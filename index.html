@@ -208,6 +208,19 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .photo-bubble-actions button:hover{border-color:#72cbd5}
 .photo-edited-preview{display:block;width:min(420px,100%);max-height:420px;object-fit:contain;border-radius:12px;margin-top:9px;border:1px solid #303030;background:#080808}
 
+/* CLASH AI text-to-video */
+.clash-video-card{width:100%;margin:12px 0 8px;border:1px solid #343434;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#171717,#0b0b0b);box-shadow:0 14px 35px #0007}
+.clash-video-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #303030}
+.clash-video-head strong{font-size:13px;color:#f2f2f2}.clash-video-head span{font-size:10px;color:#aaa;letter-spacing:.7px}
+.clash-video-player{display:block;width:100%;max-height:620px;background:#050505}
+.clash-video-meta{padding:11px 13px;color:#a9a9a9;font-size:11px;line-height:1.8}
+.clash-video-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 13px 13px}
+.clash-video-actions a{display:inline-flex;align-items:center;border:1px solid #414141;background:#222;color:#eee;border-radius:10px;padding:8px 12px;font-size:11px;text-decoration:none}
+.clash-video-actions a:hover{background:#303030;border-color:#666}
+.clash-video-consent{margin-top:9px;padding:13px;border:1px solid #5b4a2e;border-radius:13px;background:#201a11;color:#ead7b2;font-size:12px;line-height:1.8}
+.clash-video-consent button{margin-top:9px;padding:9px 14px;border:1px solid #a17b39;border-radius:10px;background:#c59a4d;color:#14100a;font-weight:700;cursor:pointer}
+.clash-video-consent button:disabled{opacity:.5;cursor:wait}
+
 /* CLASH AI photorealistic image generation */
 .clash-image-card{width:100%;margin:12px 0 8px;border:1px solid #343434;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#171717,#0b0b0b);box-shadow:0 14px 35px #0007}
 .clash-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #303030}
@@ -2317,6 +2330,29 @@ function clashRequestedImageCount(value){
  if(/كذا صوره|كذا صور|اكتر من صوره|اكثر من صوره|عدة صور|مجموعة صور|multiple images|several images/i.test(t))return 2;
  return 1;
 }
+function clashWantsVideo(value){
+ const t=clashNormalize(value);
+ return /اعمل\s+(لي\s+)?فيديو|اعملي\s+(لي\s+)?فيديو|انشئ\s+(لي\s+)?فيديو|انشاء\s+فيديو|ولد\s+فيديو|توليد\s+فيديو|صمم\s+فيديو|فيديو\s+واقعي|فيديو\s+بالذكاء|اعمل\s+مشهد\s+متحرك|generate\s+(an?\s+)?video|create\s+(an?\s+)?video|make\s+(an?\s+)?video|text\s+to\s+video|video\s+of\s+/i.test(t);
+}
+async function clashGenerateVideo(prompt,reply){
+ const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
+ reply.textContent='جارٍ توليد الفيديو الواقعي بالذكاء الاصطناعي... قد يستغرق بعض الوقت.';
+ const response=await fetch(base+'/video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(prompt||'').slice(0,2400),duration:5,aspect_ratio:'16:9',resolution:'480p'})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.videoUrl)throw new Error(data.error||'خدمة الفيديو غير متاحة حاليًا.');
+ reply.replaceChildren();
+ const intro=document.createElement('div');intro.className='reply-paragraph';intro.textContent='تم إنشاء الفيديو بالذكاء الاصطناعي. حمّله بسرعة لأن رابط الخدمة مؤقت.';reply.append(intro);
+ const card=document.createElement('section');card.className='clash-video-card';
+ const head=document.createElement('div');head.className='clash-video-head';
+ const title=document.createElement('strong');title.textContent=String(prompt||'فيديو CLASH').replace(/\s+/g,' ').slice(0,58)||'فيديو CLASH';
+ const tag=document.createElement('span');tag.textContent='CLASH AI VIDEO';head.append(title,tag);
+ const player=document.createElement('video');player.className='clash-video-player';player.controls=true;player.playsInline=true;player.preload='metadata';player.src=String(data.videoUrl);
+ const meta=document.createElement('div');meta.className='clash-video-meta';meta.textContent='5 ثوانٍ • 480p • 16:9 • رابط الفيديو مؤقت.';
+ const actions=document.createElement('div');actions.className='clash-video-actions';
+ const download=document.createElement('a');download.href=String(data.videoUrl);download.target='_blank';download.rel='noopener';download.textContent='فتح الفيديو / تنزيله';
+ actions.append(download);card.append(head,player,meta,actions);reply.append(card);
+ return 'تم إنشاء فيديو واقعي بالذكاء الاصطناعي.';
+}
 function clashWantsImage(value){
  const t=clashNormalize(value);
  const imageIntent=['صوره','صور','ارسم','رسمه','ارسمها بالكود','رسم بالكود','اعمل صوره','انشئ صوره','انشاء صوره','ولد صوره','توليد صوره','صمم صوره','خلفيه','لوحه فنيه','شعار','لوجو','ايقونه','illustration','photo of','generate image','create image','create a picture','draw','make an image','make a picture'];
@@ -3031,6 +3067,23 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false)}
    return;
   }
+  const makeVideo=!files.length&&clashWantsVideo(text);
+ if(makeVideo){
+  busy=true;update();const videoReply=addLine('ai','');
+  const consent=document.createElement('div');consent.className='clash-video-consent';
+  consent.textContent='قبل التوليد: هذا موديل فيديو حقيقي عبر Cloudflare، وليس مجانيًا. فيديو 5 ثوانٍ بدقة 480p تكلفته التقريبية 0.25 دولار (حوالي 13 جنيهًا مصريًا حسب سعر الصرف). لا يوجد ضمان 50 فيديو مجاني يوميًا. لن يبدأ التوليد أو تُحسب التكلفة إلا بعد موافقتك.';
+  const confirm=document.createElement('button');confirm.type='button';confirm.textContent='موافق، ابدأ توليد فيديو مدفوع';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='إلغاء';cancel.style.marginInlineStart='8px';cancel.style.background='#242424';cancel.style.color='#eee';cancel.style.borderColor='#555';
+  consent.append(document.createElement('br'),confirm,cancel);videoReply.append(consent);
+  confirm.addEventListener('click',async()=>{
+   confirm.disabled=true;cancel.disabled=true;consent.textContent='جارٍ بدء التوليد...';
+   try{const resultText=await clashGenerateVideo(text,videoReply);pushHistory({role:'assistant',content:resultText});}
+   catch(error){const message='تعذر إنشاء الفيديو: '+String(error?.message||'خطأ غير معروف').slice(0,260);videoReply.textContent=message;videoReply.style.color='#d99';pushHistory({role:'assistant',content:message});}
+   finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false);}
+  });
+  cancel.addEventListener('click',()=>{videoReply.textContent='تم إلغاء توليد الفيديو ولم يتم إرسال طلب إلى خدمة الفيديو.';pushHistory({role:'assistant',content:'تم إلغاء توليد الفيديو.'});busy=false;update();writing.focus();});
+  return;
+ }
   const imageEdit=!files.length&&clashWantsImageEdit(text);
  const makeImage=!files.length&&(clashWantsImage(text)||imageEdit);
  if(makeImage){
