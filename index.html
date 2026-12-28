@@ -732,6 +732,23 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
  z-index:2147483646!important;
 }
 
+
+/* Premium listening visual and stable Arabic/Latin text direction. */
+.line .bubble,.line .bubble .reply-paragraph,.line .bubble .reply-list{unicode-bidi:plaintext;text-align:start}
+.voice-orb-wrap{position:relative;isolation:isolate;overflow:visible}
+.voice-orb-wrap::before,.voice-orb-wrap::after{content:"";position:absolute;inset:8px;border:1px solid #d6ae3b55;border-radius:50%;pointer-events:none;animation:clashVoiceHalo 2.8s ease-out infinite}
+.voice-orb-wrap::after{animation-delay:1.4s}
+.voice-orb{position:relative;z-index:1;width:88px;height:88px;border:1px solid #e5c46a;background:radial-gradient(circle at 34% 25%,#fff0be 0%,#d6ad42 23%,#59451a 48%,#171208 75%,#080806 100%);box-shadow:0 0 24px #c99c3638,inset 0 0 20px #fff3;gap:5px}
+.voice-orb span{width:5px;height:13px;background:linear-gradient(180deg,#fff0b8,#d6ae44 75%);box-shadow:0 0 8px #eac65a66;opacity:.95}
+.voice-panel.listening .voice-orb-wrap::before,.voice-panel.listening .voice-orb-wrap::after{border-color:#f0cf6a99}
+.voice-panel.listening .voice-orb{transform:scale(1.055);box-shadow:0 0 0 8px #d8ae391c,0 0 46px #ddb64c70,inset 0 0 24px #fff6}
+.voice-panel.speaking .voice-orb{box-shadow:0 0 0 10px #d8ae391c,0 0 55px #ddb64c78,inset 0 0 25px #fff7}
+.voice-meter i{background:#e6c45f;box-shadow:0 0 5px #d8ae3944}
+.voice-panel .voice-status{max-width:95%;line-height:1.8;text-align:center;color:#e5d8b0}
+.voice-panel .voice-transcript{max-width:min(560px,96%);padding:8px 13px;border:1px solid #6a562b66;border-radius:12px;background:#141108;color:#d8c98e;line-height:1.75}
+.voice-panel .voice-live-dot{background:#e8c452;box-shadow:0 0 10px #e8c45299}
+@keyframes clashVoiceHalo{0%{transform:scale(.76);opacity:.7}100%{transform:scale(1.32);opacity:0}}
+@media(prefers-reduced-motion:reduce){.voice-orb-wrap::before,.voice-orb-wrap::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -928,7 +945,7 @@ settingsSave.addEventListener('click',()=>{const gender=document.querySelector('
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOverlay.hidden)closeClashSettings()});
 
 let history=[],busy=false,pendingAttachments=[],currentPreview=null,chats=[],currentChatId=null;
-let voiceMode=false,voiceRecognition=null,voiceBargeRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceCurrentSpokenText='',voiceAudioPlayer=null,voiceAudioUrl=null,voicePlaybackContext=null,voicePlaybackSource=null,voicePlaybackActive=false,voiceTtsController=null,voiceBrowserFallback=false,voiceRestartTimer=null,voiceBargeRestartTimer=null,voiceSentenceTimer=null;
+let voiceMode=false,voiceRecognition=null,voiceBargeRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceCurrentSpokenText='',voiceBargeDraft='',voiceAudioPlayer=null,voiceAudioUrl=null,voicePlaybackContext=null,voicePlaybackSource=null,voicePlaybackActive=false,voiceTtsController=null,voiceBrowserFallback=false,voiceRestartTimer=null,voiceBargeRestartTimer=null,voiceSentenceTimer=null;
 let editingChatId=null,pendingDeleteChatId=null,actionChatId=null,titleResolvedForCurrent=false,titleRequestInFlight=false;
 let resumeScrollTimer=null;
 const CHAT_STORAGE_KEY='clash_saved_conversations_v1',CURRENT_CHAT_KEY='clash_current_conversation_v1',ARTIFACTS_STORAGE_KEY='clash_artifacts_by_chat_v1';
@@ -1739,97 +1756,20 @@ function closePreview(){previewOverlay.classList.remove('open');document.body.cl
 
 function addLine(role,text){const follow=role==='user'||isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;app.classList.add('has-chat');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);if(follow)conversation.scrollTop=conversation.scrollHeight;return bubble}
 function appendInlineFormatted(parent,text){
-  const tokenPattern=/(https?:\/\/[^\s<>"']+|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
-  let last=0,match;
-  while((match=tokenPattern.exec(text))!==null){
-    if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));
-    const token=match[0];
-    if(/^https?:\/\//i.test(token)){
-      let urlText=token,tail='';
-      while(/[.,!?،؛:）》\]}]$/.test(urlText)){tail=urlText.slice(-1)+tail;urlText=urlText.slice(0,-1)}
-      try{
-        const parsed=new URL(urlText);
-        if(!['http:','https:'].includes(parsed.protocol))throw new Error('invalid');
-        const link=document.createElement('a');link.className='clash-inline-link';link.href=parsed.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=urlText;link.title='فتح الرابط';
-        parent.append(link);
-      }catch(_){parent.append(document.createTextNode(urlText))}
-      if(tail)parent.append(document.createTextNode(tail));
-    }else{
-      let node;
-      if(token.startsWith('`')){node=document.createElement('code');node.className='inline-code';node.textContent=token.slice(1,-1)}
-      else if(token.startsWith('**')){node=document.createElement('strong');node.textContent=token.slice(2,-2)}
-      else{node=document.createElement('em');node.textContent=token.slice(1,-1)}
-      parent.append(node);
-    }
-    last=tokenPattern.lastIndex;
-  }
-  if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
-}
-function renderFormattedText(target,text){
-  const lines=text.replace(/\r/g,'').split('\n');
-  let activeList=null,activeType='';
-  const flush=()=>{activeList=null;activeType=''};
-  for(const raw of lines){
-    const line=raw.trim();
-    if(!line){flush();continue}
-    const heading=line.match(/^(#{1,3})\s+(.+)$/);
-    const ordered=line.match(/^\d+[.)]\s+(.+)$/);
-    const unordered=line.match(/^[-*•]\s+(.+)$/);
-    if(heading){
-      flush();const h=document.createElement(heading[1].length===1?'h3':heading[1].length===2?'h4':'h5');
-      appendInlineFormatted(h,heading[2]);target.append(h);continue;
-    }
-    if(ordered||unordered){
-      const type=ordered?'ol':'ul';
-      if(!activeList||activeType!==type){activeList=document.createElement(type);activeList.className='reply-list';target.append(activeList);activeType=type}
-      const li=document.createElement('li');appendInlineFormatted(li,(ordered||unordered)[1]);activeList.append(li);continue;
-    }
-    flush();const p=document.createElement('p');p.className='reply-paragraph';appendInlineFormatted(p,line);target.append(p);
-  }
-}
-function guessCodeLanguage(source,provided=''){
-  const given=(provided||'').trim().toLowerCase();
-  if(given&&given!=='code'&&given!=='text'&&given!=='plaintext')return given;
-  const s=source.trim();
-  if(/<!doctype html|<html[\s>]|<head[\s>]|<body[\s>]/i.test(s))return 'html';
-  try{JSON.parse(s);return 'json'}catch(e){}
-  if(/(^|\n)\s*(from \w+ import |import \w+|def \w+\s*\(|class \w+\s*[:(]|print\s*\()/m.test(s))return 'python';
-  if(/(^|\n)\s*(SELECT|INSERT INTO|UPDATE \w+ SET|CREATE TABLE)\b/i.test(s))return 'sql';
-  if(/(^|\n)\s*(#include|int main\s*\(|using namespace std)/m.test(s))return 'cpp';
-  if(/(^|\n)\s*(@media|@import|[.#]?[\w*-]+(?:\s+[.#]?[\w*-]+)*\s*\{)[\s\S]*?\b(color|margin|padding|display|background|font-size)\s*:/m.test(s))return 'css';
-  if(/(^|\n)\s*(const |let |var |function |async function |export |import .* from |document\.|console\.|=>)/m.test(s))return 'javascript';
-  if(/(^|\n)\s*(echo |#!|npm |node |python )/m.test(s))return 'bash';
-  return 'code';
-}
-function detectBareCodeBlock(text){
-  const source=text.trim();
-  if(source.length<8||/[؟؟]/.test(source))return null;
-  const language=guessCodeLanguage(source);
-  const strongStart=/^(?:<!doctype html|<html[\s>]|<head[\s>]|<body[\s>]|<div[\s>]|<script[\s>]|<style[\s>]|(?:const|let|var|function|async function|class|import|export|return|def|print|from|#include|SELECT|INSERT INTO|CREATE TABLE)\b|\{[\s\S]*\}|\[[\s]*[\{\]])/i.test(source);
-  const lines=source.split('\n').map(line=>line.trim()).filter(Boolean);
-  const codeLine=/^(?:[{}();]|(?:<!doctype|<\/?[a-z][^>]*>|@media|@keyframes)|(?:const|let|var|function|async|return|if|else|for|while|class|import|export|def|print|from|try|catch|finally|console\.|document\.|window\.|fetch\(|#include|SELECT\b|INSERT\b|CREATE\b)|(?:[.#]?[\w*-]+\s*\{)|(?:[\w-]+\s*:\s*[^:]+;)|(?:[\w$.]+\s*(?:=|=>)\s*[^=]))/i;
-  const hits=lines.filter(line=>codeLine.test(line)).length;
-  const ratio=lines.length?hits/lines.length:0;
-  if(strongStart&&(ratio>=0.45||lines.length<=2))return {source,language};
-  if(lines.length>=3&&ratio>=0.72&&language!=='code')return {source,language};
-  return null;
-}
-function appendCodeCard(target,source,language){
-  const card=document.createElement('div');card.className='code-card';
-  const head=document.createElement('div');head.className='code-head';
-  const label=document.createElement('span');label.className='code-lang';label.textContent=language||'code';
-  const tools=document.createElement('div');tools.className='code-tools';
-  const run=document.createElement('button');run.type='button';run.className='code-run';run.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7z"/></svg><span>معاينة</span>';run.addEventListener('click',()=>{if(projects.some(p=>p.id===currentProjectId)){setWorkspaceCode(source,language);showWorkspaceChooser('preview')}else showPreview(source,language)});
-  const pdfExport=document.createElement('button');pdfExport.type='button';pdfExport.className='code-run';pdfExport.textContent='تحميل PDF';pdfExport.addEventListener('click',async()=>{pdfExport.disabled=true;const status=addLine('ai','جاري تجهيز PDF من صندوق الكود...');try{const result=await clashCreatePDF('document.pdf',source,'violet',{code:true,language,fontSize:13});status.textContent='تم تنزيل PDF بنفس تنسيق صندوق الكود. عدد الصفحات: '+result.pages+'.'}catch(error){status.textContent='تعذر إنشاء PDF من الكود: '+String(error?.message||error)}finally{pdfExport.disabled=false}});const copy=createCopyButton(source,'code-copy','نسخ الكود');tools.append(run,pdfExport,copy);head.append(label,tools);
-  const pre=document.createElement('pre');const code=document.createElement('code');code.textContent=source;pre.append(code);card.append(head,pre);
-  const lineCount=source.split('\n').length;
-  if(lineCount>7||source.length>650){card.classList.add('collapsed');const foot=document.createElement('div');foot.className='code-foot';const more=document.createElement('button');more.type='button';more.className='code-more';more.textContent='عرض المزيد';more.addEventListener('click',()=>{const collapsed=card.classList.toggle('collapsed');more.textContent=collapsed?'عرض المزيد':'عرض أقل'});foot.append(more);card.append(foot)}
-  target.append(card);
-}
-function looksLikeCodeLine(line){
-  const value=line.trim();
-  if(!value)return false;
-  return /^(?:[{}();]|<!doctype|<\/?[a-z][^>]*>|@media|@keyframes|(?:const\s|let\s|var\s|function\s|async\s|return\s|if\s|else\s|for\s|while\s|class\s|import\s|export\s|def\s|print\s|from\s|try\s|catch\s|finally\s|console\.|document\.|window\.|fetch\(|#include|SELECT\b|INSERT\b|CREATE\b)|(?:[.#]?[\w*-]+\s*\{)|(?:[\w-]+\s*:\s*[^:]+;)|(?:["'][^"']+["']\s*:)|(?:[\w$.]+\s*(?:=|=>)\s*[^=]))/i.test(value);
+ const tokenPattern=/(https?:\/\/[^\s<>"'\x60]+|www\.[^\s<>"'\x60]+|(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?::\d{2,5})?(?:\/[^\s<>"'\x60]*)?|\x60[^\x60]+\x60|\*\*[^*]+\*\*|\*[^*]+\*)/gi;
+ let last=0,match;
+ while((match=tokenPattern.exec(text))!==null){
+  if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));
+  const token=match[0];
+  if(/^(?:https?:\/\/|www\.|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63})/i.test(token)){
+   let urlText=token,tail='';
+   while(/[.,!?،؛:）》\]}]$/.test(urlText)){tail=urlText.slice(-1)+tail;urlText=urlText.slice(0,-1)}
+   try{const href=/^https?:\/\//i.test(urlText)?urlText:'https://'+urlText;const parsed=new URL(href);if(!['http:','https:'].includes(parsed.protocol))throw new Error('invalid');const link=document.createElement('a');link.className='clash-inline-link';link.href=parsed.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=urlText;link.title='فتح الرابط';link.setAttribute('aria-label','فتح '+urlText);parent.append(link)}catch(_){parent.append(document.createTextNode(urlText))}
+   if(tail)parent.append(document.createTextNode(tail));
+  }else{let node;if(token.startsWith('\x60')){node=document.createElement('code');node.className='inline-code';node.textContent=token.slice(1,-1)}else if(token.startsWith('**')){node=document.createElement('strong');node.textContent=token.slice(2,-2)}else{node=document.createElement('em');node.textContent=token.slice(1,-1)}parent.append(node)}
+  last=tokenPattern.lastIndex;
+ }
+ if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
 }
 function renderSmartText(target,text){
   const wholeCode=detectBareCodeBlock(text);
@@ -2330,30 +2270,10 @@ function renderAssistantReply(target,text){
   target.classList.add('code-response');
 }
 async function animateAssistantReply(target,text){
- const chars=Array.from(String(text||''));
- target.replaceChildren();
- target.classList.add('assistant-typing');
- const textNode=document.createTextNode('');
- target.append(textNode);
- const batch=Math.max(1,Math.ceil(chars.length/520));
- let follow=!conversationUserPausedFollow&&(isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight);
- let index=0;
- while(index<chars.length){
-  if(!target.isConnected)break;
-  if(!activeRequestController||activeRequestController.signal.aborted){
-   const stopped=new Error('تم إيقاف الرد.');stopped.name='AbortError';throw stopped;
-  }
-  if(conversationUserPausedFollow||(follow&&!isConversationNearBottom()))follow=false;
-  const next=chars.slice(index,index+batch).join('');
-  textNode.appendData(next);index+=batch;
-  if(follow){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}
-  await new Promise(resolve=>setTimeout(resolve,8));
- }
- if(index<chars.length)throw new Error('انقطع عرض الرد قبل اكتماله.');
- renderAssistantReply(target,String(text||''));
- target.classList.remove('assistant-typing');
- if(follow)scrollConversationToBottom(false);
- refreshScrollBottomButton();
+ const chars=Array.from(String(text||''));target.replaceChildren();target.dir='auto';target.classList.add('assistant-typing');const textNode=document.createTextNode('');target.append(textNode);
+ const batch=Math.max(1,Math.ceil(chars.length/180));let follow=!conversationUserPausedFollow&&(isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight);let index=0,paintCounter=0;
+ while(index<chars.length){if(!target.isConnected)break;if(!activeRequestController||activeRequestController.signal.aborted){const stopped=new Error('تم إيقاف الرد.');stopped.name='AbortError';throw stopped}if(conversationUserPausedFollow||(follow&&!isConversationNearBottom()))follow=false;textNode.appendData(chars.slice(index,index+batch).join(''));index+=batch;paintCounter++;if(follow&&(paintCounter%3===0||index>=chars.length)){conversation.scrollTop=conversation.scrollHeight;refreshScrollBottomButton()}await new Promise(resolve=>setTimeout(resolve,7))}
+ if(index<chars.length)throw new Error('انقطع عرض الرد قبل اكتماله.');renderAssistantReply(target,String(text||''));target.classList.remove('assistant-typing');if(follow)scrollConversationToBottom(false);refreshScrollBottomButton();
 }
 function copyIconMarkup(done=false){
   return done
@@ -2768,61 +2688,23 @@ function stopVoiceBargeMonitor(){
  voiceBargeAnalyser=null;
 }
 function startVoiceBargeMonitor(){
- stopVoiceBargeMonitor();
- voiceBargeTriggered=false;
+ stopVoiceBargeMonitor();voiceBargeTriggered=false;let bargeFinalText='';
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition||!voiceMode||!voiceOutputIsActive())return;
- try{
-  const recognition=new SpeechRecognition();
-  voiceBargeRecognition=recognition;
-  recognition.lang='ar-EG';
-  recognition.continuous=true;
-  recognition.interimResults=false;
-  recognition.maxAlternatives=3;
-  recognition.onstart=()=>{
-   if(voiceBargeRecognition===recognition&&voiceMode&&voiceOutputIsActive()){
-    voiceStatus.textContent='CLASH بيكمل كلامه... قول «اسكت» أو «استنى» لو عايزه يوقف.';
-   }
-  };
-  recognition.onresult=event=>{
-   if(voiceBargeRecognition!==recognition||!voiceMode||!voiceOutputIsActive())return;
-   for(let i=event.resultIndex;i<event.results.length;i++){
-    const result=event.results[i];
-    if(!result.isFinal)continue;
-    const alternatives=[];
-    for(let j=0;j<Math.min(result.length||1,3);j++){
-     const item=result[j];
-     if(item?.transcript)alternatives.push({text:String(item.transcript).trim(),confidence:Number(item.confidence)||0});
-    }
-    alternatives.sort((a,b)=>b.confidence-a.confidence);
-    const bestAlternative=alternatives[0];
-    if(bestAlternative&&handleVoiceStopCommand(bestAlternative.text))return;
-   }
-  };
-  recognition.onerror=event=>{
-   const code=String(event?.error||'');
-   if(['not-allowed','service-not-allowed','audio-capture'].includes(code)){
-    voiceStatus.textContent='CLASH مكمل كلامه. أمر الإيقاف الصوتي غير متاح حاليًا؛ استخدم زر الإيقاف عند الحاجة.';
-   }
-  };
-  recognition.onend=()=>{
-   if(voiceBargeRecognition===recognition)voiceBargeRecognition=null;
-   if(voiceMode&&voiceOutputIsActive()&&!voiceBargeTriggered){
-    voiceBargeRestartTimer=setTimeout(()=>{
-     voiceBargeRestartTimer=null;
-     if(voiceMode&&voiceOutputIsActive()&&!voiceBargeRecognition)startVoiceBargeMonitor();
-    },260);
-   }
-  };
-  recognition.start();
- }catch(error){
-  if(voiceBargeRecognition===recognition)voiceBargeRecognition=null;
-  voiceStatus.textContent='CLASH مكمل كلامه. لو عايزه يوقف استخدم زر الإيقاف لأن الاستماع للأوامر غير متاح في المتصفح.';
- }
-}
-function stopVoiceMeter(){if(voiceAudioFrame)cancelAnimationFrame(voiceAudioFrame);voiceAudioFrame=0;if(voiceMicStream){voiceMicStream.getTracks().forEach(track=>track.stop());voiceMicStream=null}if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null;voiceMeter.querySelectorAll('i').forEach(bar=>bar.style.height='4px')}
+ try{const recognition=new SpeechRecognition();voiceBargeRecognition=recognition;recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
+ recognition.onstart=()=>{if(voiceBargeRecognition===recognition&&voiceMode&&voiceOutputIsActive())voiceStatus.textContent='CLASH بيتكلم... ابدأ كلامك، وهيقف أول ما يلقط 5 كلمات.'};
+ recognition.onresult=event=>{if(voiceBargeRecognition!==recognition||!voiceMode||!voiceOutputIsActive())return;let interimText='';
+ for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],alts=[];for(let j=0;j<Math.min(result.length||1,3);j++){const item=result[j];if(item?.transcript)alts.push({text:String(item.transcript).trim(),confidence:Number(item.confidence)||0})}alts.sort((a,b)=>b.confidence-a.confidence);const part=alts[0]?.text||'';if(!part)continue;if(result.isFinal){bargeFinalText+=(bargeFinalText?' ':'')+part;if(handleVoiceStopCommand(part))return}else interimText+=(interimText?' ':'')+part}
+ const heard=(bargeFinalText+' '+interimText).trim();if(!heard)return;const words=normalizeVoiceCommandText(heard).split(/\s+/).filter(Boolean);
+ if(words.length>=5&&!voiceCommandMayBeAssistantEcho(heard)){voiceBargeTriggered=true;voiceBargeDraft=heard;writing.value=heard;voiceTranscript.textContent=heard;stopVoiceBargeMonitor();stopVoicePlayback();voiceCurrentSpokenText='';voicePanel.classList.remove('speaking','voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='وقفت كلامي وسمعتك. كمل براحتك... هبعت بعد 3 ثواني سكون.';if(voiceBargeRestartTimer){clearTimeout(voiceBargeRestartTimer);voiceBargeRestartTimer=null}setTimeout(()=>{if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening()},180)}
+ };
+ recognition.onerror=event=>{const code=String(event?.error||'');if(['not-allowed','service-not-allowed','audio-capture'].includes(code))voiceStatus.textContent='CLASH مكمل كلامه. الاستماع للمقاطعة غير متاح حاليًا؛ استخدم زر الإيقاف.'};
+ recognition.onend=()=>{if(voiceBargeRecognition===recognition)voiceBargeRecognition=null;if(voiceMode&&voiceOutputIsActive()&&!voiceBargeTriggered){voiceBargeRestartTimer=setTimeout(()=>{voiceBargeRestartTimer=null;if(voiceMode&&voiceOutputIsActive()&&!voiceBargeRecognition)startVoiceBargeMonitor()},260)}};
+ recognition.start();
+ }catch(error){if(voiceBargeRecognition)voiceBargeRecognition=null;voiceStatus.textContent='CLASH مكمل كلامه. لو عايزه يوقف استخدم زر الإيقاف لأن الاستماع للأوامر غير متاح في المتصفح.'}
+}function stopVoiceMeter(){if(voiceAudioFrame)cancelAnimationFrame(voiceAudioFrame);voiceAudioFrame=0;if(voiceMicStream){voiceMicStream.getTracks().forEach(track=>track.stop());voiceMicStream=null}if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null;voiceMeter.querySelectorAll('i').forEach(bar=>bar.style.height='4px')}
 function stopVoiceRecognition(){if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}if(voiceRecognition){const current=voiceRecognition;voiceRecognition=null;current.onend=null;current.onerror=null;current.onresult=null;current.onstart=null;try{current.abort?current.abort():current.stop()}catch(error){}}if(voiceMeterTimer){clearInterval(voiceMeterTimer);voiceMeterTimer=null}stopVoiceMeter();voicePanel.classList.remove('listening','speaking')}
-function closeVoiceMode(){voiceMode=false;voiceShouldSpeak=false;voiceBargeTriggered=false;voiceCurrentSpokenText='';stopVoicePlayback();stopVoiceBargeMonitor();stopVoiceRecognition();voicePanel.classList.remove('voice-error');voicePanel.hidden=true;app.classList.remove('voice-active');voiceStatus.textContent='';voiceTranscript.textContent='سيظهر كلامك هنا...';update()}
+function closeVoiceMode(){voiceMode=false;voiceShouldSpeak=false;voiceBargeTriggered=false;voiceBargeDraft='';voiceCurrentSpokenText='';stopVoicePlayback();stopVoiceBargeMonitor();stopVoiceRecognition();voicePanel.classList.remove('voice-error');voicePanel.hidden=true;app.classList.remove('voice-active');voiceStatus.textContent='';voiceTranscript.textContent='سيظهر كلامك هنا...';update()}
 async function startVoiceListening(useExplicitTrack=true){
  if(!voiceMode)return;
  if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null}
@@ -2856,10 +2738,12 @@ async function startVoiceListening(useExplicitTrack=true){
  }
  const recognition=new SpeechRecognition();voiceRecognition=recognition;
  recognition.lang='ar-EG';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;
- let finalText='',fatalError='',fallbackPending=false;
+ let finalText=voiceBargeDraft?voiceBargeDraft.trim()+' ':'',fatalError='',fallbackPending=false;
+ const initialBargeDraft=voiceBargeDraft.trim();voiceBargeDraft='';if(initialBargeDraft){writing.value=initialBargeDraft;voiceTranscript.textContent=initialBargeDraft;}
  const submitVoiceTurn=()=>{if(!voiceMode||busy)return;const spoken=writing.value.trim();if(!spoken)return;if(voiceSentenceTimer){clearTimeout(voiceSentenceTimer);voiceSentenceTimer=null}voiceShouldSpeak=true;voiceStatus.textContent='وصل كلامك، CLASH بيجهز الرد...';stopVoiceRecognition();send()};
- recognition.onstart=()=>{if(voiceRecognition!==recognition)return;voicePanel.classList.remove('voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك دلوقتي... اتكلم براحتك';voiceListenButton.textContent='جارٍ الاستماع'};
- recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],alternatives=Array.from({length:Math.min(result.length||1,3)},(_,index)=>result[index]).filter(Boolean).sort((a,b)=>(Number(b.confidence)||0)-(Number(a.confidence)||0)),part=String(alternatives[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... كمل كلامك'}if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);if(combined)voiceSentenceTimer=setTimeout(()=>{if(voiceMode&&!busy&&voiceRecognition===recognition)submitVoiceTurn()},1850)};
+ const scheduleVoiceSubmit=()=>{if(voiceSentenceTimer)clearTimeout(voiceSentenceTimer);voiceSentenceTimer=setTimeout(()=>{voiceSentenceTimer=null;if(voiceMode&&!busy)submitVoiceTurn()},3000)};
+ recognition.onstart=()=>{if(voiceRecognition!==recognition)return;voicePanel.classList.remove('voice-error');voicePanel.classList.add('listening');voiceStatus.textContent='CLASH بيسمعك... أول 5 كلمات توقف صوته، والإرسال بعد 3 ثواني سكون';voiceListenButton.textContent='جارٍ الاستماع'};
+ recognition.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i],alternatives=Array.from({length:Math.min(result.length||1,3)},(_,index)=>result[index]).filter(Boolean).sort((a,b)=>(Number(b.confidence)||0)-(Number(a.confidence)||0)),part=String(alternatives[0]?.transcript||'');if(result.isFinal)finalText+=part+' ';else interim+=part}const combined=(finalText+interim).trim();if(combined){writing.value=combined;voiceTranscript.textContent=combined;voiceStatus.textContent='سامعك... هبعت تلقائي بعد 3 ثواني سكون';scheduleVoiceSubmit()}};
  recognition.onerror=event=>{
   const code=String(event.error||'');
   if(code==='audio-capture'&&trackMode&&!fallbackPending){fallbackPending=true;voiceStatus.textContent='بحاول أفتح الميكروفون بالطريقة المتوافقة مع Chrome...';return}
@@ -2875,17 +2759,19 @@ async function startVoiceListening(useExplicitTrack=true){
   if(voiceRecognition===recognition)voiceRecognition=null;
   voicePanel.classList.remove('listening');stopVoiceMeter();voiceListenButton.textContent='ابدأ الاستماع';
   if(fallbackPending&&voiceMode&&!busy){fallbackPending=false;voiceStatus.textContent='بجرّب مدخل الميكروفون الافتراضي...';setTimeout(()=>{if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening(false)},220);return}
-  if(!voiceMode||fatalError||busy)return;
-  if(writing.value.trim()){submitVoiceTurn();return}
+  if(!voiceMode||busy)return;
+  if(writing.value.trim()){scheduleVoiceSubmit();return}
+  if(fatalError)return
   voiceStatus.textContent='المحادثة الصوتية مفتوحة... مستني كلامك';
   voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceMode&&!busy&&!voiceRecognition)startVoiceListening(true)},550);
  };
  try{
   if(trackMode&&track)recognition.start(track);
   else recognition.start();
+  if(finalText.trim())scheduleVoiceSubmit();
  }catch(startError){
   if(trackMode&&(startError?.name==='TypeError'||startError?.name==='InvalidStateError')){
-   stopVoiceMeter();try{recognition.start();return}catch(fallbackError){}
+   stopVoiceMeter();try{recognition.start();if(finalText.trim())scheduleVoiceSubmit();return}catch(fallbackError){}
   }
   if(voiceRecognition===recognition)voiceRecognition=null;stopVoiceMeter();
   voicePanel.classList.add('voice-error');voiceListenButton.textContent='إعادة المحاولة';
