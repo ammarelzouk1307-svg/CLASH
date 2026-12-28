@@ -766,6 +766,21 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
 .voice-panel .voice-live-dot{background:#e8c452;box-shadow:0 0 10px #e8c45299}
 @keyframes clashVoiceHalo{0%{transform:scale(.76);opacity:.7}100%{transform:scale(1.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.voice-orb-wrap::before,.voice-orb-wrap::after{animation:none!important}}
+
+/* Keep overlays above app controls; never let navigation controls cover media. */
+.preview-overlay.open,.photo-editor-overlay.open,.clash-image-lightbox.open,.clash-pdf-preview.open{z-index:2147483500!important}
+body.image-lightbox-open .menu-trigger,
+body.pdf-preview-open .menu-trigger,
+body.preview-open .menu-trigger,
+body.image-lightbox-open .scroll-bottom-button,
+body.pdf-preview-open .scroll-bottom-button,
+body.preview-open .scroll-bottom-button,
+body.image-lightbox-open .center,
+body.pdf-preview-open .center,
+body.preview-open .center{
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important
+}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -1137,7 +1152,8 @@ function persistProjects(){
  clashArchiveWrite('projects','all',projects.slice(0,40)).catch(()=>{});
 }
 function persistLastLocation(){
- try{localStorage.setItem(LAST_LOCATION_KEY,JSON.stringify({projectId:currentProjectId||null,chatId:currentChatId||null,updatedAt:Date.now()}))}catch(error){}
+ const scrollTop=currentChatId&&history.length?Math.max(0,Math.round(conversation.scrollTop||0)):null;
+ try{localStorage.setItem(LAST_LOCATION_KEY,JSON.stringify({projectId:currentProjectId||null,chatId:currentChatId||null,scrollTop,updatedAt:Date.now()}))}catch(error){}
 }
 async function initializeProjects(){
  let localProjects=[];
@@ -1666,24 +1682,11 @@ async function initializeChatManager(){
   if(savedProjectId)currentProjectId=savedProjectId;
   else if(hasLastLocation)currentProjectId=null;
  }
- const savedSceneAvailable=lastSceneData?.type==='photorealistic'&&!!lastSceneData.imageUrl;
- const sceneBelongsHere=savedSceneAvailable&&(!lastSceneData.chatId||!selected||lastSceneData.chatId===currentChatId);
- const hasSceneImage=!!conversation.querySelector('.clash-image-card .clash-image-art');
- if(sceneBelongsHere&&!hasSceneImage){
-  conversation.querySelectorAll('.clash-image-card').forEach(card=>{if(card.querySelector('.saved-media-placeholder'))card.remove()});
-  if(!selected){
-   currentChatId=makeChatId();history=[{role:'assistant',content:'آخر صورة أنشأتها محفوظة هنا.'}];
-  }else{
-   history.push({role:'assistant',content:'تمت استعادة آخر صورة محفوظة.'});
-  }
-  const savedPhotoBubble=addLine('ai',selected?'تمت استعادة آخر صورة محفوظة.':'آخر صورة أنشأتها محفوظة هنا.');
-  clashAppendSceneImageCard(savedPhotoBubble,lastSceneData.prompt||'آخر صورة',lastSceneData.imageUrl,'هذه آخر صورة محفوظة من CLASH. يمكنك تكبيرها أو تحميلها أو متابعة التعديل عليها.');
-  persistCurrentConversation();
- }
+ // لا نضيف الصورة العامة الأخيرة تلقائيًا للمحادثة عند فتح التطبيق؛ نحتفظ بمكان المحادثة كما كان.
  persistProjects();persistLastLocation();
  renderChatList();loadWorkspaceForCurrentContext();migrateSavedProjectCodeCards();updateWorkspaceProjectLabel();
  if(selected)clashRestoreLastPhotoFromConversation();
- restoreConversationScrollPosition(currentChatId,selected?selected.scrollTop:null);
+ restoreConversationScrollPosition(currentChatId,selected?(lastLocation&&lastLocation.chatId===selected.id&&Number.isFinite(Number(lastLocation.scrollTop))?Number(lastLocation.scrollTop):selected.scrollTop):null);
 }
 menuButton.addEventListener('click',()=>chatDrawer.classList.contains('open')?closeChatDrawer():openChatDrawer());
 drawerClose.addEventListener('click',closeChatDrawer);
@@ -1704,6 +1707,7 @@ conversation.addEventListener("scroll",()=>{
   active.scrollTop=Math.max(0,Math.round(conversation.scrollTop||0));
   active.updatedAt=Date.now();
   try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chats))}catch(error){}
+  persistLastLocation();
   clashArchiveWrite('chats',active.id,active).catch(()=>{});
  },180);
 },{passive:true});
@@ -1882,6 +1886,44 @@ function renderFormattedText(target,text){
  const fp=()=>{if(p.length){out+='<p class=\"reply-paragraph\">'+p.map(fmt).join('<br>')+'</p>';p=[];}};
  const fl=()=>{if(items.length){let t=kind==='ol'?'ol':'ul';out+='<'+t+' class=\"reply-list\">'+items.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</'+t+'>';items=[];kind='';}};
  for(const raw of lines){let l=raw.trim();if(!l){fp();fl();continue;}let h=l.match(/^(#{1,3})\\s+(.+)$/),b=l.match(/^[-*+]\\s+(.+)$/),n=l.match(/^\\d+[.)]\\s+(.+)$/);if(h){fp();fl();let z=Math.min(5,h[1].length+2);out+='<h'+z+'>'+fmt(h[2])+'</h'+z+'>';continue;}if(b||n){fp();let t=n?'ol':'ul';if(kind&&kind!==t)fl();kind=t;items.push((b||n)[1]);continue;}fl();p.push(raw);}fp();fl();target.innerHTML=out||fmt(text);
+}
+function appendCodeCard(target,source,language){
+ const codeText=String(source??'').replace(/\r/g,'');
+ const lang=String(language||'text').toLowerCase();
+ const card=document.createElement('section');card.className='code-card';
+ const head=document.createElement('div');head.className='code-head';
+ const label=document.createElement('span');label.className='code-lang';label.textContent=lang.toUpperCase();
+ const tools=document.createElement('div');tools.className='code-tools';
+ const copy=document.createElement('button');copy.type='button';copy.className='code-copy';copy.textContent='نسخ';copy.title='نسخ الكود';
+ copy.addEventListener('click',async()=>{
+  try{
+   if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(codeText);
+   else throw new Error('clipboard unavailable');
+  }catch(error){
+   const field=document.createElement('textarea');field.value=codeText;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+   try{document.execCommand('copy')}catch(copyError){}field.remove();
+  }
+  const previous=copy.textContent;copy.textContent='تم النسخ';copy.classList.add('copied');
+  setTimeout(()=>{if(copy.isConnected){copy.textContent=previous;copy.classList.remove('copied')}},1300);
+ });
+ const runnable=['html','htm','css','js','javascript','mjs'].includes(lang);
+ if(runnable){
+  const run=document.createElement('button');run.type='button';run.className='code-run';run.textContent='معاينة';
+  run.addEventListener('click',()=>showPreview(codeText,lang));tools.append(run);
+ }else{
+  const download=document.createElement('button');download.type='button';download.className='code-run';download.textContent='تحميل';
+  download.addEventListener('click',()=>downloadSource(codeText,'clash-code.'+fileExtensionForLanguage(lang)));tools.append(download);
+ }
+ tools.append(copy);head.append(label,tools);card.append(head);
+ const pre=document.createElement('pre'),code=document.createElement('code');code.textContent=codeText;pre.append(code);card.append(pre);
+ const lineCount=codeText.split('\n').length;
+ if(lineCount>22||codeText.length>1400){
+  card.classList.add('collapsed');const foot=document.createElement('div');foot.className='code-foot';
+  const more=document.createElement('button');more.type='button';more.className='code-more';more.textContent='عرض الكود كاملًا';
+  more.addEventListener('click',()=>{const collapsed=card.classList.toggle('collapsed');more.textContent=collapsed?'عرض الكود كاملًا':'تصغير الكود'});
+  foot.append(more);card.append(foot);
+ }
+ target.append(card);return card;
 }
 function renderSmartText(target,text){
   const wholeCode=detectBareCodeBlock(text);
