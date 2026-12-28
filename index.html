@@ -3444,24 +3444,57 @@ update();
    if(e.button!==undefined&&e.button!==0)return;
    const item=placed.find(entry=>entry.element===ball);if(!item)return;
    e.preventDefault();e.stopPropagation();
-   moving={id:e.pointerId,item,startX:e.clientX,startY:e.clientY,originX:item.x,originY:item.y};
-   ball.style.cursor='grabbing';
+   moving={id:e.pointerId,item,startX:e.clientX,startY:e.clientY,originX:item.x,originY:item.y,lastX:e.clientX,lastY:e.clientY,lastTime:performance.now(),vx:0,vy:0,moved:false};
+   item.active=false;ball.style.cursor='grabbing';
    try{ball.setPointerCapture(e.pointerId)}catch(_){}
   });
  }
  function movePlaced(e){
   if(!moving||e.pointerId!==moving.id)return;
-  const item=moving.item,r=item.size/2+2,h=layerHeight();
+  const item=moving.item,r=item.size/2+2,h=layerHeight(),now=performance.now(),dt=Math.max(.008,(now-moving.lastTime)/1000);
+  const dx=e.clientX-moving.lastX,dy=e.clientY-moving.lastY;
   item.x=clamp(moving.originX+e.clientX-moving.startX,r,wrap.clientWidth-r);
   item.y=clamp(moving.originY+e.clientY-moving.startY,r,h-r);
+  moving.vx=clamp(dx/dt,-900,900);moving.vy=clamp(dy/dt,-900,900);
+  moving.lastX=e.clientX;moving.lastY=e.clientY;moving.lastTime=now;
+  moving.moved=moving.moved||Math.abs(e.clientX-moving.startX)+Math.abs(e.clientY-moving.startY)>3;
   item.element.style.left=(item.x-item.size/2)+'px';
   item.element.style.top=(item.y-item.size/2)+'px';
-  item.element.style.rotate=clamp((e.clientX-moving.startX)*.12,-12,12)+'deg';
+  item.element.style.rotate=clamp((e.clientX-moving.startX)*.12,-18,18)+'deg';
+ }
+ let physicsFrame=0,lastPhysicsTime=0;
+ function runBallPhysics(now){
+  physicsFrame=0;
+  if(!placed.some(item=>item.active))return;
+  const dt=Math.min(.032,Math.max(.001,(now-lastPhysicsTime)/1000||.016));lastPhysicsTime=now;
+  const floor=layerHeight();
+  for(let i=0;i<placed.length;i++){
+   const a=placed[i];if(!a.active)continue;
+   a.vy=(a.vy||0)+1250*dt;a.x+=(a.vx||0)*dt;a.y+=(a.vy||0)*dt;
+   const radius=a.size/2+2;
+   if(a.x<radius){a.x=radius;a.vx=Math.abs(a.vx)*.48}
+   if(a.x>wrap.clientWidth-radius){a.x=wrap.clientWidth-radius;a.vx=-Math.abs(a.vx)*.48}
+   if(a.y>floor-radius){a.y=floor-radius;if(a.vy>90)a.vy=-a.vy*.24;else a.vy=0;a.vx*=Math.pow(.84,dt*60)}
+   for(let j=0;j<placed.length;j++){
+    if(i===j)continue;const b=placed[j],br=b.size/2+2,dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy)||.001,min=radius+br;
+    if(dist<min){const nx=dx/dist,ny=dy/dist,overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
+     const impact=(a.vx||0)*nx+(a.vy||0)*ny;
+     if(impact<0){a.vx-=1.35*impact*nx;a.vy-=1.35*impact*ny;}
+     if(!b.active&&Math.abs(impact)>95){b.active=true;b.vx=(b.vx||0)+nx*Math.min(180,Math.abs(impact)*.16);b.vy=(b.vy||0)+ny*Math.min(130,Math.abs(impact)*.12);}
+    }
+   }
+   a.element.style.left=(a.x-a.size/2)+'px';a.element.style.top=(a.y-a.size/2)+'px';
+   const spin=clamp((a.vx||0)*.035,-28,28);a.element.style.rotate=spin+'deg';
+   if(Math.abs(a.vx)<9&&Math.abs(a.vy)<14&&a.y>=floor-radius-1){a.vx=0;a.vy=0;a.active=false;a.element.style.rotate='0deg'}
+  }
+  if(placed.some(item=>item.active))physicsFrame=requestAnimationFrame(runBallPhysics);
  }
  function finishMove(e){
   if(!moving||e.pointerId!==moving.id)return;
-  moving.item.element.style.cursor='grab';
-  moving.item.element.style.rotate='0deg';
+  const item=moving.item;
+  item.element.style.cursor='grab';
+  if(moving.moved){item.vx=moving.vx;item.vy=moving.vy;item.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
+  else item.element.style.rotate='0deg';
   moving=null;
  }
  function finishScoop(e){
@@ -3479,7 +3512,7 @@ update();
   else if(level>=2){ball.classList.add('snow-head');ball.innerHTML='<span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span>'}
   ball.style.width=current.size+'px';ball.style.height=current.size+'px';
   ball.style.left=(x-current.size/2)+'px';ball.style.top=(y-current.size/2)+'px';layer.append(ball);
-  const item={element:ball,x,y,size:current.size,level};placed.push(item);attachMoveHandler(ball);
+  const item={element:ball,x,y,size:current.size,level,vx:0,vy:0,active:false};placed.push(item);attachMoveHandler(ball);
  }
  pile.addEventListener('pointerdown',e=>{
   if(e.button!==undefined&&e.button!==0)return;e.preventDefault();
