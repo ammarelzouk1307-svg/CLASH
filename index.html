@@ -558,14 +558,17 @@ body.show-scroll-bottom .scroll-bottom-button{opacity:1;visibility:visible;point
 .clash-artifact-download:disabled{opacity:.58;cursor:wait;transform:none}
 .clash-artifact-preview{min-height:39px;padding:0 12px;border:1px solid #55555c;border-radius:10px;background:#242429;color:#eee;font-size:11px;cursor:pointer}
 .clash-artifact-source{display:none!important}
-.clash-web-sources{display:flex;flex-direction:column;gap:7px;margin:13px 0 3px;padding:12px;border:1px solid #36363b;border-radius:13px;background:#111114}
-.clash-web-sources-title{color:#eee;font-size:11px}
-.clash-web-source{display:flex;align-items:flex-start;gap:9px;padding:8px 7px;border:1px solid #2e2e33;border-radius:9px;color:#eee;text-decoration:none;background:#19191c}
-.clash-web-source:hover{border-color:#666}
-.clash-web-source-number{width:22px;height:22px;display:grid;place-items:center;flex:none;border-radius:7px;background:#303035;color:#eee;font-size:10px;font-weight:750}
-.clash-web-source-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
-.clash-web-source-copy b{font-size:10px;line-height:1.5;overflow-wrap:anywhere}
-.clash-web-source-copy small{color:#929299;font-size:9px;line-height:1.5}
+.clash-web-sources{display:flex;flex-direction:column;gap:10px;margin:16px 0 4px;padding:15px;border:1px solid #46412a;border-radius:15px;background:linear-gradient(145deg,#171610,#111114)}
+.clash-web-sources-title{color:#f3d45c;font-size:13px;font-weight:850;padding:0 2px 3px}
+.clash-web-source{display:flex;align-items:flex-start;gap:12px;padding:13px 12px;min-height:66px;border:1px solid #39352a;border-radius:12px;color:#fff;text-decoration:none;background:linear-gradient(145deg,#222018,#19191c);transition:transform .18s,border-color .18s,background .18s}
+.clash-web-source:hover{border-color:#d6b943;background:#29251a;transform:translateY(-1px)}
+.clash-web-source-number{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:9px;background:#3a3219;color:#f5d75d;font-size:12px;font-weight:850}
+.clash-web-source-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:5px}
+.clash-web-source-copy b{color:#f5d75d;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.clash-web-source-copy small{color:#b4b1a6;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.clash-inline-link{color:#f5d34f!important;text-decoration:underline;text-decoration-color:#b99527;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer;font-weight:650}
+.clash-inline-link:hover{color:#ffe88a!important;text-decoration-color:#ffe88a}
+@media(max-width:600px){.clash-web-sources{padding:13px;gap:9px}.clash-web-source{padding:13px 11px;min-height:72px}.clash-web-source-copy b{font-size:13px}.clash-web-source-copy small{font-size:11px}}
 .clash-pdf-topline{display:flex;align-items:center;justify-content:space-between;padding:0 0 17px;border-bottom:1px solid #e7e7f1}
 .clash-pdf-brand{font-size:13px;font-weight:900;letter-spacing:3px;color:#5147b8}
 .clash-pdf-label{padding:5px 10px;border-radius:20px;background:#f0efff;color:#554bc2;font-size:9px;font-weight:800;letter-spacing:1px}
@@ -1736,16 +1739,29 @@ function closePreview(){previewOverlay.classList.remove('open');document.body.cl
 
 function addLine(role,text){const follow=role==='user'||isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;app.classList.add('has-chat');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);if(follow)conversation.scrollTop=conversation.scrollHeight;return bubble}
 function appendInlineFormatted(parent,text){
-  const tokenPattern=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  const tokenPattern=/(https?:\/\/[^\s<>"']+|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let last=0,match;
   while((match=tokenPattern.exec(text))!==null){
     if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));
     const token=match[0];
-    let node;
-    if(token.startsWith('`')){node=document.createElement('code');node.className='inline-code';node.textContent=token.slice(1,-1)}
-    else if(token.startsWith('**')){node=document.createElement('strong');node.textContent=token.slice(2,-2)}
-    else{node=document.createElement('em');node.textContent=token.slice(1,-1)}
-    parent.append(node);last=tokenPattern.lastIndex;
+    if(/^https?:\/\//i.test(token)){
+      let urlText=token,tail='';
+      while(/[.,!?،؛:）》\]}]$/.test(urlText)){tail=urlText.slice(-1)+tail;urlText=urlText.slice(0,-1)}
+      try{
+        const parsed=new URL(urlText);
+        if(!['http:','https:'].includes(parsed.protocol))throw new Error('invalid');
+        const link=document.createElement('a');link.className='clash-inline-link';link.href=parsed.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=urlText;link.title='فتح الرابط';
+        parent.append(link);
+      }catch(_){parent.append(document.createTextNode(urlText))}
+      if(tail)parent.append(document.createTextNode(tail));
+    }else{
+      let node;
+      if(token.startsWith('`')){node=document.createElement('code');node.className='inline-code';node.textContent=token.slice(1,-1)}
+      else if(token.startsWith('**')){node=document.createElement('strong');node.textContent=token.slice(2,-2)}
+      else{node=document.createElement('em');node.textContent=token.slice(1,-1)}
+      parent.append(node);
+    }
+    last=tokenPattern.lastIndex;
   }
   if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
 }
