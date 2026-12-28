@@ -783,16 +783,16 @@ body.preview-open .center{
 
 
 /* CLASH snow: calm snowfall and snowballs constrained to the composer edge */
-#snowStage{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;contain:layout paint}
+#snowStage{max-width:100vw;contain:strict;position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;contain:layout paint}
 .snowflake{position:absolute;top:-22px;width:var(--flake-size,5px);height:var(--flake-size,5px);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 16%,#f4f9ff 38%,#d7e6f7 72%,#9db5ce 100%);box-shadow:0 0 7px #e4f2ff66;opacity:var(--flake-opacity,.82);transition:top var(--drop-time,3s) linear,transform var(--drop-time,3s) linear;will-change:top,transform;filter:drop-shadow(0 1px 1px #7d9bb455)}
 .snowflake.snow-crystal{border-radius:1px;background:linear-gradient(135deg,#fff,#cfdef0);box-shadow:0 0 8px #e8f4ff88}
-.snow-stack-layer{position:absolute;z-index:9;left:0;right:0;top:-156px;height:156px;overflow:visible;pointer-events:none;transform-origin:50% 100%}
-.snow-pile{position:absolute;left:0;right:0;bottom:0;height:42px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:2;overflow:visible}
+.snow-stack-layer{max-width:100%;overflow:hidden;contain:layout paint;position:absolute;z-index:9;left:0;right:0;top:-156px;height:156px;overflow:visible;pointer-events:none;transform-origin:50% 100%}
+.snow-pile{overflow:hidden;max-width:100%;touch-action:pan-y;position:absolute;left:0;right:0;bottom:0;height:42px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:2;overflow:visible}
 .snow-pile:before{content:"";position:absolute;left:-2px;right:-2px;bottom:0;height:calc(7px + var(--pile-rise,0px));border-radius:58% 46% 0 0/92% 95% 0 0;background:linear-gradient(180deg,#fff 0%,#f7fbff 20%,#e6f0fa 58%,#b4c8de 100%);box-shadow:0 -2px 12px #d9edff88,0 1px 0 #fff,inset 0 -4px 7px #8ba6c333;opacity:.98;transition:height .28s ease}
 .snow-pile:after{content:"";position:absolute;left:27%;bottom:2px;width:46%;height:calc(9px + var(--pile-rise,0px)*.46);border-radius:55% 48% 50% 45%;background:radial-gradient(ellipse at 44% 20%,#fff 0 24%,#f0f7ff 58%,#c6d7e9 100%);box-shadow:0 -2px 7px #fff8,0 4px 8px #8da9c333;opacity:.9;pointer-events:none}
 .snow-mound{position:absolute;z-index:1;bottom:3px;height:var(--mound-h);width:var(--mound-w);border-radius:58% 47% 43% 45%;background:radial-gradient(ellipse at 36% 18%,#fff 0 19%,#f5f9ff 45%,#c6d8e9 100%);box-shadow:0 -1px 5px #fff9,0 3px 7px #8fa9c333;pointer-events:none}
 .snow-grain{position:absolute;z-index:3;border-radius:50%;background:radial-gradient(circle at 27% 22%,#fff 0 18%,#eaf3fd 52%,#a9bfd6 100%);box-shadow:0 0 4px #eaf4ff77,0 1px 1px #637e9a44;pointer-events:none}
-.snow-scoop,.snow-stack-ball{position:absolute;display:block;border:1px solid #f8fbff;border-radius:50%;background:radial-gradient(ellipse at 28% 21%,#fff 0 4%,#fbfdff 15%,#e9f2fb 42%,#c9d9e9 74%,#93aac1 100%);box-shadow:inset 4px 5px 10px #fff9,inset -8px -10px 13px #748ba34f,0 5px 12px #101e2b55;overflow:visible}
+.snow-scoop,.snow-stack-ball{touch-action:pan-y;position:absolute;display:block;border:1px solid #f8fbff;border-radius:50%;background:radial-gradient(ellipse at 28% 21%,#fff 0 4%,#fbfdff 15%,#e9f2fb 42%,#c9d9e9 74%,#93aac1 100%);box-shadow:inset 4px 5px 10px #fff9,inset -8px -10px 13px #748ba34f,0 5px 12px #101e2b55;overflow:visible}
 .snow-scoop{z-index:20;pointer-events:none;will-change:left,top,width,height}
 .snow-stack-ball{z-index:8;pointer-events:auto;touch-action:none;cursor:grab;will-change:left,top}
 .snow-stack-ball:before{content:"";position:absolute;left:17%;top:12%;width:31%;height:14%;border-radius:50%;background:linear-gradient(90deg,#fff9,#fff2);filter:blur(1px);transform:rotate(-22deg)}
@@ -806,6 +806,10 @@ body.preview-open .center{
 .snow-stack-ball.snow-head .snow-smile{position:absolute;z-index:3;left:42%;top:64%;width:17%;height:6%;border-bottom:1px solid #677787aa;border-radius:50%}
 @media(max-width:520px){.snow-stack-layer{top:-150px;height:150px}}
 @media(prefers-reduced-motion:reduce){.snowflake{transition-duration:3s!important}}
+
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+.snow-flyaway{animation:snowFlyAway 1.25s cubic-bezier(.2,.7,.3,1) forwards!important;pointer-events:none!important}
+@keyframes snowFlyAway{0%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}28%{opacity:1;transform:translate3d(var(--fly-x,30px),-85px,0) rotate(100deg) scale(1.08)}62%{opacity:.75;transform:translate3d(calc(var(--fly-x,30px)*1.7),45px,0) rotate(240deg) scale(.75)}100%{opacity:0;transform:translate3d(calc(var(--fly-x,30px)*2),220px,0) rotate(420deg) scale(.15)}}
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -3380,33 +3384,33 @@ update();
  const layer=document.getElementById('snowStackLayer'),pile=document.getElementById('snowPile');
  if(!stage||!wrap||!layer||!pile)return;
  const BALL_LIMITS=[54,42,32],layerHeight=()=>layer.clientHeight||156;
- let grains=0,placed=[],drag=null,moving=null,spawnTimer=null;
+ let grains=0,placed=[],drag=null,moving=null,spawnTimer=null,idleTimer=null,storming=false;
  const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function updatePile(){pile.style.setProperty('--pile-rise',Math.min(23,Math.sqrt(Math.max(0,grains))*2.15)+'px')}
+ function updatePile(){pile.style.setProperty('--pile-rise',Math.min(15,Math.sqrt(Math.max(0,grains))*1.35)+'px')}
  function addGrain(x){
   const old=pile.querySelector('.snow-grain');
-  if(pile.querySelectorAll('.snow-grain').length>=145&&old)old.remove();
+  if(storming)return;if(pile.querySelectorAll('.snow-grain').length>=65&&old)old.remove();
   const g=document.createElement('i'),size=rand(2.2,6.2);
   g.className='snow-grain';
   g.style.cssText='left:'+clamp(x,1,Math.max(2,wrap.clientWidth-5))+'px;width:'+size+'px;height:'+size+'px;bottom:'+rand(2,14)+'px;opacity:'+rand(.58,.98);
-  pile.append(g);grains=Math.min(145,grains+1);
-  if(grains%17===0&&pile.querySelectorAll('.snow-mound').length<7){
+  pile.append(g);grains=Math.min(65,grains+1);
+  if(grains%17===0&&pile.querySelectorAll('.snow-mound').length<3){
    const mound=document.createElement('i');mound.className='snow-mound';
-   mound.style.left=clamp(x-rand(12,28),0,Math.max(0,wrap.clientWidth-35))+'px';
-   mound.style.setProperty('--mound-w',rand(28,76)+'px');mound.style.setProperty('--mound-h',rand(8,17)+'px');pile.append(mound);
+   mound.style.left=clamp(x-rand(8,20),0,Math.max(0,wrap.clientWidth-35))+'px';
+   mound.style.setProperty('--mound-w',rand(20,48)+'px');mound.style.setProperty('--mound-h',rand(5,11)+'px');pile.append(mound);
   }
   updatePile();
  }
  function dropFlake(){
-  if(document.hidden)return;
+  if(document.hidden||storming)return;
   const wr=wrap.getBoundingClientRect();if(wr.width<80||wr.top<-30||wr.top>innerHeight)return;
   const x=rand(5,Math.max(8,innerWidth-5)),lands=x>=wr.left-5&&x<=wr.right+5;
-  const duration=rand(2.1,4.3),drift=rand(-18,18),f=document.createElement('i');
+  const duration=rand(2.1,4.3),drift=rand(-8,8),f=document.createElement('i');
   f.className='snowflake';if(Math.random()<.11)f.classList.add('snow-crystal');
   f.style.left=x+'px';f.style.setProperty('--flake-size',rand(2.1,6.1)+'px');
   f.style.setProperty('--flake-opacity',rand(.42,.9));f.style.setProperty('--drop-time',duration+'s');stage.append(f);
-  requestAnimationFrame(()=>{if(!f.isConnected)return;f.style.top=(lands?wr.top-rand(0,3):innerHeight+35)+'px';f.style.transform='translate3d('+drift+'px,0,0) rotate('+rand(120,540)+'deg)'});
-  setTimeout(()=>{if(!f.isConnected)return;if(lands)addGrain(x-wr.left+drift);f.remove()},duration*1000+80);
+  requestAnimationFrame(()=>{if(!f.isConnected||storming)return;f.style.top=(lands?wr.top-rand(0,3):innerHeight+35)+'px';f.style.transform='translate3d('+drift+'px,0,0) rotate('+rand(120,540)+'deg)'});
+  setTimeout(()=>{if(!f.isConnected)return;if(lands&&!storming)addGrain(x-wr.left+drift);f.remove()},duration*1000+80);
  }
  function startSnowfall(){
   if(spawnTimer)clearInterval(spawnTimer);
@@ -3498,8 +3502,15 @@ update();
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null}else startSnowfall()});
- window.clashSnowTyping=()=>{};
- window.clashSnowSend=()=>{};
+ function clearSnowWithStorm(){
+  if(storming)return;storming=true;if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null;
+  const all=[...stage.querySelectorAll('.snowflake'),...pile.querySelectorAll('.snow-grain,.snow-mound'),...layer.querySelectorAll('.snow-stack-ball,.snow-scoop')];
+  all.forEach(el=>{el.classList.add('snow-flyaway');el.style.setProperty('--fly-x',rand(-innerWidth*.28,innerWidth*.28)+'px');el.style.animationDelay=(Math.random()*.14)+'s';el.addEventListener('animationend',()=>el.remove(),{once:true})});
+  placed=[];grains=0;updatePile();
+  setTimeout(()=>{stage.replaceChildren();pile.querySelectorAll('.snow-grain,.snow-mound').forEach(el=>el.remove());layer.querySelectorAll('.snow-stack-ball,.snow-scoop').forEach(el=>el.remove());storming=false},1500);
+ }
+ window.clashSnowTyping=()=>{clearSnowWithStorm();if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!document.hidden)startSnowfall()},4200)};
+ window.clashSnowSend=()=>{clearSnowWithStorm();if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!document.hidden)startSnowfall()},2800)};
  startSnowfall();
 })();
 </script>
