@@ -3470,8 +3470,24 @@ update();
    pile.querySelectorAll('.snow-grain').forEach(el=>el.remove());grains=0;pile.style.setProperty('--pile-rise','0px');
   },2550);
  }
+ let typingStormTimer=null;
  window.clashSnowTyping=()=>{
-  const now=Date.now();if(now-lastTyping>1600){const wr=wrap.getBoundingClientRect();snowBurstAt(rand(wr.left,wr.right),wr.top,5);lastTyping=now}
+  const now=Date.now();if(now-lastTyping>320){const wr=wrap.getBoundingClientRect();snowBurstAt(rand(wr.left,wr.right),wr.top,7);lastTyping=now}
+  document.body.classList.add('snow-storm');
+  stage.querySelectorAll('.snowflake').forEach(f=>{f.style.top=Math.max(4,wrap.getBoundingClientRect().top+rand(-5,5))+'px';f.style.opacity='0';setTimeout(()=>f.remove(),1200)});
+  clearInterval(spawnTimer);spawnTimer=null;
+  pile.querySelectorAll('.snow-grain').forEach(g=>{
+   const rect=g.getBoundingClientRect(),p=document.createElement('i');p.className='snow-burst';p.style.left=rect.left+'px';p.style.top=rect.top+'px';p.style.setProperty('--x',rand(-innerWidth*.55,innerWidth*.55)+'px');p.style.setProperty('--y',rand(-innerHeight*.8,-80)+'px');p.style.animationDuration=rand(1.2,2.4)+'s';document.body.append(p);setTimeout(()=>p.remove(),2600);g.remove();
+  });
+  grains=0;pile.style.setProperty('--pile-rise','0px');
+  if(placed.length){layer.classList.remove('snow-fly');void layer.offsetWidth;layer.classList.add('snow-fly');}
+  clearTimeout(typingStormTimer);typingStormTimer=setTimeout(()=>{
+   document.body.classList.remove('snow-storm');
+   layer.classList.remove('snow-fly','snowman-built');
+   layer.querySelectorAll('.snow-stack-ball,.snow-scoop').forEach(el=>el.remove());placed=[];
+   wrap.classList.remove('snow-ready');
+   if(!spawnTimer)spawnTimer=setInterval(dropFlake,255);
+  },2300);
  };
  window.clashSnowSend=storm;
  window.addEventListener('resize',()=>{if(!placed.length)return;const wr=wrap.getBoundingClientRect();if(placed[0].x>wr.width-35)placed.forEach(item=>item.x=wr.width/2)});
