@@ -340,7 +340,7 @@ export default {
               { type: "image_url", image_url: { url: image } }
             ] }],
             temperature: 0.25,
-            max_completion_tokens: 1100
+            max_completion_tokens: 750
           })
         });
         const data = await upstream.json();
@@ -349,7 +349,7 @@ export default {
         if (!reply) throw new Error("لم يرجع نموذج الرؤية إجابة.");
         return new Response(JSON.stringify({ reply }), { status: 200, headers: { ...cors, "Cache-Control": "no-store" } });
       } catch (error) {
-        return new Response(JSON.stringify({ error: "تعذر التحليل عبر Groq: " + String(error?.message || "خطأ غير معروف").slice(0, 450) }), { status: 502, headers: cors });
+        return new Response(JSON.stringify({ error: String(error?.message || "خطأ غير معروف").slice(0, 450) }), { status: 502, headers: cors });
       }
     }
 
