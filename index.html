@@ -681,6 +681,15 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
 @keyframes clashVoiceSpeaking{from{transform:scaleY(.2)}to{transform:scaleY(1.25)}}
 @media(max-width:600px){.app.voice-active .voice-panel{gap:7px;padding:0 7px}.app.voice-active .voice-panel:after{font-size:9px;min-width:34px}.app.voice-active .voice-meter{max-width:128px;padding:0 6px;gap:2px}}
 
+
+/* Photo attachment stays available during hands-free voice conversations. */
+.voice-attach-button{display:none;flex:none;width:32px;height:32px;place-items:center;padding:0;border:1px solid #47474d;border-radius:50%;background:linear-gradient(145deg,#303036,#18181c);color:#eee;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff12;transition:transform .2s,border-color .2s,background .2s}
+.voice-attach-button svg{width:17px;height:17px}
+.voice-attach-button:hover{transform:translateY(-1px);border-color:#aaa;background:#36363c}
+.app.voice-active .voice-panel .voice-attach-button{display:grid;order:3}
+.app.voice-active .voice-panel .voice-attach-button:active{transform:scale(.94)}
+@media(max-width:600px){.app.voice-active .voice-panel .voice-attach-button{width:29px;height:29px}.app.voice-active .voice-panel .voice-attach-button svg{width:15px;height:15px}}
+
 </style>
 </head>
 <body>
@@ -759,7 +768,7 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
 </button>
 <input id="fileInput" type="file" multiple hidden accept="image/*,.pdf,application/pdf,.txt,.md,.html,.htm,.css,.js,.mjs,.json,.py,.csv,.xml,.yaml,.yml,.log,.sql,.java,.c,.cpp,.h,.sh">
 <textarea id="writing" aria-label="اكتب رسالتك" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
-<div class="voice-panel" id="voicePanel" hidden><div class="voice-mode-label"><span class="voice-live-dot"></span> جلسة CLASH الصوتية</div><div class="voice-orb-wrap"><div class="voice-orb"><span></span><span></span><span></span><span></span></div></div><div class="voice-status" id="voiceStatus">بسمعك... اتكلم براحتك</div><div class="voice-meter" id="voiceMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="voice-transcript" id="voiceTranscript">سيظهر كلامك هنا...</div><div class="voice-controls"><button type="button" id="voiceListenButton">ابدأ الاستماع</button><button type="button" id="voiceCloseButton">إغلاق الصوت</button></div></div>
+<div class="voice-panel" id="voicePanel" hidden><div class="voice-mode-label"><span class="voice-live-dot"></span> جلسة CLASH الصوتية</div><div class="voice-orb-wrap"><div class="voice-orb"><span></span><span></span><span></span><span></span></div></div><div class="voice-status" id="voiceStatus">بسمعك... اتكلم براحتك</div><div class="voice-meter" id="voiceMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="voice-attach-button" id="voiceAttachButton" type="button" title="إرفاق صورة وقراءة المكتوب فيها" aria-label="إرفاق صورة وقراءة المكتوب فيها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button><div class="voice-transcript" id="voiceTranscript">سيظهر كلامك هنا...</div><div class="voice-controls"><button type="button" id="voiceListenButton">ابدأ الاستماع</button><button type="button" id="voiceCloseButton">إغلاق الصوت</button></div></div>
 <button class="send-button" id="sendButton" type="button" aria-label="إرسال" title="إرسال">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
 </button>
@@ -814,6 +823,8 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
 const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
 const voicePanel=document.getElementById('voicePanel'),voiceStatus=document.getElementById('voiceStatus'),voiceMeter=document.getElementById('voiceMeter'),voiceTranscript=document.getElementById('voiceTranscript'),voiceListenButton=document.getElementById('voiceListenButton'),voiceCloseButton=document.getElementById('voiceCloseButton');
+const voiceAttachButton=document.getElementById('voiceAttachButton'),defaultFileAccept=fileInput.accept,defaultFileMultiple=fileInput.multiple;
+let voicePhotoPickerActive=false;
 const previewOverlay=document.getElementById('previewOverlay'),previewFrame=document.getElementById('previewFrame'),previewNote=document.getElementById('previewNote'),previewTitle=document.getElementById('previewTitle'),previewDownload=document.getElementById('previewDownload'),previewClose=document.getElementById('previewClose');
 const clashImageLightbox=document.getElementById('clashImageLightbox'),clashImageLightboxImage=document.getElementById('clashImageLightboxImage'),clashImageLightboxTitle=document.getElementById('clashImageLightboxTitle'),clashImageLightboxClose=document.getElementById('clashImageLightboxClose'),clashImageLightboxReturn=document.getElementById('clashImageLightboxReturn');
 const clashPdfPreview=document.getElementById('clashPdfPreview'),clashPdfPreviewFrame=document.getElementById('clashPdfPreviewFrame'),clashPdfPreviewTitle=document.getElementById('clashPdfPreviewTitle'),clashPdfPreviewDownload=document.getElementById('clashPdfPreviewDownload'),clashPdfPreviewClose=document.getElementById('clashPdfPreviewClose'),clashPdfPreviewReturn=document.getElementById('clashPdfPreviewReturn');
@@ -2933,6 +2944,7 @@ async function speakClashReply(text){
 function stopClashReply(){if(activeRequestController){activeRequestController.abort();activeRequestController=null}voiceShouldSpeak=false;stopVoicePlayback();voiceStatus.textContent='تم إيقاف الرد.';closeVoiceMode()}
 function handleSendButton(){if(busy){stopClashReply();return}if(voiceMode){closeVoiceMode();return}if(!writing.value.trim()&&!pendingAttachments.length&&!imageAttachment){voicePanel.classList.remove('voice-error');voiceMode=true;voicePanel.hidden=false;voiceStatus.textContent='CLASH مستني صوتك...';voiceTranscript.textContent='سيظهر كلامك هنا...';update();unlockVoicePlayback();startVoiceListening();return}send()}
 voiceListenButton.addEventListener('click',()=>{unlockVoicePlayback();if(voiceRecognition)stopVoiceRecognition();startVoiceListening()});voiceCloseButton.addEventListener('click',closeVoiceMode);
+voiceAttachButton.addEventListener('click',()=>{if(busy)return;voicePhotoPickerActive=true;fileInput.accept='image/*';fileInput.multiple=false;fileInput.click()});
 
 function buildCrossChatContext(question){
  const normalized=clashNormalize(question);
@@ -3127,7 +3139,14 @@ document.addEventListener('pointerdown',event=>{
 },true);
 writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
 attachButton.addEventListener('click',()=>fileInput.click());
-fileInput.addEventListener('change',event=>{readPickedFiles([...event.target.files]);fileInput.value=''});
+fileInput.addEventListener('change',async event=>{
+ const picked=[...event.target.files],fromVoicePhoto=voicePhotoPickerActive,previousImage=imageAttachment;
+ voicePhotoPickerActive=false;fileInput.accept=defaultFileAccept;fileInput.multiple=defaultFileMultiple;
+ await readPickedFiles(picked);fileInput.value='';
+ if(fromVoicePhoto&&picked.length&&voiceMode&&imageAttachment&&imageAttachment!==previousImage){
+  stopVoiceRecognition();writing.value='';voiceTranscript.textContent='الصورة وصلت... CLASH بيقرأ النص اللي فيها.';voiceStatus.textContent='CLASH بيقرأ النص الظاهر في الصورة...';send();
+ }
+});
 photoAttachmentRemove.addEventListener('click',()=>{
  imageAttachment=null;
  if(photoThumbUrl){URL.revokeObjectURL(photoThumbUrl);photoThumbUrl=null}
