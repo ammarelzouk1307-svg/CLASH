@@ -2653,22 +2653,25 @@ function clashSonexBalanceEmpty(){
 function clashMarkSonexBalanceEmpty(){
  try{localStorage.setItem('clash_sonex_no_balance_until_v1',String(Date.now()+12*60*60*1000))}catch(error){}
 }
-function speakClashLocally(text,gender){
+function speakClashLocally(text,gender,allowRetry=true,forceDefaultVoice=false){
  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
  try{
-  speechSynthesis.cancel();
+  const synth=window.speechSynthesis;
+  synth.cancel();
   const utterance=new SpeechSynthesisUtterance(String(text||'').slice(0,4800));
-  const voice=chooseArabicSystemVoice(gender);
+  const voice=forceDefaultVoice?null:chooseArabicSystemVoice(gender);
   if(voice)utterance.voice=voice;
   utterance.lang=voice?.lang||'ar-EG';
   utterance.rate=gender==='female'?0.98:0.94;
   utterance.pitch=gender==='female'?1.08:0.92;
   utterance.volume=1;
+  let started=false;
   voiceBrowserFallback=true;
   utterance.onstart=()=>{
+   started=true;
    if(!voiceMode)return;
    voicePanel.classList.add('speaking');voicePanel.classList.remove('voice-error');
-   voiceStatus.textContent='Sonex رصيده غير متاح حاليًا؛ CLASH بيتكلم بصوت عربي من جهازك مجانًا.';
+   voiceStatus.textContent='CLASH بيتكلم بصوت عربي مجاني من جهازك.';
    stopVoiceBargeMonitor();startVoiceBargeMonitor();
   };
   utterance.onend=()=>{
@@ -2676,10 +2679,17 @@ function speakClashLocally(text,gender){
    if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140);
   };
   utterance.onerror=event=>{
+   if(!voiceBrowserFallback)return;
+   const errorCode=String(event?.error||'').toLowerCase();
+   if(!started&&allowRetry&&voice&&!['canceled','interrupted'].includes(errorCode)){
+    voiceBrowserFallback=false;
+    if(speakClashLocally(text,gender,false,true))return;
+   }
    voiceBrowserFallback=false;stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');
-   if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='صوت الجهاز غير متاح. لإرجاع صوت Sonex يلزم إعادة شحن محفظته.'}
+   if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='المتصفح لم يستطع تشغيل الصوت المحلي. تأكد من توفر صوت عربي في إعدادات Windows.'}
   };
-  speechSynthesis.speak(utterance);
+  if(typeof synth.resume==='function')synth.resume();
+  synth.speak(utterance);
   return true;
  }catch(error){voiceBrowserFallback=false;return false}
 }
@@ -2690,6 +2700,9 @@ async function speakClashReply(text){
  const voiceGender=selectedSonexVoiceGender();
  if(clashSonexBalanceEmpty()){
   if(speakClashLocally(text,voiceGender))return;
+  voicePanel.classList.add('voice-error');
+  voiceStatus.textContent='رصيد Sonex غير متاح، والمتصفح لا يوفر حاليًا صوتًا محليًا. فعّل صوتًا عربيًا في Windows ثم أعد المحاولة.';
+  return;
  }
  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
  const controller=new AbortController();
@@ -2724,44 +2737,31 @@ async function speakClashReply(text){
     try{source.disconnect()}catch(error){}
     stopVoiceBargeMonitor();
     voicePanel.classList.remove('speaking');
-    if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}
     if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140);
    };
-   voicePanel.classList.add('speaking');
-   voicePanel.classList.remove('voice-error');
-   voiceStatus.textContent=voiceGender==='female'?'CLASH بيرد بصوت المرأة المصرية المختار...':'CLASH بيرد بصوت الرجل المصري المختار...';
    source.start(0);
+   voicePanel.classList.add('speaking');
+   voiceStatus.textContent='CLASH بيتكلم...';
    startVoiceBargeMonitor();
   }else{
    const player=new Audio(voiceAudioUrl);
-   player.preload='auto';
-   player.playsInline=true;
-   voiceAudioPlayer=player;
-   player.onplay=()=>{voicePanel.classList.add('speaking');voiceStatus.textContent='CLASH بيرد بالصوت المحدد...';startVoiceBargeMonitor()};
-   player.onended=()=>{
-    stopVoiceBargeMonitor();
-    voicePanel.classList.remove('speaking');
-    if(voiceAudioPlayer===player)voiceAudioPlayer=null;
-    if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}
-    if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140);
-   };
+   player.onended=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceMode)setTimeout(()=>{if(voiceMode)startVoiceListening()},140)};
    player.onerror=()=>{stopVoiceBargeMonitor();voicePanel.classList.remove('speaking');if(voiceAudioPlayer===player)voiceAudioPlayer=null;if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل ملف الصوت الناتج.'}};
+   voiceAudioPlayer=player;
    await player.play();
   }
  }catch(error){
   if(error&&error.name==='AbortError')return;
   const failureText=String(error?.message||error||'');
-  if(/402|insufficient balance|wallet|رصيد|محفظة/i.test(failureText)){
-   clashMarkSonexBalanceEmpty();
-   if(speakClashLocally(text,voiceGender))return;
-  }
+  if(/402|insufficient balance|wallet|رصيد|محفظة/i.test(failureText))clashMarkSonexBalanceEmpty();
   voiceTtsController=null;
   if(voicePlaybackSource){const source=voicePlaybackSource;voicePlaybackSource=null;source.onended=null;try{source.stop()}catch(stopError){}try{source.disconnect()}catch(stopError){}}
   voicePlaybackActive=false;
   if(voiceAudioPlayer){voiceAudioPlayer.pause();voiceAudioPlayer=null}
   if(voiceAudioUrl){URL.revokeObjectURL(voiceAudioUrl);voiceAudioUrl=null}
+  if(speakClashLocally(text,voiceGender))return;
   voicePanel.classList.remove('speaking');
-  if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر تشغيل الصوت المختار: '+String(error&&error.message||error);}
+  if(voiceMode){voicePanel.classList.add('voice-error');voiceStatus.textContent='تعذر صوت Sonex، وصوت الجهاز المحلي غير متاح. تأكد من تفعيل صوت عربي في Windows.'}
  }finally{if(voiceTtsController===controller)voiceTtsController=null}
 }
 function stopClashReply(){if(activeRequestController){activeRequestController.abort();activeRequestController=null}voiceShouldSpeak=false;stopVoicePlayback();voiceStatus.textContent='تم إيقاف الرد.';closeVoiceMode()}
