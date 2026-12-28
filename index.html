@@ -658,6 +658,29 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
 .chat-list>.chat-entry{flex:0 0 auto;min-height:54px}
 @media(max-height:720px){.chat-drawer{gap:7px!important;padding-top:12px!important;padding-bottom:10px!important}.chat-drawer>.project-list{max-height:72px!important}.chat-drawer>.chat-list{min-height:110px!important}.chat-drawer>.new-chat-button{min-height:56px!important}}
 @media(max-width:600px){.chat-drawer>.chat-list{min-height:140px!important;scrollbar-width:thin!important;overscroll-behavior-y:contain}}
+
+/* CLASH voice mode: refined live status and waveform. */
+.app.voice-active .voice-panel{position:relative;overflow:visible;gap:10px;padding:0 10px;border:1px solid #ffffff16;border-radius:999px;background:linear-gradient(145deg,#222226,#111114);box-shadow:inset 0 1px 0 #ffffff10,0 0 20px #ffffff08}
+.app.voice-active .voice-mode-label{display:none!important}
+.app.voice-active .voice-panel:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#888;box-shadow:0 0 0 4px #ffffff0a;transition:all .2s}
+.app.voice-active .voice-panel:after{content:"جاهز";flex:none;color:#bcbcc2;font-size:10px;font-weight:750;white-space:nowrap;min-width:40px;text-align:center}
+.app.voice-active .voice-panel.listening:before{background:#f4f4f4;box-shadow:0 0 0 4px #ffffff13,0 0 14px #fff;animation:clashVoiceDot 1.05s ease-in-out infinite}
+.app.voice-active .voice-panel.listening:after{content:"سامعك";color:#f3f3f3}
+.app.voice-active .voice-panel.speaking:before{background:#d9d9d9;box-shadow:0 0 0 4px #ffffff13,0 0 16px #fff;animation:clashVoiceDot .72s ease-in-out infinite}
+.app.voice-active .voice-panel.speaking:after{content:"بيتكلم";color:#fff}
+.app.voice-active .voice-meter{flex:1 1 130px;width:auto;min-width:72px;max-width:160px;height:36px;padding:0 8px;gap:3px;border:1px solid #ffffff0c;border-radius:999px;background:#08080866}
+.app.voice-active .voice-meter i{flex:1 1 3px;width:3px;min-width:2px;height:13px;max-height:25px;border-radius:99px;background:linear-gradient(180deg,#fff,#8c8c92);opacity:.72;box-shadow:0 0 7px #ffffff1c;transform-origin:center}
+.app.voice-active .voice-panel.listening .voice-meter i{animation:clashVoiceListening .48s ease-in-out infinite alternate}
+.app.voice-active .voice-panel.listening .voice-meter i:nth-child(3n){animation-delay:.12s}
+.app.voice-active .voice-panel.listening .voice-meter i:nth-child(4n){animation-delay:.2s}
+.app.voice-active .voice-panel.speaking .voice-meter i{animation:clashVoiceSpeaking .38s ease-in-out infinite alternate;opacity:1}
+.app.voice-active .voice-panel.speaking .voice-meter i:nth-child(3n){animation-delay:.1s}
+.app.voice-active .voice-panel.speaking .voice-meter i:nth-child(4n){animation-delay:.19s}
+@keyframes clashVoiceDot{50%{opacity:.42;transform:scale(.82)}}
+@keyframes clashVoiceListening{from{transform:scaleY(.28);opacity:.55}to{transform:scaleY(1);opacity:1}}
+@keyframes clashVoiceSpeaking{from{transform:scaleY(.2)}to{transform:scaleY(1.25)}}
+@media(max-width:600px){.app.voice-active .voice-panel{gap:7px;padding:0 7px}.app.voice-active .voice-panel:after{font-size:9px;min-width:34px}.app.voice-active .voice-meter{max-width:128px;padding:0 6px;gap:2px}}
+
 </style>
 </head>
 <body>
@@ -2338,15 +2361,17 @@ async function askClashAboutPhoto(file,question,reply){
  const url=URL.createObjectURL(file);
  try{
   const image=await lib.load_image(url);
-  const messages=[{role:'user',content:[{type:'image'},{type:'text',text:'Answer in Arabic. Be accurate and concise. Do not guess details that are not visible. If text is unclear, say so. User question: '+(question||'Describe this image in Arabic.')}]}];
+  const visionInstruction='أجب بالعربية. افحص الصورة بدقة. إذا ظهر فيها أي كلام أو أرقام أو كتابة، اكتب النص المقروء أولًا كما هو حرفيًا، مع الحفاظ على اللغة وترتيب السطور قدر الإمكان، ولا تختصره ولا تعيد صياغته. ضع علامة على الكلمات غير الواضحة بدل تخمينها. بعد نقل النص، اشرح الصورة بإيجاز فقط عند الحاجة. إذا لم يوجد نص ظاهر، قل ذلك ثم صف الصورة. سؤال المستخدم: '+(question||'اقرأ النص الظاهر في الصورة كما هو، ثم صف الصورة بإيجاز إذا لزم.');
+  const messages=[{role:'user',content:[{type:'image'},{type:'text',text:visionInstruction}]}];
   const prompt=processor.apply_chat_template(messages,{add_generation_prompt:true});
   const inputs=await processor(prompt,[image],{do_image_splitting:false});
-  const output=await model.generate({...inputs,max_new_tokens:120});
+  const output=await model.generate({...inputs,max_new_tokens:240});
   const decoded=processor.batch_decode(output.slice(null,inputs.input_ids.dims[1]),{skip_special_tokens:true});
   const answer=String(decoded&&decoded[0]||'لم أتمكن من قراءة محتوى الصورة بوضوح.').trim();
   reply.style.color='';
   reply.textContent=answer||'لم أتمكن من قراءة محتوى الصورة بوضوح.';
   pushHistory({role:'assistant',content:reply.textContent},{skipAiTitle:true});
+  if(voiceMode&&reply.textContent.trim()){voiceTranscript.textContent='قرأت النص الظاهر في الصورة.';voiceShouldSpeak=true;speakClashReply(reply.textContent)}
  }finally{URL.revokeObjectURL(url)}
 }
 
@@ -2383,6 +2408,7 @@ async function askClashAboutPhotoCloud(file,question,reply){
  reply.style.color='';
  reply.textContent=answer||'لم يصل رد من نموذج الرؤية.';
  pushHistory({role:'assistant',content:reply.textContent},{skipAiTitle:true});
+ if(voiceMode&&reply.textContent.trim()){voiceTranscript.textContent='قرأت النص الظاهر في الصورة.';voiceShouldSpeak=true;speakClashReply(reply.textContent)}
 }
 
 function isPhotoFollowup(text){
@@ -2609,23 +2635,15 @@ function normalizeVoiceCommandText(value){
 }
 function isVoiceStopCommand(value){
  const text=normalizeVoiceCommandText(value);
- if(!text||text.length>90)return false;
- if(/(^|\s)(مش|ما|مت|مات|لا|ماتخليش|متخليش|ما تخلينيش)(\s|$)/.test(text))return false;
- let command=text
-  .replace(/^(يا\s+)?(clash|كلاش)\s*/,'')
-  .replace(/^(من فضلك|لو سمحت|يا ريت)\s*/,'')
-  .replace(/\s+(يا كلاش|يا clash)$/,'')
-  .trim();
- const exact=new Set([
-  'اسكت','اسكتي','اسكتوا','سكوت','اقف','اقفي','قف','وقف','وقفي','توقف','توقفي',
-  'استنى','استني','استنا','اتنى','اتني','انتظر','انتظري',
-  'بس','خلاص','كفاية','كفايه','بطل','بطلي','متكملش','ما تكملش',
-  'stop','pause','wait','quiet','shush','hold on'
- ]);
+ if(!text||text.length>110)return false;
+ if(/^(انا\s+)?(مش|ما)\s+(عايز|عاوز|محتاج)?\s*(انك\s*)?(تسكت|توقف|تقف|تستنى|تسكتش)/.test(text))return false;
+ if(/^(متسكتش|ما تسكتش|ماتسكتش|متوقفش|ما توقفش|ماتوقفش)/.test(text))return false;
+ let command=text.replace(/^(يا\s+)?(clash|كلاش)\s*/,'').replace(/^(من فضلك|لو سمحت|لو تكرمت|يا ريت)\s*/,'').replace(/^(لا\s+)+/,'').replace(/\s+(لو سمحت|من فضلك|يا كلاش|يا clash)$/,'').trim();
+ const exact=new Set(['اسكت','اسكتي','اسكتوا','سكوت','اقف','اقفي','قف','وقف','وقفي','توقف','توقفي','استنى','استني','استنا','اتنى','اتني','انتظر','انتظري','لحظة','لحظه','ثانية','ثانيه','بس','خلاص','كفاية','كفايه','بطل','بطلي','متكملش','ما تكملش','بلاش','stop','pause','wait','quiet','shush','hold on']);
  if(exact.has(command))return true;
- const commandPattern=/^(اسكت|اسكتي|اسكتوا|سكوت|اقف|اقفي|قف|وقف|وقفي|توقف|توقفي|استنى|استني|استنا|اتنى|اتني|انتظر|انتظري|بس|خلاص|كفاية|كفايه|بطل|بطلي|متكملش|ما تكملش|stop|pause|wait|quiet|shush)( يا| بقى| شويه| شوية| دلوقتي| حالا| حالاً| لحظه| لحظة| كلام| كلامك)*$/;
+ const commandPattern=/^(اسكت|اسكتي|اسكتوا|سكوت|اقف|اقفي|قف|وقف|وقفي|توقف|توقفي|استنى|استني|استنا|اتنى|اتني|انتظر|انتظري|لحظة|لحظه|ثانية|ثانيه|بس|خلاص|كفاية|كفايه|بطل|بطلي|متكملش|ما تكملش|بلاش|وقف الصوت|اقفل الصوت|اطفي الصوت|اسكت الصوت|وقف كلام|stop|pause|wait|quiet|shush)( يا| بقى| شويه| شوية| دلوقتي| حالا| حالاً| لحظه| لحظة| كلام| كلامك| صوت| الصوت| شوية كده| ثانيه| ثانية)*$/;
  if(commandPattern.test(command))return true;
- if(/^(وقف كلام|وقف كلامك|اسكت بقى|اسكتي بقى|خلاص كفاية|خلاص كده|بس كده|بس كفاية|كفاية بقى|كفاية كلام|كفايه كلام|متكملش كلام|متكملش كلامك|ما تكملش كلام|ما تكملش كلامك|بلاش تكمل|بلاش تكمل كلام|ممكن تسكت|ممكن تقف|ممكن توقف|ممكن تستنى|استنى شوية|استني شوية|اتنى شويه|وقف شوية|وقف شويه|وقف لحظة|لحظة بس|لحظه بس|ثانية بس|ثانيه بس)$/.test(command))return true;
+ if(/^(وقف كلام|وقف كلامك|اسكت بقى|اسكتي بقى|خلاص كفاية|خلاص كده|بس كده|بس كفاية|كفاية بقى|كفايه بقى|كفاية كلام|كفايه كلام|بلاش كلام|بلاش تكمل|بلاش تكمل كلام|متكملش كلام|متكملش كلامك|ما تكملش كلام|ما تكملش كلامك|ممكن تسكت|ممكن تسكتي|ممكن تقف|ممكن توقف|ممكن تستنى|عايزك تسكت|عاوزك تسكت|عايزاك تسكتي|عاوزاك تسكتي|لو سمحت اسكت|لو سمحت اسكتي|من فضلك اسكت|من فضلك توقف|استنى شوية|استني شوية|اتنى شويه|وقف شوية|وقف شويه|وقف لحظة|استنى لحظة|استني لحظة|لحظة بس|لحظه بس|ثانية بس|ثانيه بس|اقفل المايك|اقفل الصوت|اطفي الصوت|اسكت شوية|اسكت شويه|كفاية صوت|كفاية كلام|متقولش حاجة|ما تقولش حاجة|اسكت دلوقتي|وقف دلوقتي)$/.test(command))return true;
  return false;
 }
 function voiceCommandMayBeAssistantEcho(transcript){
