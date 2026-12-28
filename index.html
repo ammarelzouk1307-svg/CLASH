@@ -2634,18 +2634,23 @@ async function startVoiceListening(useExplicitTrack=true){
   voiceStatus.textContent='تعذر بدء الميكروفون ('+String(startError?.name||'خطأ')+'). راجع إعدادات إدخال الصوت في Windows.';
  }
 }
-function chooseArabicMaleVoice(){const all=speechSynthesis.getVoices();const arabic=all.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));const preferred=['male','hamed','hamid','maged','majed','majid','tarik','tariq','hisham','hesham','naif','nayef','fahd','omar','youssef','yousef','ahmed','mohamed'];const male=arabic.filter(v=>String(v.gender||'').toLowerCase()==='male'||preferred.some(word=>String(v.name).toLowerCase().includes(word)));return male.find(v=>/^ar[-_]EG$/i.test(v.lang))||male[0]||arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0]||null}
+function chooseArabicMaleVoice(){
+ const voices='speechSynthesis'in window?speechSynthesis.getVoices():[];
+ const arabic=voices.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));
+ const maleWords=['male','man','hamed','hamid','maged','majed','majid','tarik','tariq','hisham','hesham','naif','nayef','naayf','fahd','omar','youssef','yousef','ahmed','mohamed'];
+ const male=arabic.filter(v=>String(v.gender||'').toLowerCase()==='male'||maleWords.some(word=>String(v.name||'').toLowerCase().includes(word)));
+ return male.find(v=>/^ar[-_]EG$/i.test(v.lang))||male[0]||null;
+}
 function chooseArabicSystemVoice(gender){
  const voices='speechSynthesis'in window?speechSynthesis.getVoices():[];
  const arabic=voices.filter(v=>/^ar([_-]|$)/i.test(v.lang)||/arabic|العربية/i.test(v.name));
  if(!arabic.length)return null;
  if(gender==='female'){
-  const femaleWords=['female','woman','hoda','huda','laila','layla','salma','amira','zeina','zaina','zira','heba','habiba','mona','sara'];
-  return arabic.find(v=>/^ar[-_]EG$/i.test(v.lang)&&femaleWords.some(word=>String(v.name).toLowerCase().includes(word)))||
-   arabic.find(v=>femaleWords.some(word=>String(v.name).toLowerCase().includes(word)))||
-   arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0];
+  const femaleWords=['female','woman','hoda','huda','laila','layla','salma','amira','zeina','zaina','zira','heba','habiba','mona','sara','noura','noora','mariam','maryam'];
+  const female=arabic.filter(v=>String(v.gender||'').toLowerCase()==='female'||femaleWords.some(word=>String(v.name||'').toLowerCase().includes(word)));
+  return female.find(v=>/^ar[-_]EG$/i.test(v.lang))||female[0]||null;
  }
- return chooseArabicMaleVoice()||arabic.find(v=>/^ar[-_]EG$/i.test(v.lang))||arabic[0];
+ return chooseArabicMaleVoice();
 }
 function clashSonexBalanceEmpty(){
  try{return Number(localStorage.getItem('clash_sonex_no_balance_until_v1')||0)>Date.now()}catch(error){return false}
