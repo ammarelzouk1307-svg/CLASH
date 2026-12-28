@@ -1623,7 +1623,7 @@ function appendClashArtifactCard(target,item,options={}){
    pdfLayout=document.createElement('select');pdfLayout.className='clash-artifact-layout';pdfLayout.setAttribute('aria-label','تباعد الفقرات');
    [['comfortable','مريح'],['compact','مضغوط']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;pdfLayout.append(option)});
    pdfLayout.value=item.layout||'comfortable';layoutLabel.append(pdfLayout);
-   const designLabel=document.createElement('label');designLabel.className='clash-artifact-style-field';designLabel.append(document.createTextNode('نمط التصميم'));
+   const designLabel=document.createElement('label');designLabel.className='clash-artifact-style-field';designLabel.style.gridColumn='1 / -1';designLabel.append(document.createTextNode('نمط التصميم'));
    pdfDesign=document.createElement('select');pdfDesign.className='clash-artifact-design';pdfDesign.setAttribute('aria-label','نمط تصميم المستند');
    [['report','تقرير احترافي'],['editorial','تحريري أنيق'],['cards','بطاقات بصرية'],['minimal','بسيط وهادئ']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;pdfDesign.append(option)});
    pdfDesign.value=item.design||'report';designLabel.append(pdfDesign);
@@ -1677,7 +1677,7 @@ function appendClashArtifactCard(target,item,options={}){
   actions.append(button);card.append(editor,hint,actions);target.append(card);
   if(options.persist!==false)clashSaveArtifactCard(card);
   [title,editor,card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign,pdfAppUrl].filter(Boolean).forEach(field=>field.addEventListener('input',()=>clashSaveArtifactCard(card)));
-  [card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout].filter(Boolean).forEach(field=>field.addEventListener('change',()=>clashSaveArtifactCard(card)));
+  [card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign].filter(Boolean).forEach(field=>field.addEventListener('change',()=>clashSaveArtifactCard(card)));
   return;
  }
  const preview=document.createElement('button');preview.type='button';preview.className='clash-artifact-preview';preview.textContent='معاينة المحتوى';
