@@ -3405,7 +3405,7 @@ update();
  const layer=document.getElementById('snowStackLayer'),pile=document.getElementById('snowPile');
  const toggle=document.getElementById('snowToggleButton');
  if(!stage||!wrap||!layer||!pile||!toggle)return;
- const BALL_LIMITS=[54,42,32],BALL_MIN=[32,25,20],LAYER_HEIGHT=156;
+ const BALL_LIMITS=[54,42,32],BALL_MIN=[32,25,20],LAYER_HEIGHT=layer.clientHeight||156;
  const pileHint=pile.querySelector('.snow-pile-hint');
  let grains=0,placed=[],drag=null,spawnTimer=null,stormTimer=null,typingStormTimer=null;
  let snowEnabled=true,stormActive=false,lastTypingBurst=0,lastTilt=0;
