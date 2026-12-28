@@ -781,6 +781,38 @@ body.preview-open .center{
  display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important
 }
 
+
+/* CLASH snow-play welcome layer */
+#snowStage{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;contain:layout paint}
+.snowflake{position:absolute;top:-18px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#dbeaff 52%,#8da8c4 100%);box-shadow:0 0 7px #d9edff66;opacity:.82;animation:snowFall var(--fall,9s) linear var(--delay,0s) infinite;will-change:transform}
+@keyframes snowFall{0%{transform:translate3d(0,-3vh,0) rotate(0);opacity:0}8%{opacity:.85}90%{opacity:.72}100%{transform:translate3d(var(--drift,35px),110vh,0) rotate(360deg);opacity:0}}
+.snow-ground{position:absolute;bottom:0;left:0;width:100%;height:0;background:linear-gradient(0deg,#d9eaff22,#d9eaff00);transition:height .8s;filter:blur(2px)}
+#snowStage.snowy .snow-ground{height:7vh}
+.snow-tray{position:absolute;bottom:calc(100% + 13px);right:10px;display:flex;gap:7px;align-items:flex-end;z-index:8;pointer-events:auto;direction:ltr}
+.snow-ball{width:25px;height:25px;border:1px solid #cbd9e9;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 0,#eaf4ff 44%,#a8bfd9 100%);box-shadow:0 2px 8px #a8c4e955;cursor:grab;touch-action:none;user-select:none;transition:transform .2s}
+.snow-ball:active{cursor:grabbing;transform:scale(1.14)}
+.snow-ball[data-built="true"]{opacity:.22;transform:scale(.7);pointer-events:none}
+.snow-build-zone{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);width:88px;height:100px;border:1px dashed #cfe4ff25;border-radius:35px;display:flex;align-items:flex-end;justify-content:center;z-index:7;pointer-events:none;opacity:0;transition:opacity .25s}
+.input-wrap.snow-ready .snow-build-zone{opacity:1}
+.snow-build-zone::after{content:"كوّن رجل الثلج";position:absolute;bottom:-17px;white-space:nowrap;color:#cbdcf0;font-size:9px;opacity:.65}
+.snowman{position:fixed;z-index:5;left:50%;bottom:115px;width:72px;height:91px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 10px #b7d9ff22);opacity:0;transition:opacity .35s}
+.snowman.visible{opacity:1}
+.snowman .body-ball{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff 0,#eef6ff 45%,#bdcee1 100%);border:1px solid #d9e8f7;box-shadow:inset -3px -4px 8px #a5b7ca55}
+.snowman .body-bottom{width:48px;height:48px;bottom:0;left:12px}
+.snowman .body-middle{width:35px;height:35px;bottom:37px;left:18px}
+.snowman .body-head{width:25px;height:25px;bottom:66px;left:23px}
+.snowman .eyes{position:absolute;bottom:81px;left:30px;width:3px;height:3px;background:#202b3a;border-radius:50%;box-shadow:8px 0 #202b3a}
+.snowman .nose{position:absolute;bottom:77px;left:35px;width:0;height:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-left:8px solid #f0a35c}
+.snowman .scarf{position:absolute;bottom:61px;left:19px;width:34px;height:5px;border-radius:4px;background:#8caad0;transform:rotate(-8deg)}
+.snowman.fly{animation:snowmanFly 2.3s cubic-bezier(.25,.8,.25,1) forwards}
+@keyframes snowmanFly{0%{transform:translate(-50%,0) rotate(0) scale(1);opacity:1}35%{transform:translate(calc(-50% + 24vw),-32vh) rotate(160deg) scale(1.15);opacity:1}75%{transform:translate(calc(-50% - 12vw),-75vh) rotate(420deg) scale(.85);opacity:.9}100%{transform:translate(calc(-50% + 6vw),-110vh) rotate(600deg) scale(.3);opacity:0}}
+.snow-burst{position:fixed;z-index:6;width:7px;height:7px;border-radius:50%;background:#eaf5ff;box-shadow:0 0 10px #b6d9ff;pointer-events:none;animation:snowBurst .9s ease-out forwards}
+@keyframes snowBurst{from{transform:translate(0,0) scale(1);opacity:.95}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.snow-storm #snowStage .snowflake{animation-duration:2.5s!important;opacity:1}
+.snow-storm .snow-ground{height:12vh}
+.snowman.fly{opacity:1}
+@media(prefers-reduced-motion:reduce){.snowflake,.snowman.fly,.snow-burst{animation-duration:4s!important}}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -850,9 +882,11 @@ body.preview-open .center{
   <div class="settings-section"><h3>تثبيت التطبيق</h3><p>ضيف CLASH على جهازك وافتحه كتطبيق مستقل من غير ما تحتاج تفتح المتصفح كل مرة.</p><div class="settings-install-row"><button class="settings-install-button" id="installAppButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg><span id="installAppButtonText">تثبيت CLASH</span></button><div class="settings-install-note" id="installAppNote" aria-live="polite">اضغط لعرض خطوات التثبيت المناسبة لجهازك.</div></div></div>
   <div class="settings-actions"><button id="settingsSave" type="button">حفظ الإعدادات</button></div>
  </section>
-</div><section class="center" id="center">
+</div><div id="snowStage" aria-hidden="true"><div class="snow-ground"></div></div>
+<div class="snowman" id="clashSnowman" aria-label="رجل ثلج"><span class="body-ball body-bottom"></span><span class="body-ball body-middle"></span><span class="body-ball body-head"></span><span class="eyes"></span><span class="nose"></span><span class="scarf"></span></div>
+<section class="center" id="center">
 <div class="brand" aria-label="CLASH"><span class="brand-b">C</span><span class="brand-rest">LASH</span><div class="prompt">What’s on your mind?</div></div>
-<div class="input-wrap">
+<div class="input-wrap" id="snowInputWrap"><div class="snow-build-zone" id="snowBuildZone"></div><div class="snow-tray" id="snowTray" aria-label="كرات الثلج القابلة للسحب"><button type="button" class="snow-ball" data-snow-ball="1" aria-label="كرة ثلج ١"></button><button type="button" class="snow-ball" data-snow-ball="2" aria-label="كرة ثلج ٢"></button><button type="button" class="snow-ball" data-snow-ball="3" aria-label="كرة ثلج ٣"></button></div>
 <div class="attachment-chips" id="attachmentChips" hidden></div>
 <div class="photo-attachment" id="photoAttachment" hidden>
   <img id="photoAttachmentThumb" alt="معاينة الصورة المرفقة">
@@ -1742,16 +1776,28 @@ async function clashExtractPdfText(file){
  const bytes=new Uint8Array(await file.arrayBuffer());
  const task=lib.getDocument({data:bytes});
  const pdf=await task.promise;
- const pages=[],limit=Math.min(pdf.numPages,35);
+ const pages=[],limit=Math.min(pdf.numPages,100);let scannedPages=0;
  for(let pageNumber=1;pageNumber<=limit;pageNumber++){
   const page=await pdf.getPage(pageNumber),content=await page.getTextContent();
-  const text=content.items.map(item=>item.str||'').join(' ').replace(/\s+/g,' ').trim();
+  let text=content.items.map(item=>item.str||'').join(' ').replace(/\s+/g,' ').trim();
+  if(text.length<25&&scannedPages<25){
+   try{
+    await clashLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',()=>!!window.Tesseract?.recognize);
+    const viewport=page.getViewport({scale:1.35}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    await page.render({canvasContext:ctx,viewport}).promise;
+    const ocr=await window.Tesseract.recognize(canvas,'ara+eng',{logger:()=>{}});
+    const recognized=String(ocr?.data?.text||'').replace(/\s+/g,' ').trim();
+    if(recognized.length>text.length)text=recognized;
+    scannedPages++;canvas.width=canvas.height=1;
+   }catch(ocrError){console.warn('CLASH PDF OCR page '+pageNumber,ocrError)}
+  }
   if(text)pages.push('صفحة '+pageNumber+': '+text);
-  if(pages.join('\n').length>15000)break;
+  if(pages.join('\n').length>45000)break;
  }
- const extracted=pages.join('\n\n').slice(0,15000).trim();
- if(!extracted)throw new Error('الـPDF لا يحتوي على نص قابل للاستخراج. لو الملف عبارة عن صور ممسوحة ضوئيًا، أرسل صور الصفحات بدلًا منه.');
- return '[نص مستخرج من ملف PDF: '+file.name+' | عدد الصفحات: '+pdf.numPages+']\n'+extracted;
+ const extracted=pages.join('\n\n').slice(0,45000).trim();
+ if(!extracted)throw new Error('تعذر استخراج نص من ملف PDF. الملف قد يكون مشفرًا أو صفحات الصور تحتاج OCR ولم يكتمل التحميل.');
+ return '[نص مستخرج من ملف PDF: '+file.name+' | عدد الصفحات: '+pdf.numPages+' | صفحات OCR: '+scannedPages+' | قد يتم اختصار الملفات الكبيرة إلى 100 صفحة أو 45 ألف حرف]\n'+extracted;
 }
 async function readPickedFiles(files){
  const allowed=['pdf','txt','md','html','htm','css','js','mjs','json','py','csv','xml','yaml','yml','log','sql','java','c','cpp','h','sh'];
@@ -1765,7 +1811,7 @@ async function readPickedFiles(files){
   const ext=(file.name.split('.').pop()||'txt').toLowerCase();
   if(!allowed.includes(ext)){alert('المتاح ملفات PDF أو الصور أو النصوص والأكواد مثل HTML وCSS وJS وTXT وJSON.');continue}
   const isPdf=ext==='pdf'||file.type==='application/pdf';
-  if(file.size>(isPdf?20*1024*1024:256*1024)){alert(isPdf?'ملف PDF كبير جدًا. الحد الأقصى 20 ميجابايت.':'الملف كبير جدًا. الحد الأقصى 256 كيلوبايت لكل ملف.');continue}
+  if(file.size>(isPdf?50*1024*1024:256*1024)){alert(isPdf?'ملف PDF كبير جدًا. الحد الأقصى 50 ميجابايت.':'الملف كبير جدًا. الحد الأقصى 256 كيلوبايت لكل ملف.');continue}
   try{
    const content=isPdf?await clashExtractPdfText(file):await file.text();
    if(!pendingAttachments.some(item=>item.name===file.name))pendingAttachments.push({name:file.name,content,ext:isPdf?'pdf':ext});
@@ -3113,7 +3159,7 @@ function buildCrossChatContext(question){
  }
  return output.slice(0,7800);
 }
-async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'){
+async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'){if(window.clashSnowSend)window.clashSnowSend();
  const text=writing.value.trim();
  if((!text&&!pendingAttachments.length&&!imageAttachment)||busy)return;
  const files=pendingAttachments.slice(),selectedImage=imageAttachment;
@@ -3275,7 +3321,7 @@ document.addEventListener('pointerdown',event=>{
   writing.focus({preventScroll:true});
  }
 },true);
-writing.addEventListener('input',update);writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
+writing.addEventListener('input',()=>{if(window.clashSnowTyping)window.clashSnowTyping();update()});writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
 attachButton.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',async event=>{
  const picked=[...event.target.files],fromVoicePhoto=voicePhotoPickerActive,previousImage=imageAttachment;
@@ -3335,5 +3381,21 @@ workspacePanelClose.addEventListener('click',closeWorkspaceMobile);
 initializeProjects().then(()=>initializeChatManager()).then(()=>{clashRequestPersistentStorage();updateWorkspaceMobileButton();update()}).catch(()=>{});
 updateWorkspaceMobileButton();
 update();
+
+// Interactive welcome snowfall, draggable snowballs and snowman animation.
+(()=>{
+ const stage=document.getElementById('snowStage'),wrap=document.getElementById('snowInputWrap'),zone=document.getElementById('snowBuildZone'),tray=document.getElementById('snowTray'),snowman=document.getElementById('clashSnowman');
+ if(!stage||!wrap||!zone||!tray||!snowman)return;
+ for(let i=0;i<46;i++){const f=document.createElement('i');f.className='snowflake';const size=2+Math.random()*5;f.style.cssText='left:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;--fall:'+(6+Math.random()*12)+'s;--delay:'+-Math.random()*15+'s;--drift:'+(-55+Math.random()*110)+'px';stage.append(f)}
+ let built=0,drag=null,stormTimer=null,typingTimer=null,lastTyping=0;
+ const balls=[...tray.querySelectorAll('[data-snow-ball]')];
+ function buildSnowman(){built=3;balls.forEach(b=>b.dataset.built='true');snowman.classList.add('visible');wrap.classList.remove('snow-ready');stage.classList.add('snowy');snowman.animate([{transform:'translateX(-50%) scale(.1)',opacity:0},{transform:'translateX(-50%) scale(1.15)',opacity:1},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})}
+ balls.forEach(ball=>{ball.addEventListener('pointerdown',e=>{if(ball.dataset.built==='true')return;drag={ball,id:e.pointerId,x:e.clientX,y:e.clientY};ball.setPointerCapture(e.pointerId);ball.style.position='fixed';ball.style.zIndex='9999';ball.style.left=(e.clientX-12)+'px';ball.style.top=(e.clientY-12)+'px';ball.style.margin='0';ball.style.transform='scale(1.2)'});ball.addEventListener('pointermove',e=>{if(!drag||drag.ball!==ball)return;ball.style.left=(e.clientX-12)+'px';ball.style.top=(e.clientY-12)+'px'});ball.addEventListener('pointerup',e=>{if(!drag||drag.ball!==ball)return;const rect=zone.getBoundingClientRect(),hit=e.clientX>=rect.left-15&&e.clientX<=rect.right+15&&e.clientY>=rect.top-15&&e.clientY<=rect.bottom+15;ball.style.position='';ball.style.left='';ball.style.top='';ball.style.zIndex='';ball.style.margin='';ball.style.transform='';if(hit){ball.dataset.built='true';built++;if(built>=3)buildSnowman();else{wrap.classList.add('snow-ready');snowBurstAt(e.clientX,e.clientY,8)}}drag=null})});
+ function snowBurstAt(x,y,count=18){for(let i=0;i<count;i++){const p=document.createElement('i');p.className='snow-burst';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--x',(-90+Math.random()*180)+'px');p.style.setProperty('--y',(-100+Math.random()*180)+'px');document.body.append(p);setTimeout(()=>p.remove(),950)}}
+ function storm(){stage.classList.add('snowy');document.body.classList.add('snow-storm');snowBurstAt(innerWidth/2,Math.max(80,innerHeight*.55),34);if(snowman.classList.contains('visible')){snowman.classList.remove('fly');void snowman.offsetWidth;snowman.classList.add('fly');setTimeout(()=>{snowman.classList.remove('fly');snowman.style.opacity='0';setTimeout(()=>{snowman.style.opacity='';snowman.classList.remove('visible')},300)},2350)}clearTimeout(stormTimer);stormTimer=setTimeout(()=>document.body.classList.remove('snow-storm'),3200)}
+ window.clashSnowTyping=()=>{const now=Date.now();if(now-lastTyping>1800){snowBurstAt(Math.random()*innerWidth,Math.max(60,innerHeight*.5),7);lastTyping=now}clearTimeout(typingTimer);typingTimer=setTimeout(()=>stage.classList.remove('snowy'),5500)};
+ window.clashSnowSend=storm;
+})();
+
 </script>
 </body></html>
