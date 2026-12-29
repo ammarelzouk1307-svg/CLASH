@@ -2281,9 +2281,7 @@ function appendClashArtifactCard(target,item,options={}){
   [card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign].filter(Boolean).forEach(field=>field.addEventListener('change',()=>clashSaveArtifactCard(card)));
   return;
  }
- const preview=document.createElement('button');preview.type='button';preview.className='clash-artifact-preview';preview.textContent=type==='svg'?'عرض كود الشعار':'معاينة المحتوى';
  const source=document.createElement('div');source.className='clash-artifact-source';source.hidden=true;source.dir='auto';source.textContent=item.content;
- preview.addEventListener('click',()=>{source.hidden=!source.hidden;preview.textContent=source.hidden?(type==='svg'?'عرض كود الشعار':'معاينة المحتوى'):'إخفاء المحتوى'});
  if(type==='svg'){
   const visual=document.createElement('div');visual.className='clash-logo-visual-preview';
   const logo=document.createElement('img');logo.className='clash-logo-visual-image';logo.alt='معاينة الشعار المصمم';
@@ -2291,8 +2289,10 @@ function appendClashArtifactCard(target,item,options={}){
   catch(error){logo.alt='تعذر عرض معاينة الشعار؛ ما زال بإمكانك تنزيل ملف SVG.';visual.textContent=logo.alt;}
   logo.loading='eager';logo.decoding='async';logo.draggable=false;
   if(!visual.textContent)visual.append(logo);
-  actions.append(preview,button);editorPanel.append(row,visual,actions,source);
+  actions.append(button);editorPanel.append(row,visual,actions,source);
  }else{
+  const preview=document.createElement('button');preview.type='button';preview.className='clash-artifact-preview';preview.textContent='معاينة المحتوى';
+  preview.addEventListener('click',()=>{source.hidden=!source.hidden;preview.textContent=source.hidden?'معاينة المحتوى':'إخفاء المحتوى'});
   actions.append(preview,button);editorPanel.append(row,actions,source);
  }
  target.append(card);
