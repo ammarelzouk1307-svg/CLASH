@@ -3503,7 +3503,7 @@ update();
    if(a.y>floor-radius){a.y=floor-radius;if(a.vy>90)a.vy=-a.vy*.24;else a.vy=0;a.vx*=Math.pow(.84,dt*60)}
    for(let j=0;j<placed.length;j++){
     if(i===j)continue;const b=placed[j],br=b.size/2+2,dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy)||.001,min=radius+br;
-    if(dist<min){if(i<j){const bigger=a.size>b.size?a:b,smaller=a.size>b.size?b:a;if(absorbSmaller(bigger,smaller))continue}
+    if(dist<min){/* Balls never absorb one another: touching or landing from above cannot eat a ball. */
      const nx=dx/dist,ny=dy/dist,overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
      const impact=(a.vx||0)*nx+(a.vy||0)*ny;
      if(impact<0){a.vx-=1.75*impact*nx;a.vy-=1.75*impact*ny;b.vx=(b.vx||0)+nx*Math.min(720,Math.abs(impact)*.78);b.vy=(b.vy||0)+ny*Math.min(560,Math.abs(impact)*.65);b.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics);}
@@ -3520,9 +3520,14 @@ update();
   if(!moving||e.pointerId!==moving.id)return;
   const item=moving.item;
   item.element.style.cursor='grab';item.element.classList.remove('snow-dragging');
-  if(moving.moved){item.vx=moving.vx;item.vy=moving.vy;item.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
-  else item.element.style.rotate='0deg';
-  moving=null;resetSnowmanDetails();
+  if(moving.moved){
+   // Easy free-form snowman stacking: release a ball near the top of another and it gently snaps into place.
+   const candidates=placed.filter(other=>other!==item&&other.y>=item.y&&Math.abs(other.x-item.x)<Math.max(92,other.size*1.35)&&Math.abs((item.y+item.size/2)-(other.y-other.size/2))<Math.max(100,item.size*1.45));
+   const base=candidates.sort((p,q)=>Math.hypot(p.x-item.x,(p.y-p.size/2)-(item.y+item.size/2))-Math.hypot(q.x-item.x,(q.y-q.size/2)-(item.y+item.size/2)))[0];
+   if(base&&placed.length<=3){item.x=base.x;item.y=base.y-(base.size/2+item.size/2)+1;item.vx=0;item.vy=0;item.active=false;item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';item.element.style.rotate='0deg';decorateBall(base,1);decorateBall(item,Math.min(2,(base.level||1)+1));item.element.classList.add('snow-stack-pop');setTimeout(()=>item.element.classList.remove('snow-stack-pop'),650)}
+   else{item.vx=moving.vx;item.vy=moving.vy;item.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
+  }else item.element.style.rotate='0deg';
+  moving=null;
  }
  function finishScoop(e){
   if(!drag||e.pointerId!==drag.id)return;
