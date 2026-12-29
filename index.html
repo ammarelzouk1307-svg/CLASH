@@ -964,6 +964,32 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
  .drawer-footer{padding-left:22px;padding-right:22px}
 }
 
+
+/* Allow the complete drawer content to scroll vertically on touch devices */
+.chat-drawer{
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-y;
+ scrollbar-width:thin;
+ scrollbar-color:#505050 transparent;
+}
+.chat-drawer::-webkit-scrollbar{width:4px}
+.chat-drawer::-webkit-scrollbar-track{background:transparent}
+.chat-drawer::-webkit-scrollbar-thumb{background:#505050;border-radius:8px}
+.drawer-header,.drawer-shortcuts,.drawer-divider,.drawer-section-head,.project-list,
+.chat-drawer>.exit-project-button,.chat-drawer>.drawer-chats-label,.chat-drawer>.chat-list,.drawer-footer{
+ flex-shrink:0!important;
+}
+.chat-drawer>.chat-list{flex:0 0 auto!important;height:auto!important;min-height:70px!important;max-height:38vh!important}
+.drawer-footer{position:sticky;bottom:0;z-index:5;min-height:74px;background:#202020;border-top:1px solid #343434}
+.drawer-footer .new-chat-button{margin-inline-start:auto}
+@media(max-width:600px){
+ .chat-drawer>.chat-list{max-height:34vh!important}
+ .drawer-footer{padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
+}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -997,7 +1023,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
  <div class="drawer-section-label drawer-chats-label" id="chatListHeading">الدردشات</div>
  <div class="chat-list" id="chatList" role="region" aria-label="قائمة المحادثات القابلة للتمرير" tabindex="0"><div class="chat-list-empty">محادثاتك هتظهر هنا بعد أول رسالة.</div></div>
  <footer class="drawer-footer">
-  <div class="drawer-profile-avatar" aria-label="الملف الشخصي">AM</div>
+  
   <button class="new-chat-button" id="newChatButton" type="button" aria-label="بدء دردشة جديدة" title="دردشة جديدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 6.5 4-4a2.1 2.1 0 0 1 3 3l-4 4"/><path d="m12 8 4 4"/><path d="m3 21 4.8-1 11-11-3.8-3.8-11 11z"/><path d="M3 21h18"/></svg><span>الدردشة</span></button>
   <button class="new-chat-button project-new-chat-button" id="newProjectChatButton" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>الدردشة</span></button>
  </footer>
