@@ -1147,6 +1147,17 @@ body.light-theme .send-button,body.light-theme .new-chat-button,body.light-theme
 #composerWrap>.attachment-menu{z-index:2147483645!important;pointer-events:auto!important}
 #composerWrap>.attachment-menu .attachment-menu-item{position:relative!important;z-index:1!important;pointer-events:auto!important;touch-action:manipulation!important}
 @media(max-width:600px){.chat-drawer{width:min(310px,84vw)!important;padding:12px 9px 10px!important}.chat-drawer.open{transform:translateX(0)!important}}
+
+/* Compact drawer and reliable touch targets */
+.chat-drawer{width:min(310px,84vw)!important;padding:14px 11px 11px!important;gap:10px!important}
+.drawer-header{padding:2px 2px 9px!important}
+.new-chat-button{min-height:42px!important;padding:0 11px!important;border-radius:12px!important}
+.chat-entry{padding:4px!important;gap:4px!important}
+#composerWrap{position:relative!important;z-index:30!important;touch-action:manipulation!important}
+#composerWrap>.attach-button,#composerWrap>.send-button{position:relative!important;z-index:2147483642!important;pointer-events:auto!important;touch-action:manipulation!important;min-width:38px!important;min-height:38px!important}
+#composerWrap>.attachment-menu{z-index:2147483645!important;pointer-events:auto!important}
+#composerWrap>.attachment-menu .attachment-menu-item{position:relative!important;z-index:1!important;pointer-events:auto!important;touch-action:manipulation!important}
+@media(max-width:600px){.chat-drawer{width:min(310px,84vw)!important;padding:12px 9px 10px!important}}
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -2624,15 +2635,7 @@ if(['html','htm'].includes(kind)){const csp='<meta http-equiv="Content-Security-
 <script id="clash-inapp-web-pages">
 (()=>{let dock,frame,title;function isWebUrl(url){return typeof url==="string"&&(url.startsWith("https://")||url.startsWith("http://"));}function openPage(url,label){if(!isWebUrl(url))return;if(!dock){dock=document.createElement("section");dock.className="clash-web-page-dock";dock.hidden=true;dock.innerHTML='<div class="clash-web-page-bar"><strong></strong><button type="button" aria-label="إغلاق الصفحة">إغلاق ×</button></div><iframe class="clash-web-page-frame" title="صفحة ويب داخل CLASH" referrerpolicy="no-referrer" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>';document.body.append(dock);frame=dock.querySelector("iframe");title=dock.querySelector("strong");dock.querySelector("button").addEventListener("click",()=>{dock.hidden=true;frame.src="about:blank";});}title.textContent=label||url;frame.src=url;dock.hidden=false;}document.addEventListener("click",event=>{const a=event.target.closest("a[href]");if(!a)return;const url=a.href;if(!isWebUrl(url)||url.startsWith(location.origin+"/"))return;event.preventDefault();openPage(url,a.textContent.trim()||url);});})();
 
-/* Delegated control safety net: handle the primary composer buttons before
-   any stale/duplicate click handlers, so taps always reach their action. */
-document.addEventListener('click',function clashPrimaryControlsRepair(event){
- const sendControl=event.target&&event.target.closest&&event.target.closest('#sendButton');
- if(sendControl){event.preventDefault();event.stopImmediatePropagation();try{handleSendButton()}catch(error){console.error('CLASH send control:',error);const status=document.getElementById('voiceStatus');if(status)status.textContent='تعذر تنفيذ الزر. أعد تحميل التطبيق وحاول مرة أخرى.'}return}
- const plusControl=event.target&&event.target.closest&&event.target.closest('#attachButton');
- if(plusControl){event.preventDefault();event.stopImmediatePropagation();try{const menu=document.getElementById('attachmentMenu');if(menu){menu.hidden=!menu.hidden;plusControl.setAttribute('aria-expanded',String(!menu.hidden))}}catch(error){console.error('CLASH attachment control:',error)}return}
-},true);
-</script>
+<\\/script>
 </body></html>'}}
 if(kind==='css'){return {kind:'css',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>'+source+'</style></head><body style="font-family:Arial;padding:24px"><h2>معاينة CSS</h2><p>عدّل التنسيقات وشاهد النتيجة مباشرة هنا.</p><button>زر تجريبي</button><div class="sample">عنصر تجريبي</div></body></html>'}}
 if(['js','javascript','mjs'].includes(kind)){const closingTag='</'+'script';const safe=source.replace(new RegExp(closingTag,'gi'),'<\\/script');return {kind:'js',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'"></head><body style="font-family:Arial;padding:24px"><h2>معاينة JavaScript</h2><div id="app">تم تشغيل الكود.</div><script>'+safe+'<\/script></body></html>'}}
