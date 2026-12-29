@@ -4295,6 +4295,7 @@ async function studyAsk(){
     searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
    }else searchNote='لم أتمكن من جلب نتائج Google الآن؛ سأوضح أي معلومة غير مؤكدة بدل التخمين.';
   }catch(searchError){searchNote='تعذر الاتصال ببحث Google الآن؛ قد لا تشمل الإجابة أحدث المعلومات.'}
+  if(!searchSources.length)throw new Error(searchNote||'لم يرجع بحث Google نتائج قابلة للتحقق.');
   b.textContent=searchSources.length?'لقيت نتائج من البحث، براجع المصادر وبجهز الشرح...':'بجهز الشرح من المعلومات والمرفقات المتاحة...';
   const modelMessages=studyHistory.slice(-24).map((item,index,all)=>index===all.length-1?{...item,content:q+(attachmentContext?'\n\nاقرأ محتوى المرفقات التالية واستخدمه في الشرح:\n'+attachmentContext:'')}:item);
   const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,searchContext})});
