@@ -1823,7 +1823,7 @@ function update(){
 function renderAttachmentChips(){
  attachmentChips.replaceChildren();attachmentChips.hidden=!pendingAttachments.length&&!videoAttachment;
  pendingAttachments.forEach((file,index)=>{
-  const chip=document.createElement('div');chip.className='attachment-chip';const label=document.createElement('span');label.textContent=file.name;
+  const chip=document.createElement('div');chip.className='attachment-chip';const label=document.createElement('span');label.textContent=file.name+(file.loading?' · جاري التجهيز...':' · جاهز');
   const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='×';remove.setAttribute('aria-label','إزالة المرفق');
   remove.addEventListener('click',()=>{pendingAttachments.splice(index,1);renderAttachmentChips();update()});chip.append(label,remove);attachmentChips.append(chip);
  });
@@ -1899,26 +1899,34 @@ async function clashExtractOfficeText(file,ext){
  }
  throw new Error('نوع الملف غير مدعوم للقراءة التلقائية حاليًا.');
 }
-async function readPickedFiles(files){
+async function readPickedFiles(fileList){
  const allowed=['pdf','docx','xlsx','xls','pptx','rtf','txt','md','html','htm','css','js','mjs','json','py','csv','xml','yaml','yml','log','sql','java','c','cpp','h','sh'];
- for(const file of files){
+ for(const file of Array.from(fileList||[])){
+  if(!file)continue;
   if(file.type&&file.type.startsWith('image/')){
    if(file.size>12*1024*1024){alert('الصورة كبيرة جدًا. الحد الأقصى 12 ميجابايت.');continue}
    if(!/^image\/(jpeg|png|webp|gif|bmp)$/i.test(file.type)){alert('الصيغ المدعومة: JPG وPNG وWEBP.');continue}
-   imageAttachment=file;update();continue;
+   imageAttachment=file;videoAttachment=null;update();continue;
   }
   if(pendingAttachments.length>=3){alert('يمكن إرفاق 3 ملفات كحد أقصى.');break}
   const ext=(file.name.split('.').pop()||'txt').toLowerCase();
-  if(!allowed.includes(ext)){alert('الصيغ المقروءة حاليًا: PDF وWord DOCX وExcel XLSX/XLS وPowerPoint PPTX وRTF وملفات النصوص والأكواد. بعض الصيغ القديمة أو المشفرة قد لا تعمل.');continue}
+  if(!allowed.includes(ext)){alert('الصيغة غير مدعومة حاليًا: '+ext);continue}
   const isPdf=ext==='pdf'||file.type==='application/pdf',isOffice=['docx','xlsx','xls','pptx'].includes(ext);
   const maxBytes=isPdf?50*1024*1024:isOffice?25*1024*1024:2*1024*1024;
   if(file.size>maxBytes){alert(isPdf?'ملف PDF كبير جدًا. الحد الأقصى 50 ميجابايت.':isOffice?'ملف Office كبير جدًا. الحد الأقصى 25 ميجابايت.':'الملف كبير جدًا. الحد الأقصى 2 ميجابايت.');continue}
+  if(pendingAttachments.some(item=>item.name===file.name)){continue}
+  const pending={name:file.name,content:'',ext:isPdf?'pdf':ext,loading:true};
+  pendingAttachments.push(pending);renderAttachmentChips();update();
   try{
    const content=isPdf?await clashExtractPdfText(file):isOffice||ext==='rtf'?await clashExtractOfficeText(file,ext):await file.text();
-   if(!pendingAttachments.some(item=>item.name===file.name))pendingAttachments.push({name:file.name,content,ext:isPdf?'pdf':ext});
-  }catch(error){alert('تعذرت قراءة الملف '+file.name+': '+String(error?.message||error))}
+   pending.content=String(content||'');pending.loading=false;
+   if(!pending.content.trim())throw new Error('الملف لا يحتوي على نص قابل للقراءة.');
+  }catch(error){
+   pendingAttachments=pendingAttachments.filter(item=>item!==pending);
+   alert('تعذرت قراءة الملف '+file.name+': '+String(error?.message||error));
+  }
+  renderAttachmentChips();update();
  }
- renderAttachmentChips();update();
 }
 async function clashCompressImageFile(file){
  if(!(file instanceof Blob))return '';
@@ -3338,6 +3346,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
  const text=writing.value.trim();
  if((!text&&!pendingAttachments.length&&!imageAttachment&&!videoAttachment)||busy)return;
  
+ if(pendingAttachments.some(file=>file.loading)){alert('استنى لحظة لحد ما CLASH يجهّز الملف.');return}
  const files=pendingAttachments.slice(),selectedImage=imageAttachment,selectedVideo=videoAttachment;
  const question=text||(selectedVideo?'حلل الفيديو مقطعًا مقطعًا، واشرح ترتيب الأحداث وما يظهر في كل جزء.':selectedImage?'صف الصورة بالتفصيل.':'من فضلك راجع الملفات المرفقة.');
  const normalizedPdfIntent=String(text||'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
@@ -3549,15 +3558,20 @@ document.addEventListener('pointerdown',event=>{
 writing.addEventListener('input',()=>{update();});writing.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}if(e.key==='Escape'&&!history.length){writing.value='';update();writing.blur()}});
 function closeAttachmentMenu(){attachmentMenu.hidden=true;attachButton.setAttribute('aria-expanded','false')}
 attachButton.addEventListener('click',event=>{event.stopPropagation();const opening=attachmentMenu.hidden;attachmentMenu.hidden=!opening;attachButton.setAttribute('aria-expanded',String(opening))});
-attachmentMenu.querySelectorAll('[data-attachment-kind]').forEach(button=>button.addEventListener('click',()=>{
- const kind=button.dataset.attachmentKind;closeAttachmentMenu();if(kind==='file')fileInput.click();else if(kind==='video')videoInput.click();else if(kind==='image')imageInput.click();else if(kind==='camera')cameraInput.click();
+attachmentMenu.querySelectorAll('[data-attachment-kind]').forEach(button=>button.addEventListener('click',event=>{
+ event.preventDefault();event.stopPropagation();const kind=button.dataset.attachmentKind;
+ const picker=kind==='file'?fileInput:kind==='video'?videoInput:kind==='image'?imageInput:kind==='camera'?cameraInput:null;
+ if(!picker){closeAttachmentMenu();return}
+ if(kind==='file'){picker.accept=defaultFileAccept;picker.multiple=true;picker.value=''}
+ closeAttachmentMenu();picker.click();
 }));
 document.addEventListener('pointerdown',event=>{if(!attachmentMenu.hidden&&!attachmentMenu.contains(event.target)&&!attachButton.contains(event.target))closeAttachmentMenu()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAttachmentMenu()});
 fileInput.addEventListener('change',async event=>{
- const picked=[...event.target.files],fromVoicePhoto=voicePhotoPickerActive,previousImage=imageAttachment;
- voicePhotoPickerActive=false;fileInput.accept=defaultFileAccept;fileInput.multiple=defaultFileMultiple;videoAttachment=null;
- await readPickedFiles(picked);fileInput.value='';
+ const input=event.currentTarget,picked=Array.from(input.files||[]),fromVoicePhoto=voicePhotoPickerActive,previousImage=imageAttachment;
+ voicePhotoPickerActive=false;input.accept=defaultFileAccept;input.multiple=defaultFileMultiple;videoAttachment=null;
+ try{if(picked.length)await readPickedFiles(picked)}catch(error){alert('حدث خطأ أثناء إضافة الملف: '+String(error?.message||error))}
+ finally{input.value='';input.accept=defaultFileAccept;input.multiple=defaultFileMultiple;renderAttachmentChips();update()}
  if(fromVoicePhoto&&picked.length&&voiceMode&&imageAttachment&&imageAttachment!==previousImage){stopVoiceRecognition();writing.value='';voiceTranscript.textContent='الصورة وصلت... CLASH بيقرأ النص اللي فيها.';voiceStatus.textContent='CLASH بيقرأ النص الظاهر في الصورة...';send()}
 });
 cameraInput.addEventListener('change',async event=>{const file=event.target.files?.[0];cameraInput.value='';if(!file)return;if(!file.type.startsWith('image/')){alert('تعذر التقاط الصورة. حاول مرة أخرى.');return}videoAttachment=null;await readPickedFiles([file]);renderAttachmentChips();update();});
