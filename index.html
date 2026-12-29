@@ -816,6 +816,9 @@ body.preview-open .center{
 .snow-stack-ball.snow-head .snow-arm.right{transform:rotate(24deg)}
 .snow-stack-ball.snow-head.snow-dragging .snow-arm.left{transform:rotate(-45deg)}
 .snow-stack-ball.snow-head.snow-dragging .snow-arm.right{transform:rotate(45deg)}
+.snow-grow-pop{animation:snowGrowPop .48s cubic-bezier(.18,.9,.25,1.25)}@keyframes snowGrowPop{0%{transform:scale(.78)}45%{transform:scale(1.16);filter:brightness(1.35) drop-shadow(0 0 12px #dff4ff)}100%{transform:scale(1);filter:brightness(1)}}
+.snow-absorb-glow{animation:snowAbsorbGlow .6s ease-out}@keyframes snowAbsorbGlow{0%,100%{filter:none}45%{filter:brightness(1.65) drop-shadow(0 0 16px #bce8ff)}}
+.snow-absorbed{animation:snowAbsorbOut .42s cubic-bezier(.3,.1,.7,.2) forwards!important;pointer-events:none!important}@keyframes snowAbsorbOut{0%{opacity:1;transform:scale(1)}45%{opacity:.9;transform:scale(.55) rotate(100deg);filter:brightness(1.8)}100%{opacity:0;transform:scale(.05) rotate(260deg);filter:blur(5px)}}
 .snow-stack-ball.snow-head .snow-smile{position:absolute;z-index:3;left:42%;top:64%;width:17%;height:6%;border-bottom:1px solid #677787aa;border-radius:50%}
 @media(max-width:520px){.snow-stack-layer{top:-150px;height:150px}}
 @media(prefers-reduced-motion:reduce){.snowflake{transition-duration:3s!important}}
@@ -3455,6 +3458,8 @@ update();
  }
  function getStackTarget(prev,size){return{x:prev.x,y:prev.y-(prev.size/2+size/2)+1,level:prev.level+1}}
  function resetSnowmanDetails(){placed.forEach(item=>{item.element.classList.remove('snow-middle','snow-head','snowman-complete');item.element.innerHTML='';item.level=0});}
+ function growBall(item,amount){if(!item||!item.element||!item.element.isConnected)return;const old=item.size;item.size=Math.min(78,item.size+amount);if(item.size<=old)return;item.element.style.width=item.size+'px';item.element.style.height=item.size+'px';item.x=clamp(item.x,item.size/2+2,wrap.clientWidth-item.size/2-2);item.y=clamp(item.y,item.size/2+2,layerHeight()-item.size/2-2);item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';item.element.classList.remove('snow-grow-pop');void item.element.offsetWidth;item.element.classList.add('snow-grow-pop');setTimeout(()=>item.element.classList.remove('snow-grow-pop'),520)}
+ function absorbSmaller(a,b){if(!a||!b||a.size<=b.size*1.16)return false;growBall(a,Math.max(5,b.size*.24));b.element.classList.add('snow-absorbed');b.element.addEventListener('animationend',()=>b.element.remove(),{once:true});const index=placed.indexOf(b);if(index>=0)placed.splice(index,1);a.element.classList.add('snow-absorb-glow');setTimeout(()=>a.element.classList.remove('snow-absorb-glow'),650);return true}
  function attachMoveHandler(ball){
   ball.addEventListener('pointerdown',e=>{
    if(e.button!==undefined&&e.button!==0)return;
@@ -3464,6 +3469,7 @@ update();
    item.active=false;ball.classList.add('snow-dragging');ball.style.cursor='grabbing';
    try{ball.setPointerCapture(e.pointerId)}catch(_){}
   });
+  ball.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();const item=placed.find(entry=>entry.element===ball);if(item)growBall(item,Math.max(8,item.size*.18))});
  }
  function movePlaced(e){
   if(!moving||e.pointerId!==moving.id)return;
@@ -3493,7 +3499,8 @@ update();
    if(a.y>floor-radius){a.y=floor-radius;if(a.vy>90)a.vy=-a.vy*.24;else a.vy=0;a.vx*=Math.pow(.84,dt*60)}
    for(let j=0;j<placed.length;j++){
     if(i===j)continue;const b=placed[j],br=b.size/2+2,dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy)||.001,min=radius+br;
-    if(dist<min){const nx=dx/dist,ny=dy/dist,overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
+    if(dist<min){if(i<j){const bigger=a.size>b.size?a:b,smaller=a.size>b.size?b:a;if(absorbSmaller(bigger,smaller))continue}
+     const nx=dx/dist,ny=dy/dist,overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
      const impact=(a.vx||0)*nx+(a.vy||0)*ny;
      if(impact<0){a.vx-=1.75*impact*nx;a.vy-=1.75*impact*ny;b.vx=(b.vx||0)+nx*Math.min(720,Math.abs(impact)*.78);b.vy=(b.vy||0)+ny*Math.min(560,Math.abs(impact)*.65);b.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics);}
      if(!b.active&&Math.abs(impact)>95){b.active=true;b.vx=(b.vx||0)+nx*Math.min(180,Math.abs(impact)*.16);b.vy=(b.vy||0)+ny*Math.min(130,Math.abs(impact)*.12);}
