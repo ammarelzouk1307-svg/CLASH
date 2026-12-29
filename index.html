@@ -3461,7 +3461,7 @@ update();
    const item=placed.find(entry=>entry.element===ball);if(!item)return;
    e.preventDefault();e.stopPropagation();
    moving={id:e.pointerId,item,startX:e.clientX,startY:e.clientY,originX:item.x,originY:item.y,lastX:e.clientX,lastY:e.clientY,lastTime:performance.now(),vx:0,vy:0,moved:false};
-   item.active=false;refreshSnowmanDetails();ball.classList.add('snow-dragging');ball.style.cursor='grabbing';
+   item.active=false;placed.forEach(entry=>decorateBall(entry,entry.level??0,false));ball.classList.add('snow-dragging');ball.style.cursor='grabbing';
    try{ball.setPointerCapture(e.pointerId)}catch(_){}
   });
   ball.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();const item=placed.find(entry=>entry.element===ball);if(item)growBall(item,Math.max(8,item.size*.18))});
@@ -3508,7 +3508,7 @@ update();
    const spin=clamp((a.vx||0)*.035,-28,28);a.element.style.rotate=spin+'deg';
    if(Math.abs(a.vx)<9&&Math.abs(a.vy)<14&&a.y>=floor-radius-1){a.vx=0;a.vy=0;a.active=false;a.element.style.rotate='0deg'}
   }
-  if(placed.some(item=>item.active))physicsFrame=requestAnimationFrame(runBallPhysics);
+  if(placed.some(item=>item.active))physicsFrame=requestAnimationFrame(runBallPhysics);else refreshSnowmanDetails();
  }
  function finishMove(e){
   if(!moving||e.pointerId!==moving.id)return;
