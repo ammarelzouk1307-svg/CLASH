@@ -1858,7 +1858,7 @@ async function clashExtractPdfText(file){
   if(text)pages.push('صفحة '+pageNumber+': '+text);
   if(pages.join('\n').length>45000)break;
  }
- const extracted=pages.join('\n\n').slice(0,45000).trim();
+ const extracted=pages.join('\n\n').slice(0,60000).trim();
  if(!extracted)throw new Error('تعذر استخراج نص من ملف PDF. الملف قد يكون مشفرًا أو صفحات الصور تحتاج OCR ولم يكتمل التحميل.');
  return '[نص مستخرج من ملف PDF: '+file.name+' | عدد الصفحات: '+pdf.numPages+' | صفحات OCR: '+scannedPages+' | قد يتم اختصار الملفات الكبيرة إلى 100 صفحة أو 45 ألف حرف]\n'+extracted;
 }
@@ -1868,7 +1868,7 @@ async function clashExtractOfficeText(file,ext){
   await clashLoadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js',()=>!!window.mammoth?.extractRawText);
   const result=await window.mammoth.extractRawText({arrayBuffer:bytes}),value=String(result?.value||'').trim();
   if(!value)throw new Error('ملف Word لا يحتوي على نص قابل للاستخراج.');
-  return '[نص مستخرج من مستند Word: '+file.name+']\n'+value.slice(0,40000);
+  return '[نص مستخرج من مستند Word: '+file.name+']\n'+value.slice(0,60000);
  }
  if(ext==='xlsx'||ext==='xls'){
   await clashLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',()=>!!window.XLSX?.read);
@@ -3361,10 +3361,18 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   return;
  }
  const displayText=[text||(selectedImage?'📷 '+selectedImage.name:selectedVideo?'🎬 '+selectedVideo.name:''),files.length?'📎 '+files.map(f=>f.name).join('، '):''].filter(Boolean).join('\n');
- const attachmentText=files.map(file=>'\n\n[محتوى الملف المرفق: '+file.name+']\n'+file.content.slice(0,file.ext==='pdf'?12000:2600)).join('');
+ const attachmentBudget=14500;let attachmentUsed=0;
+ const attachmentText=files.map(file=>{
+  const raw=String(file.content||'');
+  const allowance=Math.max(0,Math.min(raw.length,attachmentBudget-attachmentUsed));
+  if(!allowance)return '\\n\\n[الملف المرفق: '+file.name+'؛ لم تتسع الرسالة لإضافة نصه بعد الملفات السابقة.]';
+  attachmentUsed+=allowance;
+  const clipped=allowance<raw.length;
+  return '\\n\\n[بداية محتوى الملف المرفق: '+file.name+' | النوع: '+file.ext+' | الأحرف المرسلة: '+allowance+(clipped?' | تم اختصار الباقي بسبب حد طول الرسالة':'')+']\\n'+raw.slice(0,allowance)+'\\n[نهاية محتوى الملف: '+file.name+']';
+ }).join('');
  const wantsWorkspaceEdit=/عدل|تعديل|غير|غيّر|صلح|أصلح|طور|طوّر|أضف|ضيف|احذف|شيل|كمل|اكتب الكود|في المشروع|edit|modify|fix|update|change|add|remove|rewrite|refactor/i.test(text);
  const workspaceContext=workspaceSource.trim()&&(currentProjectId||wantsWorkspaceEdit)?'\n\n[الكود الحالي في مساحة المشروع؛ عدّل عليه وأعد الكود الكامل بعد التعديل]:\n'+workspaceSource.slice(0,14000):'';
- const requestText=question+attachmentText+workspaceContext;
+ const requestText=question+(files.length?'\\n\\nاقرأ محتوى الملفات المرفقة أدناه باعتباره جزءًا أساسيًا من رسالتي. حلّل النص الفعلي لكل ملف، ولا تكتفِ بأسماء الملفات. إذا كان جزء من ملف مختصرًا أو غير قابل للاستخراج فاذكر ذلك بوضوح.':'')+attachmentText+workspaceContext;
  writing.value='';pendingAttachments=[];imageAttachment=null;videoAttachment=null;renderAttachmentChips();update();
  const userBubble=reusedUserBubble||addLine('user',displayText);
  if(selectedImage){
