@@ -784,7 +784,7 @@ body.preview-open .center{
 
 /* CLASH snow: calm snowfall and snowballs constrained to the composer edge */
 #snowStage{max-width:100vw;contain:strict;position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;contain:layout paint}
-.snowflake{position:absolute;top:-22px;width:var(--flake-size,5px);height:var(--flake-size,5px);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 16%,#f4f9ff 38%,#d7e6f7 72%,#9db5ce 100%);box-shadow:0 0 7px #e4f2ff66;opacity:var(--flake-opacity,.82);transition:top var(--drop-time,3s) linear,transform var(--drop-time,3s) linear;will-change:top,transform;filter:drop-shadow(0 1px 1px #7d9bb455)}
+.snowflake{position:absolute;top:-22px;width:var(--flake-size,5px);height:var(--flake-size,5px);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 16%,#f4f9ff 38%,#d7e6f7 72%,#9db5ce 100%);box-shadow:0 0 5px #e4f2ff55;opacity:var(--flake-opacity,.82);transition:transform var(--drop-time,3s) linear,opacity var(--drop-time,3s) linear;will-change:transform}
 .snowflake.snow-crystal{border-radius:1px;background:linear-gradient(135deg,#fff,#cfdef0);box-shadow:0 0 8px #e8f4ff88}
 .snow-stack-layer{max-width:100%;overflow:hidden;contain:layout paint;position:absolute;z-index:9;left:0;right:0;top:-156px;height:156px;overflow:visible;pointer-events:none;transform-origin:50% 100%}
 .snow-pile{overflow:hidden;max-width:100%;touch-action:pan-y;position:absolute;left:0;right:0;bottom:0;height:42px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:2;overflow:visible}
@@ -3393,17 +3393,20 @@ update();
  const layer=document.getElementById('snowStackLayer'),pile=document.getElementById('snowPile');
  if(!stage||!wrap||!layer||!pile)return;
  const BALL_LIMITS=[54,42,32],layerHeight=()=>layer.clientHeight||156;
- let grains=0,placed=[],drag=null,moving=null,spawnTimer=null,idleTimer=null,storming=false;
+ let grains=0,placed=[],drag=null,moving=null,spawnTimer=null,idleTimer=null,storming=false,ballSequence=0;
  const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function updatePile(){pile.style.setProperty('--pile-rise',Math.min(15,Math.sqrt(Math.max(0,grains))*1.35)+'px')}
  function addGrain(x){
+  if(storming)return;
   const old=pile.querySelector('.snow-grain');
-  if(storming)return;if(pile.querySelectorAll('.snow-grain').length>=65&&old)old.remove();
-  const g=document.createElement('i'),size=rand(2.2,6.2);
+  if(pile.querySelectorAll('.snow-grain').length>=38&&old)old.remove();
+  const g=document.createElement('i'),size=rand(2.2,6.2),left=clamp(x,1,Math.max(2,wrap.clientWidth-5)),bottom=rand(2,14);
   g.className='snow-grain';
-  g.style.cssText='left:'+clamp(x,1,Math.max(2,wrap.clientWidth-5))+'px;width:'+size+'px;height:'+size+'px;bottom:'+rand(2,14)+'px;opacity:'+rand(.58,.98);
-  pile.append(g);grains=Math.min(65,grains+1);
-  if(grains%17===0&&pile.querySelectorAll('.snow-mound').length<3){
+  g.style.cssText='left:'+left+'px;width:'+size+'px;height:'+size+'px;bottom:'+bottom+'px;opacity:'+rand(.58,.98);
+  g.dataset.snowX=String(left+size/2);
+  g.dataset.snowY=String((pile.offsetTop||0)+(pile.clientHeight||42)-bottom-size/2);
+  pile.append(g);grains=Math.min(38,grains+1);
+  if(grains%13===0&&pile.querySelectorAll('.snow-mound').length<2){
    const mound=document.createElement('i');mound.className='snow-mound';
    mound.style.left=clamp(x-rand(8,20),0,Math.max(0,wrap.clientWidth-35))+'px';
    mound.style.setProperty('--mound-w',rand(20,48)+'px');mound.style.setProperty('--mound-h',rand(5,11)+'px');pile.append(mound);
@@ -3411,28 +3414,30 @@ update();
   updatePile();
  }
  function dropFlake(){
-  if(document.hidden||storming)return;
+  if(document.hidden||storming||stage.querySelectorAll('.snowflake').length>=10)return;
   const wr=wrap.getBoundingClientRect();if(wr.width<80||wr.top<-30||wr.top>innerHeight)return;
   const edgePad=12,edgeSide=Math.random()<.5?'left':'right';
   const x=rand(edgeSide==='left'?edgePad:Math.max(edgePad,innerWidth-edgePad-100),edgeSide==='left'?Math.max(edgePad+1,Math.min(innerWidth*.35,180)):Math.max(edgePad+1,innerWidth-edgePad));
   const lands=(x>=wr.left-5&&x<=wr.right+5)||Math.abs(x-wr.left)<110||Math.abs(x-wr.right)<110;
-  const duration=rand(2.1,4.3),drift=rand(-8,8),f=document.createElement('i');
+  const targetY=lands?wr.top-rand(0,3):innerHeight+35;
+  const duration=rand(2.6,4.2),drift=rand(-8,8),f=document.createElement('i');
   f.className='snowflake';if(Math.random()<.11)f.classList.add('snow-crystal');
-  f.style.left=x+'px';f.style.setProperty('--flake-size',rand(2.1,6.1)+'px');
+  f.style.left=x+'px';f.style.top='-22px';f.style.setProperty('--flake-size',rand(2.1,6.1)+'px');
   f.style.setProperty('--flake-opacity',rand(.42,.9));f.style.setProperty('--drop-time',duration+'s');stage.append(f);
-  requestAnimationFrame(()=>{if(!f.isConnected||storming)return;f.style.top=(lands?wr.top-rand(0,3):innerHeight+35)+'px';f.style.transform='translate3d('+drift+'px,0,0) rotate('+rand(120,540)+'deg)'});
+  requestAnimationFrame(()=>{if(!f.isConnected||storming)return;f.style.transform='translate3d('+drift+'px,'+(targetY+22)+'px,0) rotate('+rand(120,540)+'deg)'});
   setTimeout(()=>{if(!f.isConnected)return;if(lands&&!storming)addGrain(x-wr.left+drift);f.remove()},duration*1000+80);
  }
  function startSnowfall(){
+  if(document.hidden||storming)return;
   if(spawnTimer)clearInterval(spawnTimer);
-  for(let i=0;i<12;i++)setTimeout(dropFlake,i*180);
-  spawnTimer=setInterval(dropFlake,310);
+  for(let i=0;i<7;i++)setTimeout(dropFlake,i*230);
+  spawnTimer=setInterval(dropFlake,560);
  }
  function collectNearby(x,y,radius){
-  const lr=layer.getBoundingClientRect(),cx=lr.left+x,cy=lr.top+y;let got=0;
+  let got=0;
   pile.querySelectorAll('.snow-grain').forEach(g=>{
-   const r=g.getBoundingClientRect();
-   if(Math.hypot(r.left+r.width/2-cx,r.top+r.height/2-cy)<radius){g.remove();got++}
+   const gx=Number(g.dataset.snowX),gy=Number(g.dataset.snowY);
+   if(Number.isFinite(gx)&&Number.isFinite(gy)&&Math.hypot(gx-x,gy-y)<radius){g.remove();got++}
   });
   if(got){grains=Math.max(0,grains-got);updatePile()}
   return got;
@@ -3449,10 +3454,27 @@ update();
   drag.ball.style.width=drag.size+'px';drag.ball.style.height=drag.size+'px';
   drag.ball.style.left=(drag.x-drag.size/2)+'px';drag.ball.style.top=(drag.y-drag.size/2)+'px';
  }
- function getStackTarget(prev,size){return{x:prev.x,y:prev.y-(prev.size/2+size/2)+1,level:prev.level+1}}
- function resetSnowmanDetails(){placed.forEach(item=>decorateBall(item,0));}
- function decorateBall(item,level,show=true){if(Number.isFinite(level)&&level>=0)item.level=level;item.element.classList.remove('snow-middle','snow-head','snowman-complete');item.element.innerHTML='';if(!show)return;if(level===1){item.element.classList.add('snow-middle');item.element.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span><span class="snow-button"></span><span class="snow-button snow-button-two"></span><span class="snow-button snow-button-three"></span><span class="snow-arm left"></span><span class="snow-arm right"></span>'}if(level>=2){item.element.classList.add('snow-head','snowman-complete');item.element.innerHTML='<span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span><span class="snow-hat"></span>'}}
- function refreshSnowmanDetails(){const balls=placed.filter(item=>item.element&&item.element.isConnected);balls.forEach(item=>decorateBall(item,item.level??0,false));const tolerance=(a,b)=>Math.max(12,Math.min(a.size,b.size)*.34);const fits=(lower,upper)=>Math.abs(lower.x-upper.x)<=Math.max(10,Math.min(lower.size,upper.size)*.22)&&Math.abs((lower.y-upper.y)-(lower.size/2+upper.size/2-1))<=tolerance(lower,upper);let chosen=null,best=Infinity;for(const bottom of balls){for(const middle of balls){if(middle===bottom||!fits(bottom,middle))continue;for(const head of balls){if(head===bottom||head===middle||!fits(middle,head))continue;if(!(bottom.size>middle.size&&middle.size>head.size))continue;const score=Math.abs(bottom.x-middle.x)+Math.abs(middle.x-head.x)+Math.abs((bottom.y-middle.y)-(bottom.size/2+middle.size/2-1))+Math.abs((middle.y-head.y)-(middle.size/2+head.size/2-1));if(score<best){best=score;chosen=[bottom,middle,head]}}}}if(chosen){decorateBall(chosen[0],0,true);decorateBall(chosen[1],1,true);decorateBall(chosen[2],2,true)}return!!chosen}
+ function getStackTarget(prev,size){return{x:prev.x,y:prev.y-(prev.size/2+size/2)+1,level:(prev.level||0)+1}}
+ function decorateBall(item,level,show=true){if(Number.isFinite(level)&&level>=0)item.level=level;item.element.classList.remove('snow-middle','snow-head','snowman-complete');item.element.innerHTML='';if(!show)return;if(level===1){item.element.classList.add('snow-middle');item.element.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span><span class="snow-button"></span><span class="snow-button snow-button-two"></span><span class="snow-button snow-button-three"></span><span class="snow-arm left"></span><span class="snow-arm right"></span>'}if(level===2){item.element.classList.add('snow-head','snowman-complete');item.element.innerHTML='<span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span><span class="snow-hat"></span>'}}
+ function refreshSnowmanDetails(){
+  const balls=placed.filter(item=>item.element&&item.element.isConnected);
+  balls.forEach(item=>decorateBall(item,item.level??0,false));
+  if(balls.length<3)return false;
+  const fits=(lower,upper)=>Math.abs(lower.x-upper.x)<=Math.max(6,Math.min(lower.size,upper.size)*.16)&&Math.abs((lower.y-upper.y)-(lower.size/2+upper.size/2-1))<=Math.max(7,Math.min(lower.size,upper.size)*.2);
+  let chosen=null;
+  for(const head of balls){
+   if(head.level!==2||head.active)continue;
+   const middle=balls.find(item=>item.id===head.parentId);
+   if(!middle||middle.level!==1||middle.active)continue;
+   const bottom=balls.find(item=>item.id===middle.parentId);
+   if(!bottom||bottom.level!==0||bottom.active)continue;
+   if(!(bottom.size>middle.size&&middle.size>head.size))continue;
+   if(fits(bottom,middle)&&fits(middle,head)){chosen=[bottom,middle,head];break}
+  }
+  if(!chosen)return false;
+  decorateBall(chosen[0],0,true);decorateBall(chosen[1],1,true);decorateBall(chosen[2],2,true);
+  return true;
+ }
  function growBall(item,amount){if(!item||!item.element||!item.element.isConnected)return;const old=item.size;item.size=Math.min(78,item.size+amount);if(item.size<=old)return;item.element.style.width=item.size+'px';item.element.style.height=item.size+'px';item.element.style.fontSize=item.size+'px';item.x=clamp(item.x,item.size/2+2,wrap.clientWidth-item.size/2-2);item.y=clamp(item.y,item.size/2+2,layerHeight()-item.size/2-2);item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';item.element.classList.remove('snow-grow-pop');void item.element.offsetWidth;item.element.classList.add('snow-grow-pop');setTimeout(()=>item.element.classList.remove('snow-grow-pop'),520)}
  function absorbSmaller(a,b){if(!a||!b||a.size<=b.size*1.16)return false;growBall(a,Math.max(5,b.size*.24));b.element.classList.add('snow-absorbed');b.element.addEventListener('animationend',()=>b.element.remove(),{once:true});const index=placed.indexOf(b);if(index>=0)placed.splice(index,1);refreshSnowmanDetails();a.element.classList.add('snow-absorb-glow');setTimeout(()=>a.element.classList.remove('snow-absorb-glow'),650);return true}
  function attachMoveHandler(ball){
@@ -3482,9 +3504,9 @@ update();
  let physicsFrame=0,lastPhysicsTime=0;
  function runBallPhysics(now){
   physicsFrame=0;
-  if(!placed.some(item=>item.active))return;
+  if(document.hidden||!placed.some(item=>item.active))return;
   const dt=Math.min(.032,Math.max(.001,(now-lastPhysicsTime)/1000||.016));lastPhysicsTime=now;
-  const floor=layerHeight();
+  const floor=layerHeight(),handledPairs=new Set();
   for(let i=0;i<placed.length;i++){
    const a=placed[i];if(!a.active)continue;
    a.vy=(a.vy||0)+1250*dt;a.x+=(a.vx||0)*dt;a.y+=(a.vy||0)*dt;
@@ -3493,48 +3515,85 @@ update();
    if(a.x>wrap.clientWidth-radius){a.x=wrap.clientWidth-radius;a.vx=-Math.abs(a.vx)*.48}
    if(a.y>floor-radius){a.y=floor-radius;if(a.vy>90)a.vy=-a.vy*.24;else a.vy=0;a.vx*=Math.pow(.84,dt*60)}
    for(let j=0;j<placed.length;j++){
-    if(i===j)continue;const b=placed[j],br=b.size/2+2,dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy)||.001,min=radius+br;
+    const b=placed[j];if(!b||b===a)continue;
+    const pairKey=a.id<b.id?a.id+':'+b.id:b.id+':'+a.id;
+    if(handledPairs.has(pairKey))continue;
+    const br=b.size/2+2,dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy)||.001,min=radius+br;
     if(dist<min){
+     handledPairs.add(pairKey);
      const nx=dx/dist,ny=dy/dist;
      // Side-to-side contact can absorb the smaller ball; vertical/top contact never does.
-     if(i<j&&Math.abs(nx)>Math.abs(ny)*1.25){const bigger=a.size>b.size?a:b,smaller=a.size>b.size?b:a;if(absorbSmaller(bigger,smaller))continue}
+     if(Math.abs(nx)>Math.abs(ny)*1.25){
+      const bigger=a.size>b.size?a:b,smaller=a.size>b.size?b:a;
+      if(absorbSmaller(bigger,smaller)){
+       if(!placed.includes(a))break;
+       if(!placed.includes(b))continue;
+      }
+     }
      const overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
      const impact=(a.vx||0)*nx+(a.vy||0)*ny;
-     if(impact<0){a.vx-=1.75*impact*nx;a.vy-=1.75*impact*ny;b.vx=(b.vx||0)+nx*Math.min(720,Math.abs(impact)*.78);b.vy=(b.vy||0)+ny*Math.min(560,Math.abs(impact)*.65);b.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics);}
-     if(!b.active&&Math.abs(impact)>95){b.active=true;b.vx=(b.vx||0)+nx*Math.min(180,Math.abs(impact)*.16);b.vy=(b.vy||0)+ny*Math.min(130,Math.abs(impact)*.12);}
+     if(impact<0){a.vx-=1.75*impact*nx;a.vy-=1.75*impact*ny;b.vx=(b.vx||0)+nx*Math.min(720,Math.abs(impact)*.78);b.vy=(b.vy||0)+ny*Math.min(560,Math.abs(impact)*.65);b.active=true}
+     if(!b.active&&Math.abs(impact)>95){b.active=true;b.vx=(b.vx||0)+nx*Math.min(180,Math.abs(impact)*.16);b.vy=(b.vy||0)+ny*Math.min(130,Math.abs(impact)*.12)}
     }
    }
+   if(!placed.includes(a))continue;
    a.element.style.left=(a.x-a.size/2)+'px';a.element.style.top=(a.y-a.size/2)+'px';
    const spin=clamp((a.vx||0)*.035,-28,28);a.element.style.rotate=spin+'deg';
    if(Math.abs(a.vx)<9&&Math.abs(a.vy)<14&&a.y>=floor-radius-1){a.vx=0;a.vy=0;a.active=false;a.element.style.rotate='0deg'}
   }
-  if(placed.some(item=>item.active))physicsFrame=requestAnimationFrame(runBallPhysics);else refreshSnowmanDetails();
+  if(placed.some(item=>item.active)){if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
+  else refreshSnowmanDetails();
  }
  function finishMove(e){
   if(!moving||e.pointerId!==moving.id)return;
-  const item=moving.item;item.element.style.cursor='grab';item.element.classList.remove('snow-dragging');
-  if(moving.moved){const candidates=placed.filter(other=>other!==item&&other.y>=item.y&&Math.abs(other.x-item.x)<Math.max(92,other.size*1.35)&&Math.abs((item.y+item.size/2)-(other.y-other.size/2))<Math.max(100,item.size*1.45));const base=candidates.sort((p,q)=>Math.hypot(p.x-item.x,(p.y-p.size/2)-(item.y+item.size/2))-Math.hypot(q.x-item.x,(q.y-q.size/2)-(item.y+item.size/2)))[0];if(base&&placed.length<=3){item.size=Math.min(item.size,base.size*.78);item.element.style.width=item.size+'px';item.element.style.height=item.size+'px';item.element.style.fontSize=item.size+'px';item.x=base.x;item.y=base.y-(base.size/2+item.size/2)+1;item.vx=0;item.vy=0;item.active=false;item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';item.element.style.rotate='0deg';item.element.classList.add('snow-stack-pop');setTimeout(()=>item.element.classList.remove('snow-stack-pop'),650)}else{item.vx=moving.vx;item.vy=moving.vy;item.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}}else item.element.style.rotate='0deg';
+  const item=moving.item,moveState=moving;
+  item.element.style.cursor='grab';item.element.classList.remove('snow-dragging');
+  if(moveState.moved){
+   const isDescendant=(candidate,ancestor)=>{
+    let cursor=candidate,steps=0;
+    while(cursor&&cursor.parentId!=null&&steps++<placed.length){
+     if(cursor.parentId===ancestor.id)return true;
+     cursor=placed.find(entry=>entry.id===cursor.parentId);
+    }
+    return false;
+   };
+   const candidates=placed.filter(other=>other!==item&&!other.active&&other.level<2&&!isDescendant(other,item)&&other.y>=item.y&&Math.abs(other.x-item.x)<Math.max(92,other.size*1.35)&&Math.abs((item.y+item.size/2)-(other.y-other.size/2))<Math.max(100,item.size*1.45));
+   const base=candidates.sort((p,q)=>Math.hypot(p.x-item.x,(p.y-p.size/2)-(item.y+item.size/2))-Math.hypot(q.x-item.x,(q.y-q.size/2)-(item.y+item.size/2)))[0];
+   if(base){
+    item.size=Math.min(item.size,base.size*.78);item.level=(base.level||0)+1;item.parentId=base.id;
+    item.element.style.width=item.size+'px';item.element.style.height=item.size+'px';item.element.style.fontSize=item.size+'px';
+    item.x=base.x;item.y=base.y-(base.size/2+item.size/2)+1;item.vx=0;item.vy=0;item.active=false;
+    item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';item.element.style.rotate='0deg';
+    item.element.classList.add('snow-stack-pop');setTimeout(()=>item.element.classList.remove('snow-stack-pop'),650);
+   }else{
+    item.level=0;item.parentId=null;item.vx=moveState.vx;item.vy=moveState.vy;item.active=true;
+    lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics);
+   }
+  }else item.element.style.rotate='0deg';
   moving=null;refreshSnowmanDetails();
  }
  function finishScoop(e){
   if(!drag||e.pointerId!==drag.id)return;
   updateScoop(e);
-  const current=drag;drag=null;const h=layerHeight();
-  const rawTarget=placed.length?getStackTarget(placed[placed.length-1],current.size):null;
-  const stackOK=placed.length<3&&!!rawTarget&&Math.abs(current.x-rawTarget.x)<Math.max(25,placed[placed.length-1].size*.62)&&Math.abs(current.y-rawTarget.y)<Math.max(27,current.size*.62);
-  const level=stackOK?rawTarget.level:0;
-  const x=clamp(stackOK?rawTarget.x:current.x,current.size/2+2,wrap.clientWidth-current.size/2-2);
-  const y=clamp(stackOK?rawTarget.y:h-current.size/2-2,current.size/2+2,h-current.size/2-2);
+  const current=drag;drag=null;const h=layerHeight(),base=placed.length?placed[placed.length-1]:null;
+  let target=base?getStackTarget(base,current.size):null;
+  const stackOK=!!base&&!base.active&&base.level<2&&Math.abs(current.x-target.x)<Math.max(25,base.size*.62)&&Math.abs(current.y-target.y)<Math.max(27,current.size*.62);
+  if(stackOK){current.size=Math.min(current.size,base.size*.78);target=getStackTarget(base,current.size)}
+  const level=stackOK?base.level+1:0,parentId=stackOK?base.id:null;
+  const x=clamp(stackOK?target.x:current.x,current.size/2+2,wrap.clientWidth-current.size/2-2);
+  const y=clamp(stackOK?target.y:h-current.size/2-2,current.size/2+2,h-current.size/2-2);
   current.ball.remove();
   const ball=document.createElement('span');ball.className='snow-stack-ball';
   ball.style.width=current.size+'px';ball.style.height=current.size+'px';ball.style.fontSize=current.size+'px';
-  const startY=clamp(y-58,current.size/2+2,h-current.size/2-2);
+  const startY=stackOK?y:clamp(y-58,current.size/2+2,h-current.size/2-2);
   ball.style.left=(x-current.size/2)+'px';ball.style.top=(startY-current.size/2)+'px';ball.style.zIndex=String(10+Math.round(startY));layer.append(ball);
-  const item={element:ball,x,y:startY,size:current.size,level:0,vx:0,vy:80,active:true};placed.push(item);decorateBall(item,level,false);refreshSnowmanDetails();ball.classList.add('snow-stack-pop');setTimeout(()=>ball.classList.remove('snow-stack-pop'),650);attachMoveHandler(ball);
-  lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics);
+  const item={id:++ballSequence,element:ball,x,y:startY,size:current.size,level,parentId,vx:0,vy:stackOK?0:80,active:!stackOK};
+  placed.push(item);decorateBall(item,level,false);refreshSnowmanDetails();
+  ball.classList.add('snow-stack-pop');setTimeout(()=>ball.classList.remove('snow-stack-pop'),650);attachMoveHandler(ball);
+  if(!stackOK){lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
  }
  pile.addEventListener('pointerdown',e=>{
-  if(e.button!==undefined&&e.button!==0)return;e.preventDefault();
+  if(storming||e.button!==undefined&&e.button!==0)return;e.preventDefault();
   const h=layerHeight(),lr=layer.getBoundingClientRect(),index=Math.min(placed.length,2),limit=BALL_LIMITS[index];
   const ball=document.createElement('span');ball.className='snow-scoop';const size=18;
   ball.style.width=size+'px';ball.style.height=size+'px';layer.append(ball);
@@ -3556,7 +3615,15 @@ update();
    item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';
   }
  });
- document.addEventListener('visibilitychange',()=>{if(document.hidden){if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null}else startSnowfall()});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+   if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null;
+   if(physicsFrame)cancelAnimationFrame(physicsFrame);physicsFrame=0;
+  }else{
+   startSnowfall();
+   if(placed.some(item=>item.active)){lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
+  }
+ });
  function clearSnowWithStorm(){
   if(storming)return;storming=true;if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null;
   const all=[...stage.querySelectorAll('.snowflake'),...pile.querySelectorAll('.snow-grain,.snow-mound'),...layer.querySelectorAll('.snow-stack-ball,.snow-scoop')];
