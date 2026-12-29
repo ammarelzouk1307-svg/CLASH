@@ -810,6 +810,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 .attach-file .attachment-menu-icon{color:#a9c7ff;background:linear-gradient(145deg,#477eea,#23418b)}
 .attach-video .attachment-menu-icon{color:#ffd2a1;background:linear-gradient(145deg,#d77a35,#873b27)}
 .attach-image .attachment-menu-icon{color:#c9b4ff;background:linear-gradient(145deg,#8b65df,#49318d)}
+.attach-camera .attachment-menu-icon{color:#c8ffe0;background:linear-gradient(145deg,#20a66b,#116443)}
 .attachment-menu-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
 .attachment-menu-copy strong{font-size:13px;font-weight:750;color:#fff}
 .attachment-menu-copy small{font-size:10px;line-height:1.45;color:#a4a6b0;white-space:normal}
@@ -937,11 +938,13 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 <div class="attachment-menu-heading"><span>إضافة إلى المحادثة</span><small>اختار نوع المحتوى</small></div>
 <button class="attachment-menu-item attach-file" type="button" data-attachment-kind="file" role="menuitem"><span class="attachment-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"/><path d="M14 3.9v4h4M8.5 12h7M8.5 15.5h7"/></svg></span><span class="attachment-menu-copy"><strong>ملف</strong><small>PDF وWord وExcel وملفات أخرى</small></span><span class="attachment-menu-arrow">↗</span></button>
 <button class="attachment-menu-item attach-video" type="button" data-attachment-kind="video" role="menuitem"><span class="attachment-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="attachment-menu-copy"><strong>فيديو</strong><small>اعرض اللقطات وخلي CLASH يحللها</small></span><span class="attachment-menu-arrow">↗</span></button>
+<button class="attachment-menu-item attach-camera" type="button" data-attachment-kind="camera" role="menuitem"><span class="attachment-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h8L18 7h2a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 7Z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="attachment-menu-copy"><strong>الكاميرا</strong><small>التقط صورة جديدة مباشرة</small></span><span class="attachment-menu-arrow">↗</span></button>
 <button class="attachment-menu-item attach-image" type="button" data-attachment-kind="image" role="menuitem"><span class="attachment-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m5 17 5-5 3 3 2-2 4 4"/></svg></span><span class="attachment-menu-copy"><strong>صورة</strong><small>ارفع صورة وافهم محتواها أو عدّلها</small></span><span class="attachment-menu-arrow">↗</span></button>
 </div>
 <input id="fileInput" type="file" multiple hidden accept=".pdf,application/pdf,.docx,.xlsx,.xls,.pptx,.rtf,.txt,.md,.html,.htm,.css,.js,.mjs,.json,.py,.csv,.xml,.yaml,.yml,.log,.sql,.java,.c,.cpp,.h,.sh">
 <input id="videoInput" type="file" hidden accept="video/mp4,video/webm,video/quicktime,video/*">
 <input id="imageInput" type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,image/bmp">
+<input id="cameraInput" type="file" hidden accept="image/*" capture="environment">
 <textarea id="writing" dir="auto" aria-label="اكتب رسالتك" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
 <div class="voice-panel" id="voicePanel" hidden><div class="voice-mode-label"><span class="voice-live-dot"></span> جلسة CLASH الصوتية</div><div class="voice-orb-wrap"><div class="voice-orb"><span></span><span></span><span></span><span></span></div></div><div class="voice-status" id="voiceStatus">بسمعك... اتكلم براحتك</div><div class="voice-meter" id="voiceMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="voice-attach-button" id="voiceAttachButton" type="button" title="إرفاق صورة وقراءة المكتوب فيها" aria-label="إرفاق صورة وقراءة المكتوب فيها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button><div class="voice-transcript" id="voiceTranscript">سيظهر كلامك هنا...</div><div class="voice-controls"><button type="button" id="voiceListenButton">ابدأ الاستماع</button><button type="button" id="voiceCloseButton">إغلاق الصوت</button></div></div>
 <button class="send-button" id="sendButton" type="button" aria-label="إرسال" title="إرسال">
@@ -997,7 +1000,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 <script>
 const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
-const attachmentMenu=document.getElementById('attachmentMenu'),videoInput=document.getElementById('videoInput'),imageInput=document.getElementById('imageInput');
+const attachmentMenu=document.getElementById('attachmentMenu'),videoInput=document.getElementById('videoInput'),imageInput=document.getElementById('imageInput'),cameraInput=document.getElementById('cameraInput');
 const voicePanel=document.getElementById('voicePanel'),voiceStatus=document.getElementById('voiceStatus'),voiceMeter=document.getElementById('voiceMeter'),voiceTranscript=document.getElementById('voiceTranscript'),voiceListenButton=document.getElementById('voiceListenButton'),voiceCloseButton=document.getElementById('voiceCloseButton');
 const voiceAttachButton=document.getElementById('voiceAttachButton'),defaultFileAccept=fileInput.accept,defaultFileMultiple=fileInput.multiple;
 let voicePhotoPickerActive=false;
@@ -3539,7 +3542,7 @@ writing.addEventListener('input',()=>{update();});writing.addEventListener('keyd
 function closeAttachmentMenu(){attachmentMenu.hidden=true;attachButton.setAttribute('aria-expanded','false')}
 attachButton.addEventListener('click',event=>{event.stopPropagation();const opening=attachmentMenu.hidden;attachmentMenu.hidden=!opening;attachButton.setAttribute('aria-expanded',String(opening))});
 attachmentMenu.querySelectorAll('[data-attachment-kind]').forEach(button=>button.addEventListener('click',()=>{
- const kind=button.dataset.attachmentKind;closeAttachmentMenu();if(kind==='file')fileInput.click();else if(kind==='video')videoInput.click();else if(kind==='image')imageInput.click();
+ const kind=button.dataset.attachmentKind;closeAttachmentMenu();if(kind==='file')fileInput.click();else if(kind==='video')videoInput.click();else if(kind==='image')imageInput.click();else if(kind==='camera')cameraInput.click();
 }));
 document.addEventListener('pointerdown',event=>{if(!attachmentMenu.hidden&&!attachmentMenu.contains(event.target)&&!attachButton.contains(event.target))closeAttachmentMenu()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAttachmentMenu()});
@@ -3549,6 +3552,7 @@ fileInput.addEventListener('change',async event=>{
  await readPickedFiles(picked);fileInput.value='';
  if(fromVoicePhoto&&picked.length&&voiceMode&&imageAttachment&&imageAttachment!==previousImage){stopVoiceRecognition();writing.value='';voiceTranscript.textContent='الصورة وصلت... CLASH بيقرأ النص اللي فيها.';voiceStatus.textContent='CLASH بيقرأ النص الظاهر في الصورة...';send()}
 });
+cameraInput.addEventListener('change',async event=>{const file=event.target.files?.[0];cameraInput.value='';if(!file)return;if(!file.type.startsWith('image/')){alert('تعذر التقاط الصورة. حاول مرة أخرى.');return}videoAttachment=null;await readPickedFiles([file]);renderAttachmentChips();update();});
 imageInput.addEventListener('change',async event=>{
  const file=event.target.files?.[0];imageInput.value='';if(!file)return;if(!file.type.startsWith('image/')){alert('اختر ملف صورة صالحًا.');return}
  videoAttachment=null;await readPickedFiles([file]);renderAttachmentChips();update();
