@@ -2149,8 +2149,8 @@ function appendClashArtifactCard(target,item,options={}){
  const row=document.createElement('div');row.className='clash-artifact-row';
  const icon=document.createElement('span');icon.className='clash-artifact-icon';icon.textContent=({pdf:'PDF',pptx:'PPT',docx:'DOC',xlsx:'XLS',audio:'♫',svg:'SVG',html:'HTML',csv:'CSV',json:'JSON',md:'MD',txt:'TXT'})[type]||'FILE';
  const details=document.createElement('div');details.className='clash-artifact-details';
- const name=document.createElement('strong');name.className='clash-artifact-name';name.textContent=isPDF?'محرر مستند PDF':isAudio?'محرر النص الصوتي':item.name;
- const meta=document.createElement('small');meta.className='clash-artifact-meta';meta.textContent=isPDF?'عدّل النص والتصميم، ثم حوّله إلى PDF':isAudio?'حوّل النص إلى ملف صوت WAV بصوت Tiny Voca المصري المختار':({pptx:'عرض PowerPoint',docx:'مستند Word',xlsx:'جدول Excel',svg:'رسم متجهي قابل للتكبير',html:'ملف صفحة ويب',csv:'جدول CSV',json:'ملف بيانات JSON'})[type]||'ملف جاهز للتحميل';
+ const name=document.createElement('strong');name.className='clash-artifact-name';name.textContent=isPDF?String(item.name||'ملف PDF'):isAudio?'محرر النص الصوتي':item.name;
+ const meta=document.createElement('small');meta.className='clash-artifact-meta';meta.textContent=isPDF?'اضغط «فتح PDF» لعرض الملف، والتعديل متاح من زر «تعديل»':isAudio?'حوّل النص إلى ملف صوت WAV بصوت Tiny Voca المصري المختار':({pptx:'عرض PowerPoint',docx:'مستند Word',xlsx:'جدول Excel',svg:'رسم متجهي قابل للتكبير',html:'ملف صفحة ويب',csv:'جدول CSV',json:'ملف بيانات JSON'})[type]||'ملف جاهز للتحميل';
  details.append(name,meta);row.append(icon,details);
  const actions=document.createElement('div');actions.className='clash-artifact-actions';
  const button=document.createElement('button');button.type='button';button.className='clash-artifact-download';button.dataset.clashArtifactDownload='1';button.dataset.artifactType=type;button.dataset.artifactName=item.name;
