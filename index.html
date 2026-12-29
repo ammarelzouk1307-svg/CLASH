@@ -4255,7 +4255,60 @@ function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();
 function closeStudySpace(){studySave();studySpace.classList.remove('open','study-drawer-open');studyMenuButton.setAttribute('aria-expanded','false');studySide.setAttribute('aria-hidden','true');studyInput.blur();setTimeout(()=>{if(!studySpace.classList.contains('open')){studySpace.hidden=true;studySpaceActive=false;composerHome.parentNode.insertBefore(composerWrap,composerHome.nextSibling);app.classList.remove('study-mode-hidden');update()}},230)}
 function toggleStudyDrawer(force){const show=typeof force==='boolean'?force:!studySpace.classList.contains('study-drawer-open');studySpace.classList.toggle('study-drawer-open',show);studyDrawerBackdrop.classList.toggle('open',show);studyMenuButton.setAttribute('aria-expanded',String(show));studySide.setAttribute('aria-hidden',String(!show))}
 function studyNewConversation(){if(studyBusy)return;studySave();studyCurrent=null;studyHistory=[];studyWelcome.hidden=false;studyInput.value='';studyInput.style.height='45px';studyRenderMessages();studyRenderList();try{localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyInput.focus()}
-async function studyAsk(){const q=studyInput.value.trim();if((!q&&!pendingAttachments.length&&!imageAttachment&&!videoAttachment)||studyBusy)return;studyBusy=true;studyInput.value='';studyInput.style.height='45px';studyInput.disabled=true;studySendButton.disabled=true;studyWelcome.hidden=true;studyMessages.hidden=false;studyHistory.push({role:'user',content:q});studyMessage('user',q);const b=studyMessage('assistant','');b.textContent='ببحث عن معلومات موثوقة على الإنترنت...';studySave();try{const base=WORKER_URL.replace(/\/$/,'');let searchSources=[],searchContext='',searchNote='';try{const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});const searchData=await searchResponse.json().catch(()=>({}));if(searchResponse.ok&&Array.isArray(searchData.results)){searchSources=searchData.results.slice(0,6);searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\n'+item.url+'\\n'+(item.snippet||'')).join('\\n\\n').slice(0,6500)}else{searchNote='لم أتمكن من جلب نتائج الإنترنت الآن؛ سأوضح ذلك بدل ما أخمّن.'}}catch(searchError){searchNote='تعذر الاتصال بالبحث على الإنترنت؛ الإجابة التالية قد لا تشمل أحدث المعلومات.'}b.textContent=searchSources.length?'لقيت مصادر على الإنترنت، براجعها وبجهز الشرح...':'بجهز الشرح...';const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:studyHistory.slice(-24),studyMode:true,searchContext})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر الاتصال بمساعد الدراسة.');const reply=String(data.reply||'لم يصل رد واضح.');b.replaceChildren();renderFormattedText(b,reply+(searchNote?'\\n\\n'+searchNote:''));if(searchSources.length){const sourceBox=document.createElement('div');sourceBox.className='study-source-list';const title=document.createElement('strong');title.textContent='المصادر التي راجعتها';sourceBox.append(title);searchSources.forEach(item=>{const a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title+' · '+item.domain;sourceBox.append(a)});b.append(sourceBox)}studyHistory.push({role:'assistant',content:reply+(searchNote?'\\n\\n'+searchNote:'' )});studySave()}catch(e){const error='تعذر الرد: '+String(e.message||e).slice(0,250);b.textContent=error;studyHistory.push({role:'assistant',content:error});studySave()}finally{studyBusy=false;studyInput.disabled=false;studySendButton.disabled=false;studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight}}
+async function studyAsk(){
+ const typed=studyInput.value.trim(),files=pendingAttachments.slice(),selectedImage=imageAttachment,selectedVideo=videoAttachment;
+ if((!typed&&!files.length&&!selectedImage&&!selectedVideo)||studyBusy)return;
+ if(files.some(file=>file.loading)){alert('استنى لحد ما تجهيز الملف يكتمل.');return}
+ const q=typed||(files.length?'راجع الملفات المرفقة واشرح محتواها لأغراض الدراسة.':selectedImage?'اشرح الصورة المرفقة واستخرج النصوص المهمة.':'حلل الفيديو المرفق واشرح محتواه لأغراض الدراسة.');
+ const display=[typed,...files.map(file=>'📎 '+file.name),selectedImage?'📷 '+selectedImage.name:'',selectedVideo?'🎬 '+selectedVideo.name:''].filter(Boolean).join('\n');
+ studyBusy=true;studyInput.value='';studyInput.style.height='45px';studyWelcome.hidden=true;studyMessages.hidden=false;
+ studyHistory.push({role:'user',content:display||q});studyMessage('user',display||q);
+ const b=studyMessage('assistant','');b.textContent='ببحث في Google وبراجع المرفقات...';studySave();
+ pendingAttachments=[];imageAttachment=null;videoAttachment=null;renderAttachmentChips();update();
+ try{
+  const base=WORKER_URL.replace(/\/$/,'');let searchSources=[],searchContext='',searchNote='',attachmentContext='';
+  if(files.length){
+   attachmentContext=files.map(file=>'[محتوى الملف: '+file.name+' | النوع: '+file.ext+']\n'+String(file.content||'').slice(0,10000)).join('\n\n').slice(0,15000);
+  }
+  if(selectedImage){
+   const imageData=await clashCompressImageFile(selectedImage);
+   if(imageData){
+    const photoRes=await fetch(base+'/photo-analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:imageData,question:typed||'اشرح الصورة تعليميًا واستخرج النصوص الظاهرة.'})});
+    const photoData=await photoRes.json().catch(()=>({}));
+    if(!photoRes.ok)throw new Error(photoData.error||'تعذر تحليل الصورة المرفقة.');
+    attachmentContext+='\n\n[نتيجة تحليل الصورة المرفقة]\n'+String(photoData.reply||'');
+   }
+  }
+  if(selectedVideo){
+   const frames=await clashExtractVideoFrames(selectedVideo);
+   const videoRes=await fetch(base+'/video-analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frames,question:typed||'اشرح محتوى الفيديو لأغراض الدراسة.'})});
+   const videoData=await videoRes.json().catch(()=>({}));
+   if(!videoRes.ok)throw new Error(videoData.error||'تعذر تحليل الفيديو.');
+   attachmentContext+='\n\n[نتيجة تحليل الفيديو المرفق]\n'+String(videoData.reply||'');
+  }
+  const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
+  try{
+   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery})});
+   const searchData=await searchResponse.json().catch(()=>({}));
+   if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
+    searchSources=searchData.results.slice(0,6);
+    searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
+   }else searchNote='لم أتمكن من جلب نتائج Google الآن؛ سأوضح أي معلومة غير مؤكدة بدل التخمين.';
+  }catch(searchError){searchNote='تعذر الاتصال ببحث Google الآن؛ قد لا تشمل الإجابة أحدث المعلومات.'}
+  b.textContent=searchSources.length?'لقيت نتائج من البحث، براجع المصادر وبجهز الشرح...':'بجهز الشرح من المعلومات والمرفقات المتاحة...';
+  const modelMessages=studyHistory.slice(-24).map((item,index,all)=>index===all.length-1?{...item,content:q+(attachmentContext?'\n\nاقرأ محتوى المرفقات التالية واستخدمه في الشرح:\n'+attachmentContext:'')}:item);
+  const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,searchContext})});
+  const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر الاتصال بمساعد الدراسة.');
+  const reply=String(data.reply||'لم يصل رد واضح.');b.replaceChildren();renderFormattedText(b,reply+(searchNote?'\n\n'+searchNote:''));
+  if(searchSources.length){
+   const sourceBox=document.createElement('div');sourceBox.className='study-source-list';const title=document.createElement('strong');title.textContent='مصادر البحث'+(searchSources.some(item=>item.engine==='Google')?' · Google':'');sourceBox.append(title);
+   searchSources.forEach(item=>{const a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title+' · '+item.domain+(item.engine==='Google'?' · Google':'');sourceBox.append(a)});b.append(sourceBox);
+  }
+  studyHistory.push({role:'assistant',content:reply+(searchNote?'\n\n'+searchNote:'')});studySave();
+  if(voiceMode){voiceShouldSpeak=true;speakClashReply(reply)}
+ }catch(e){const error='تعذر الرد: '+String(e.message||e).slice(0,250);b.textContent=error;studyHistory.push({role:'assistant',content:error});studySave()}
+ finally{studyBusy=false;studySendButton.disabled=false;update();studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight}
+}
 studyBack.addEventListener('click',closeStudySpace);studyMenuButton.addEventListener('click',()=>toggleStudyDrawer());studyDrawerClose.addEventListener('click',()=>toggleStudyDrawer(false));studyDrawerBackdrop.addEventListener('click',()=>toggleStudyDrawer(false));studyNew.addEventListener('click',()=>{studyNewConversation();toggleStudyDrawer(false)});studySubjects.addEventListener('click',e=>{const b=e.target.closest('[data-subject]');if(b){studyInput.value='ساعدني في مادة '+b.dataset.subject+'. اشرح لي بطريقة مبسطة ومنظمة مع مثال.';studyInput.focus()}});document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{studyInput.value=b.dataset.prompt;studyInput.focus()}));studyRenderList();studyRenderMessages();
 </script>
 <style id="clash-study-isolation">
