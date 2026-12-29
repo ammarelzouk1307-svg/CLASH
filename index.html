@@ -2567,7 +2567,12 @@ function detectBareCodeBlock(value){
  if(!strongSyntax||language==='text'||(lines.length===1&&signals===0)||(lines.length>1&&ratio<0.38)||(lines.length>2&&signals<2))return null;
  return {source,language};
 }
+function sanitizeReplyMarkup(value){
+ const parts=String(value??'').split('```');
+ return parts.map((part,index)=>index%2?part:part.replace(/<br[^>]*>/gi,'').replace(/&lt;br[^&]*&gt;/gi,'').replace(/•/g,'-')).join('```');
+}
 function renderFormattedText(target,text){
+ text=sanitizeReplyMarkup(text);
  const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
  const fmt=v=>{let x=esc(v);x=x.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');return x;};
  const lines=String(text??'').replace(/\r/g,'').split('\n');let out='',p=[],items=[],kind='';
@@ -4104,7 +4109,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   activeRequestController=new AbortController();
   let searchSources=[],searchContext='';
   if(wantsWebSearch){
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text}),signal:activeRequestController.signal});
+   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text,curriculumMode:/(منهج|مناهج|كتاب|الصف|المرحلة|الترم|مقرر|دروس|امتحان|تقييمات|ازهر|أزهر|ثانوي|اعدادي|إعدادي|ابتدائي|بكالوريا|curriculum|textbook|school grade)/i.test(text)}),signal:activeRequestController.signal});
    const searchData=await searchResponse.json().catch(()=>({}));
    if(!searchResponse.ok)throw new Error(searchData.error||'تعذر إكمال البحث على الإنترنت.');
    searchSources=Array.isArray(searchData.results)?searchData.results:[];
@@ -4288,7 +4293,7 @@ async function studyAsk(){
   }
   const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
   try{
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:false})});
+   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:false,curriculumMode:true})});
    const searchData=await searchResponse.json().catch(()=>({}));
    if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
     searchSources=searchData.results.slice(0,6);
