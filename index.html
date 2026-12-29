@@ -990,6 +990,28 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
  .drawer-footer{padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
 }
 
+
+/* Conversations media library and gallery inside the drawer's list area */
+.projects-label{display:none!important}
+.drawer-media-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 13px;color:#f1f1f1}
+.drawer-media-heading strong{font-size:15px;font-weight:650}
+.drawer-media-heading span{font-size:11px;color:#929292}
+.drawer-media-empty{padding:28px 12px;color:#929292;font-size:13px;line-height:1.9;text-align:center}
+.drawer-media-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 2px 12px}
+.drawer-media-image-tile{display:flex;min-width:0;flex-direction:column;gap:5px;padding:5px;border:1px solid #373737;border-radius:12px;background:#262626;color:#eee;text-align:right;cursor:pointer;overflow:hidden}
+.drawer-media-image-tile:hover{border-color:#777;background:#2d2d2d}
+.drawer-media-image-tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#151515}
+.drawer-media-caption{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650}
+.drawer-media-image-tile small{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#929292;font-size:9px}
+.drawer-media-file-list{display:flex;flex-direction:column;gap:7px;padding:0 1px 12px}
+.drawer-media-file-row{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 8px;border:1px solid #353535;border-radius:11px;background:#262626}
+.drawer-media-file-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid #494949;border-radius:9px;background:#333;color:#f2f2f2;font-size:9px;font-weight:800;letter-spacing:.3px}
+.drawer-media-file-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.drawer-media-file-details strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee;font-size:11px;font-weight:650}
+.drawer-media-file-details small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#969696;font-size:9px}
+.drawer-media-open-file{min-height:31px;flex:none;padding:0 10px;border:1px solid #555;border-radius:8px;background:#343434;color:#f3f3f3;font-size:10px;cursor:pointer}
+.drawer-media-open-file:hover{background:#444;border-color:#777}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -1017,7 +1039,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
   <button class="drawer-shortcut" id="drawerExploreButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2" transform="rotate(45 17.5 6.5)"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg><span>استكشاف</span></button>
  </nav>
  <div class="drawer-divider"></div>
- <div class="drawer-section-head"><div class="drawer-section-label projects-label">مثبت</div><button class="new-project-button drawer-pin-add" id="newProjectButton" type="button" aria-label="مشروع جديد" title="مشروع جديد"><span class="new-project-plus">＋</span></button></div>
+ <div class="drawer-section-head"><div class="drawer-section-label projects-label" aria-hidden="true"></div><button class="new-project-button drawer-pin-add" id="newProjectButton" type="button" aria-label="مشروع جديد" title="مشروع جديد"><span class="new-project-plus">＋</span></button></div>
  <div class="project-list" id="projectList"><div class="project-list-empty">مشروعاتك هتظهر هنا.</div></div>
  <button class="exit-project-button" id="exitProjectButton" type="button" hidden>العودة إلى الدردشات</button>
  <div class="drawer-section-label drawer-chats-label" id="chatListHeading">الدردشات</div>
@@ -1222,6 +1244,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOv
 let history=[],busy=false,pendingAttachments=[],currentPreview=null,chats=[],currentChatId=null;
 let voiceMode=false,voiceRecognition=null,voiceBargeRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceCurrentSpokenText='',voiceBargeDraft='',voiceAudioPlayer=null,voiceAudioUrl=null,voicePlaybackContext=null,voicePlaybackSource=null,voicePlaybackActive=false,voiceTtsController=null,voiceBrowserFallback=false,voiceRestartTimer=null,voiceBargeRestartTimer=null,voiceSentenceTimer=null;
 let editingChatId=null,pendingDeleteChatId=null,actionChatId=null,titleResolvedForCurrent=false,titleRequestInFlight=false,drawerFilter='all';
+let drawerMediaCache={images:null,files:null},drawerMediaLoading={images:false,files:false},drawerMediaTokens={images:0,files:0};
 let resumeScrollTimer=null;
 const CHAT_STORAGE_KEY='clash_saved_conversations_v1',CURRENT_CHAT_KEY='clash_current_conversation_v1',ARTIFACTS_STORAGE_KEY='clash_artifacts_by_chat_v1';
 const PROJECTS_STORAGE_KEY='clash_projects_v1',CURRENT_PROJECT_KEY='clash_current_project_v1',WORKSPACE_FILES_KEY='clash_workspace_files_v1',LAST_LOCATION_KEY='clash_last_location_v1';
@@ -1609,9 +1632,185 @@ function refreshScrollBottomButton(){
  const distance=conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop;
  document.body.classList.toggle('show-scroll-bottom',conversation.children.length>0&&distance>42);
 }
+
+const DRAWER_IMAGE_SELECTOR='img.clash-image-art,img.clash-logo-visual-image,img.photo-bubble-image';
+function drawerMediaEmpty(message){
+ const empty=document.createElement('div');empty.className='drawer-media-empty';empty.textContent=message;return empty;
+}
+function drawerAddMediaHeading(mode,count){
+ const heading=document.createElement('div');heading.className='drawer-media-heading';
+ const title=document.createElement('strong');title.textContent=mode==='images'?'كل الصور':'كل الملفات';
+ const amount=document.createElement('span');amount.textContent=String(count)+' '+(mode==='images'?'صورة':'ملف');
+ heading.append(title,amount);return heading;
+}
+function drawerRenderImageItems(items){
+ chatList.replaceChildren(drawerAddMediaHeading('images',items.length));
+ if(!items.length){chatList.append(drawerMediaEmpty('لسه مفيش صور محفوظة في المحادثات.'));return}
+ const grid=document.createElement('div');grid.className='drawer-media-image-grid';
+ items.forEach(item=>{
+  const tile=document.createElement('button');tile.type='button';tile.className='drawer-media-image-tile';
+  const image=document.createElement('img');image.src=item.src;image.alt=item.title||'صورة من محادثة';image.loading='lazy';image.decoding='async';
+  const caption=document.createElement('span');caption.className='drawer-media-caption';caption.textContent=item.title||'صورة';
+  const source=document.createElement('small');source.textContent=item.chatTitle||'محادثة محفوظة';
+  tile.append(image,caption,source);
+  tile.addEventListener('click',()=>drawerOpenMediaConversation(item,'image'));
+  grid.append(tile);
+ });
+ chatList.append(grid);
+}
+function drawerRenderFileItems(items){
+ chatList.replaceChildren(drawerAddMediaHeading('files',items.length));
+ if(!items.length){chatList.append(drawerMediaEmpty('لسه مفيش ملفات محفوظة في المحادثات.'));return}
+ const list=document.createElement('div');list.className='drawer-media-file-list';
+ items.forEach(item=>{
+  const row=document.createElement('article');row.className='drawer-media-file-row';
+  const ext=String(item.type||'file').replace(/[^a-z0-9]/gi,'').slice(0,5).toUpperCase()||'FILE';
+  const icon=document.createElement('span');icon.className='drawer-media-file-icon';icon.textContent=ext;
+  const details=document.createElement('div');details.className='drawer-media-file-details';
+  const name=document.createElement('strong');name.textContent=item.name||'ملف بدون اسم';name.title=item.name||'';
+  const meta=document.createElement('small');meta.textContent=(item.kind==='artifact'?'أنشأه CLASH':'ملف مرفق')+' · '+(item.chatTitle||'محادثة محفوظة');
+  details.append(name,meta);
+  const open=document.createElement('button');open.type='button';open.className='drawer-media-open-file';open.textContent='فتح';open.addEventListener('click',()=>drawerOpenMediaConversation(item,'file'));
+  row.append(icon,details,open);list.append(row);
+ });
+ chatList.append(list);
+}
+function drawerRenderMediaItems(mode,items){
+ if(mode==='images')drawerRenderImageItems(items);else drawerRenderFileItems(items);
+}
+async function drawerCollectImages(){
+ const output=[],seen=new Set(),ordered=chats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ for(const chat of ordered){
+  if(!chat||typeof chat.html!=='string'||!chat.html)continue;
+  let doc;
+  try{doc=new DOMParser().parseFromString(chat.html,'text/html')}catch(error){continue}
+  const nodes=[...doc.querySelectorAll(DRAWER_IMAGE_SELECTOR)];
+  nodes.forEach((image,index)=>{
+   const src=String(image.getAttribute('src')||'').trim();
+   if(!/^data:image\/|^https?:\/\//i.test(src))return;
+   const key=chat.id+'|'+src;
+   if(seen.has(key))return;seen.add(key);
+   const card=image.closest('.clash-image-card'),artifact=image.closest('.clash-artifact-card');
+   const title=card?.querySelector('.clash-image-head strong')?.textContent?.trim()
+    ||artifact?.querySelector('.clash-artifact-name')?.textContent?.trim()
+    ||(image.classList.contains('photo-bubble-image')?'صورة مرفقة':'شعار مصمم');
+   output.push({
+    chatId:chat.id,chatTitle:chat.title||'محادثة جديدة',src,title,
+    imageIndex:index,updatedAt:chat.updatedAt||0,
+    imageClass:image.classList.contains('clash-image-art')?'clash-image-art':image.classList.contains('clash-logo-visual-image')?'clash-logo-visual-image':'photo-bubble-image'
+   });
+  });
+ }
+ return output;
+}
+async function drawerCollectFiles(){
+ const output=[],seen=new Set(),ordered=chats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const localStore=clashLoadArtifactStore();
+ const archivedItems=await Promise.all(ordered.map(chat=>clashArchiveRead('artifacts',chat.id).catch(()=>null)));
+ const add=(item)=>{
+  const key=String(item.chatId||'')+'|'+String(item.id||item.name||'')+'|'+String(item.kind||'');
+  if(seen.has(key))return;seen.add(key);output.push(item);
+ };
+ for(let index=0;index<ordered.length;index++){
+  const chat=ordered[index];if(!chat)continue;
+  const merged=new Map();
+  const local=Array.isArray(localStore[chat.id])?localStore[chat.id]:[];
+  const archived=Array.isArray(archivedItems[index])?archivedItems[index]:[];
+  archived.forEach(item=>{if(item&&item.id)merged.set(item.id,item)});
+  local.forEach(item=>{if(item&&item.id){const old=merged.get(item.id);if(!old||(item.updatedAt||0)>=(old.updatedAt||0))merged.set(item.id,item)}});
+  let doc=null;
+  if(typeof chat.html==='string'&&chat.html){
+   try{doc=new DOMParser().parseFromString(chat.html,'text/html')}catch(error){}
+  }
+  const htmlCards=doc?[...doc.querySelectorAll('.clash-artifact-card[data-clash-artifact-id]')]:[];
+  const htmlById=new Map();
+  htmlCards.forEach(card=>{
+   const id=String(card.dataset.clashArtifactId||'');if(!id)return;
+   const button=card.querySelector('[data-clash-artifact-download]');
+   const title=card.querySelector('.clash-artifact-name')?.textContent?.trim()
+    ||card.querySelector('.clash-artifact-title-input')?.getAttribute('value')
+    ||button?.dataset.artifactName||'ملف';
+   htmlById.set(id,{id,type:String(button?.dataset.artifactType||'file'),name:title,content:card.querySelector('.clash-artifact-editor')?.textContent||card.querySelector('.clash-artifact-source')?.textContent||''});
+  });
+  for(const [id,item] of merged){
+   const fallback=htmlById.get(id)||{};
+   add({
+    id,chatId:chat.id,chatTitle:chat.title||'محادثة جديدة',
+    name:String(item.name||fallback.name||'ملف'),type:String(item.type||fallback.type||'file'),
+    kind:'artifact',updatedAt:item.updatedAt||chat.updatedAt||0
+   });
+  }
+  htmlById.forEach((item,id)=>{
+   if(merged.has(id))return;
+   add({id,chatId:chat.id,chatTitle:chat.title||'محادثة جديدة',name:item.name||'ملف',type:item.type||'file',kind:'artifact',updatedAt:chat.updatedAt||0});
+  });
+  const historyItems=Array.isArray(chat.history)?chat.history:[];
+  historyItems.forEach(message=>{
+   const content=String(message?.content||'');
+   const patterns=[
+    /\[بداية محتوى الملف المرفق:\s*([^\]|]+?)\s*\|\s*النوع:\s*([a-z0-9]+)\b/gi,
+    /\[الملف المرفق:\s*([^؛\]\n]+?)(?:؛|\])/gi
+   ];
+   let match;
+   while((match=patterns[0].exec(content))!==null){
+    add({id:'attachment-'+chat.id+'-'+match.index,chatId:chat.id,chatTitle:chat.title||'محادثة جديدة',name:match[1].trim(),type:match[2].toLowerCase(),kind:'attachment',updatedAt:chat.updatedAt||0});
+   }
+   while((match=patterns[1].exec(content))!==null){
+    const name=String(match[1]||'').trim();if(!name)continue;
+    const ext=(name.split('.').pop()||'file').toLowerCase();
+    add({id:'attachment-'+chat.id+'-'+match.index,chatId:chat.id,chatTitle:chat.title||'محادثة جديدة',name,type:ext,kind:'attachment',updatedAt:chat.updatedAt||0});
+   }
+  });
+ }
+ return output.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+}
+async function drawerOpenMediaConversation(item,kind){
+ if(!item?.chatId)return;
+ if(history.length)persistCurrentConversation();
+ if(kind==='file'&&item.kind==='artifact')await clashLoadArchivedArtifacts(item.chatId);
+ openSavedConversation(item.chatId);
+ setTimeout(()=>{
+  if(kind==='image'){
+   const nodes=[...conversation.querySelectorAll(DRAWER_IMAGE_SELECTOR)];
+   const target=nodes[item.imageIndex];
+   if(target){target.scrollIntoView({behavior:'smooth',block:'center'});if(target.classList.contains('clash-image-art'))setTimeout(()=>target.click(),180)}
+   return;
+  }
+  if(item.kind==='artifact'&&item.id){
+   const cards=[...conversation.querySelectorAll('.clash-artifact-card[data-clash-artifact-id]')];
+   const target=cards.find(card=>card.dataset.clashArtifactId===String(item.id));
+   if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.animate([{outline:'2px solid #ffd400'},{outline:'0 solid transparent'}],{duration:1500})}
+  }else{
+   const bubbles=[...conversation.querySelectorAll('.line.user .bubble')];
+   const target=bubbles.find(bubble=>bubble.textContent.includes(item.name));
+   target?.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+ },360);
+}
+function renderDrawerMediaView(mode){
+ if(drawerMediaCache[mode]){drawerRenderMediaItems(mode,drawerMediaCache[mode]);return}
+ chatList.replaceChildren(drawerMediaEmpty(mode==='images'?'جاري جمع الصور من المحادثات...':'جاري جمع الملفات من المحادثات...'));
+ if(drawerMediaLoading[mode])return;
+ drawerMediaLoading[mode]=true;
+ const token=++drawerMediaTokens[mode];
+ const collect=mode==='images'?drawerCollectImages():drawerCollectFiles();
+ collect.then(items=>{
+  if(token!==drawerMediaTokens[mode])return;
+  drawerMediaCache[mode]=items;drawerMediaLoading[mode]=false;
+  if(drawerFilter===mode&&chatDrawer.classList.contains('open'))drawerRenderMediaItems(mode,items);
+ }).catch(error=>{
+  if(token!==drawerMediaTokens[mode])return;
+  drawerMediaLoading[mode]=false;
+  if(drawerFilter===mode&&chatDrawer.classList.contains('open')){
+   chatList.replaceChildren(drawerMediaEmpty('تعذر تحميل المحتوى المحفوظ. افتح المكتبة مرة أخرى للمحاولة.'));
+  }
+ });
+}
+
 function renderChatList(){
  renderProjectsList();newChatButton.disabled=busy;newProjectChatButton.disabled=busy;exitProjectButton.disabled=busy;
  chatList.replaceChildren();
+ if(drawerFilter==='images'||drawerFilter==='files'){renderDrawerMediaView(drawerFilter);return;}
  let visibleChats=chats.filter(chat=>currentProjectId?chat.projectId===currentProjectId:!chat.projectId);
  const searchTerm=String(drawerSearchInput?.value||'').trim().toLocaleLowerCase('ar');
  visibleChats=visibleChats.filter(chat=>{
@@ -1940,7 +2139,11 @@ async function initializeChatManager(){
 menuButton.addEventListener('click',()=>chatDrawer.classList.contains('open')?closeChatDrawer():openChatDrawer());
 
 function setDrawerFilter(filter){
+ if(history.length)persistCurrentConversation();
  drawerFilter=filter;
+ if(filter==='images'||filter==='files'){
+  drawerMediaCache[filter]=null;drawerMediaLoading[filter]=false;drawerMediaTokens[filter]++;
+ }
  [drawerPhotosButton,drawerLibraryButton].forEach(button=>button.classList.toggle('active',(filter==='images'&&button===drawerPhotosButton)||(filter==='files'&&button===drawerLibraryButton)));
  if(drawerSearchInput)drawerSearchInput.value='';
  renderChatList();
@@ -1948,7 +2151,7 @@ function setDrawerFilter(filter){
 drawerSearchToggle.addEventListener('click',()=>{
  const opening=drawerSearchWrap.hidden;
  drawerSearchWrap.hidden=!opening;
- if(opening){drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');setTimeout(()=>drawerSearchInput.focus(),30)}
+ if(opening){drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');renderChatList();setTimeout(()=>drawerSearchInput.focus(),30)}
  else{drawerSearchInput.value='';renderChatList()}
 });
 drawerSearchInput.addEventListener('input',()=>{drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');renderChatList()});
