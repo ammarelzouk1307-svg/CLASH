@@ -863,6 +863,107 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 .clash-artifact-ai-edit label{font-size:12px;color:#ddd}
 .clash-artifact-ai-edit-input{width:100%;min-height:72px;padding:10px;border:1px solid #414141;border-radius:9px;background:#090909;color:#f5f5f5;font:14px/1.6 Inter,"Segoe UI",Arial,sans-serif;resize:vertical}
 .clash-artifact-ai-edit-button{justify-self:start;background:#e8e8e8;border-color:#eee;color:#111}
+
+/* Reference-matched mobile navigation drawer */
+.chat-drawer{
+ width:min(568px,80vw);max-width:calc(100vw - 1px);height:100dvh;min-height:100dvh;
+ padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));gap:0;overflow:hidden;
+ direction:rtl;background:#202020;border-left:1px solid #303030;box-shadow:-14px 0 42px #0009;
+}
+.drawer-header{
+ flex:0 0 82px;min-height:82px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+ gap:14px;padding:calc(13px + env(safe-area-inset-top,0px)) 25px 8px;border:0;background:#202020;
+}
+.drawer-brand{display:flex;align-items:center;min-width:0}
+.drawer-brand strong{font-size:25px;font-weight:650;letter-spacing:-.8px;color:#f7f7f7}
+.drawer-search-toggle{
+ width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid #454545;border-radius:50%;
+ background:#292929;color:#f4f4f4;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;
+}
+.drawer-search-toggle:hover{background:#333;border-color:#666;transform:scale(1.03)}
+.drawer-search-toggle svg,.drawer-search-wrap svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.drawer-search-wrap{
+ display:flex;align-items:center;gap:11px;margin:5px 24px 9px;padding:0 13px;height:45px;flex:none;
+ border:1px solid #414141;border-radius:14px;background:#292929;color:#cfcfcf;
+}
+.drawer-search-wrap[hidden]{display:none!important}
+.drawer-search-wrap svg{width:19px;height:19px;flex:none}
+.drawer-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:14px "Segoe UI",Arial,sans-serif;text-align:right}
+.drawer-search-wrap input::placeholder{color:#8b8b8b}
+.drawer-shortcuts{display:flex;flex-direction:column;flex:none;padding:12px 0 8px;gap:0}
+.drawer-shortcut{
+ min-height:52px;width:100%;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:17px;
+ padding:5px 27px;border:0;border-radius:0;background:transparent;color:#f0f0f0;text-align:right;
+ font:400 18px/1.35 "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .16s,color .16s;
+}
+.drawer-shortcut:hover,.drawer-shortcut:focus-visible{background:#ffffff0b;color:#fff;outline:none}
+.drawer-shortcut:active{background:#ffffff12}
+.drawer-shortcut svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
+.drawer-divider{height:1px;flex:none;margin:12px 25px 13px;background:#343434}
+.drawer-section-head{display:flex;flex:none;align-items:center;justify-content:space-between;padding:0 25px 8px}
+.drawer-section-label{padding:0;color:#a9a9a9;font-size:15px;font-weight:500;letter-spacing:0}
+.drawer-pin-add{width:34px;height:34px;min-height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none}
+.drawer-pin-add:hover{background:#ffffff10;transform:none}
+.drawer-pin-add .new-project-plus{width:30px;height:30px;border:1px solid #505050;border-radius:50%;background:#292929;color:#f2f2f2;font-size:22px}
+.project-list{
+ display:flex;flex:none;flex-direction:column;gap:0;max-height:116px;overflow:auto;padding:0 19px 6px;
+ scrollbar-width:thin;scrollbar-color:#4a4a4a transparent;
+}
+.project-list-empty{padding:7px 9px;border:0;border-radius:0;background:transparent;color:#777;font-size:12px;text-align:right}
+.project-entry{min-height:42px;gap:10px;padding:3px 9px;border:0;border-radius:9px;background:transparent;color:#e3e3e3}
+.project-entry:hover,.project-entry.active{border:0;background:#ffffff0d}
+.project-entry-icon{width:27px;height:27px;border-radius:7px;background:#303030;color:#eee}
+.project-entry-name{font-size:14px}
+.chat-drawer>.exit-project-button:not([hidden]){
+ flex:none;min-height:37px;margin:0 25px 8px;padding:0 10px;border:1px solid #393939;border-radius:10px;background:#292929;color:#ddd;font-size:12px;text-align:center;
+}
+.chat-drawer>.drawer-chats-label{flex:none;margin:7px 25px 8px;padding:0;color:#a9a9a9;font-size:15px}
+.chat-drawer>.chat-list{
+ display:flex!important;flex:1 1 0!important;width:100%;min-width:0;min-height:70px!important;height:0;max-height:none!important;
+ flex-direction:column;gap:5px;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+ padding:0 20px 12px;scrollbar-width:thin;scrollbar-color:#4a4a4a transparent;
+}
+.chat-list-empty{padding:24px 12px;border:0;border-radius:0;background:transparent;color:#858585;font-size:13px;text-align:right}
+.chat-entry{display:flex;flex-direction:column;gap:2px;padding:0;border:0;border-radius:8px;background:transparent;box-shadow:none}
+.chat-entry:hover,.chat-entry.active{border:0;background:#ffffff0a}
+.chat-item{gap:3px}
+.chat-open{min-height:48px;gap:13px;padding:7px 9px;border-radius:8px;color:#ededed;text-align:right}
+.chat-open:hover{background:#ffffff08}
+.chat-open svg{width:21px;height:21px;stroke:#f0f0f0;stroke-width:1.8}
+.chat-open span{font-size:16px;font-weight:400}
+.chat-rename,.chat-delete{width:30px;height:30px}
+.chat-quick-actions{padding:0 7px 5px}
+.drawer-footer{
+ position:relative;z-index:2;flex:none;min-height:78px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+ gap:12px;padding:12px 25px 5px;border:0;background:#202020;
+}
+.drawer-profile-avatar{
+ width:52px;height:52px;flex:none;display:grid;place-items:center;border:1px solid #4a4a4a;border-radius:50%;
+ background:radial-gradient(circle,#23bba5 0 43%,#303030 45% 100%);color:#06231e;font-size:15px;font-weight:600;
+ box-shadow:0 0 0 5px #ffffff08;
+}
+.drawer-footer .new-chat-button{
+ width:auto;min-width:140px;min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;
+ padding:0 24px;border:0;border-radius:999px;background:#ffd400;color:#171717;font-size:17px;font-weight:600;
+ box-shadow:none;transform:none;
+}
+.drawer-footer .new-chat-button:hover{background:#ffdf32;border:0;transform:translateY(-1px)}
+.drawer-footer .new-chat-button svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.drawer-footer .new-chat-button[hidden]{display:none!important}
+.chat-drawer .new-project-chat-button{background:#ffd400;color:#171717}
+.chat-drawer .new-project-chat-button:hover{background:#ffdf32;color:#171717}
+.drawer-close[hidden]{display:none!important}
+@media(max-width:600px){
+ .chat-drawer{width:80vw;min-width:270px;padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
+ .drawer-header{flex-basis:78px;min-height:78px;padding-left:22px;padding-right:22px}
+ .drawer-brand strong{font-size:23px}
+ .drawer-shortcut{min-height:51px;padding-left:24px;padding-right:24px;font-size:17px}
+ .drawer-divider{margin:10px 22px 11px}
+ .drawer-section-head{padding-left:22px;padding-right:22px}
+ .chat-drawer>.drawer-chats-label{margin-left:22px;margin-right:22px}
+ .drawer-footer{padding-left:22px;padding-right:22px}
+}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -874,17 +975,32 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 <div class="app" id="app">
 <button class="menu-trigger" id="menuButton" type="button" aria-label="فتح قائمة المحادثات" aria-expanded="false" title="المحادثات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
-<aside class="chat-drawer" id="chatDrawer" aria-hidden="true" aria-label="قائمة المحادثات">
- <div class="drawer-header"><div class="drawer-brand"><span class="drawer-brand-mark" aria-hidden="true">C</span><div class="drawer-brand-copy"><strong>CLASH</strong><span>مساحة محادثاتك</span></div></div><button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة" title="إغلاق القائمة">×</button></div>
- <button class="new-chat-button" id="newChatButton" type="button" aria-label="بدء محادثة جديدة" title="محادثة جديدة"><span class="new-chat-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 3.75h9.2L22 9.6v7.1"/><path d="M16.2 3.75V9.6H22"/><path d="M7 3.75v20.5h7.5"/><path d="M10.5 13h7M10.5 16.5h4"/><path d="m15 21.5 7.1-7.1 2.4 2.4-7.1 7.1-3.2.8z"/></svg></span><span class="new-chat-copy"><strong>محادثة جديدة</strong><small>ابدأ حوارًا جديدًا</small></span></button>
- <button class="new-project-button" id="newProjectButton" type="button"><span class="new-project-plus">＋</span><span><strong>مشروع جديد</strong><small>ابدأ مساحة عمل باسم تختاره</small></span></button>
- <button class="new-chat-button project-new-chat-button" id="newProjectChatButton" type="button" hidden><span class="new-chat-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 4h14v20H7z"/><path d="M11 9h6M11 13h6M11 17h4"/></svg></span><span class="new-chat-copy"><strong>محادثة داخل المشروع</strong><small>تابع العمل في مساحة المشروع</small></span></button>
- <button class="exit-project-button" id="exitProjectButton" type="button" hidden>←　العودة للمحادثات العادية</button>
- <div class="drawer-section-label projects-label">مشاريعك</div>
- <div class="project-list" id="projectList"><div class="project-list-empty">مشاريعك الجديدة هتظهر هنا.</div></div>
- <div class="drawer-section-label" id="chatListHeading">جميع المحادثات</div>
+<aside class="chat-drawer" id="chatDrawer" aria-hidden="true" aria-label="قائمة CLASH">
+ <header class="drawer-header">
+  <div class="drawer-brand"><strong>CLASH</strong></div>
+  <button class="drawer-search-toggle" id="drawerSearchToggle" type="button" aria-label="بحث في المحادثات" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button>
+  <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة" hidden>×</button>
+ </header>
+ <div class="drawer-search-wrap" id="drawerSearchWrap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="drawerSearchInput" type="search" placeholder="ابحث في محادثاتك..." autocomplete="off" aria-label="ابحث في المحادثات"></div>
+ <nav class="drawer-shortcuts" aria-label="اختصارات CLASH">
+  <button class="drawer-shortcut" id="drawerPhotosButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="15" height="15" rx="2.5"/><path d="m4 15 4.2-4.2a2 2 0 0 1 2.8 0L17 17"/><circle cx="14.5" cy="9.5" r="1.3"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg><span>الصور</span></button>
+  <button class="drawer-shortcut" id="drawerLibraryButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M9 3v17M15 3v17"/></svg><span>المكتبة</span></button>
+  <button class="drawer-shortcut settings-shortcut" id="settingsOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg><span>تخصيص</span></button>
+  <button class="drawer-shortcut" id="drawerProjectsButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 10h18"/></svg><span>المشروعات</span></button>
+  <button class="drawer-shortcut" id="drawerWorkspaceButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M2 21h20"/></svg><span>مساحة العمل</span></button>
+  <button class="drawer-shortcut" id="drawerExploreButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2" transform="rotate(45 17.5 6.5)"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg><span>استكشاف</span></button>
+ </nav>
+ <div class="drawer-divider"></div>
+ <div class="drawer-section-head"><div class="drawer-section-label projects-label">مثبت</div><button class="new-project-button drawer-pin-add" id="newProjectButton" type="button" aria-label="مشروع جديد" title="مشروع جديد"><span class="new-project-plus">＋</span></button></div>
+ <div class="project-list" id="projectList"><div class="project-list-empty">مشروعاتك هتظهر هنا.</div></div>
+ <button class="exit-project-button" id="exitProjectButton" type="button" hidden>العودة إلى الدردشات</button>
+ <div class="drawer-section-label drawer-chats-label" id="chatListHeading">الدردشات</div>
  <div class="chat-list" id="chatList" role="region" aria-label="قائمة المحادثات القابلة للتمرير" tabindex="0"><div class="chat-list-empty">محادثاتك هتظهر هنا بعد أول رسالة.</div></div>
- <div class="drawer-footer"><button class="settings-open" id="settingsOpen" type="button"><span class="settings-open-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.2.9-1.2 2.1-1.4-.5a7.9 7.9 0 0 1-1.5.9l-.2 1.5h-2.5l-.3-1.5a7.9 7.9 0 0 1-1.6-.9l-1.3.5-1.3-2.1 1.2-.9a7.4 7.4 0 0 1 0-1.8l-1.2-.9 1.3-2.1 1.3.5a7.9 7.9 0 0 1 1.6-.9l.3-1.5h2.5l.2 1.5a7.9 7.9 0 0 1 1.5.9l1.4-.5 1.2 2.1-1.2.9a7.4 7.4 0 0 1 0 1.8Z" transform="translate(-2 -1) scale(1.1)"/></svg></span><span class="settings-open-copy"><strong>الإعدادات</strong><small>خصص صوت وتجربة CLASH</small></span><span class="settings-open-arrow" aria-hidden="true">‹</span></button><span>تُحفظ المحادثات على هذا الجهاز فقط</span></div>
+ <footer class="drawer-footer">
+  <div class="drawer-profile-avatar" aria-label="الملف الشخصي">AM</div>
+  <button class="new-chat-button" id="newChatButton" type="button" aria-label="بدء دردشة جديدة" title="دردشة جديدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 6.5 4-4a2.1 2.1 0 0 1 3 3l-4 4"/><path d="m12 8 4 4"/><path d="m3 21 4.8-1 11-11-3.8-3.8-11 11z"/><path d="M3 21h18"/></svg><span>الدردشة</span></button>
+  <button class="new-chat-button project-new-chat-button" id="newProjectChatButton" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>الدردشة</span></button>
+ </footer>
 </aside>
 <aside class="workspace-panel" id="workspacePanel" aria-label="مساحة كتابة الكود ومعاينته">
  <header class="workspace-head">
@@ -1022,6 +1138,7 @@ let clashCurrentPdfPreview=null,clashCurrentPdfPreviewUrl='';
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),newProjectChatButton=document.getElementById('newProjectChatButton'),exitProjectButton=document.getElementById('exitProjectButton'),chatList=document.getElementById('chatList'),chatListHeading=document.getElementById('chatListHeading'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
+const drawerSearchToggle=document.getElementById('drawerSearchToggle'),drawerSearchWrap=document.getElementById('drawerSearchWrap'),drawerSearchInput=document.getElementById('drawerSearchInput'),drawerPhotosButton=document.getElementById('drawerPhotosButton'),drawerLibraryButton=document.getElementById('drawerLibraryButton'),drawerProjectsButton=document.getElementById('drawerProjectsButton'),drawerWorkspaceButton=document.getElementById('drawerWorkspaceButton'),drawerExploreButton=document.getElementById('drawerExploreButton');
 const scrollBottomButton=document.getElementById('scrollBottomButton');document.body.appendChild(scrollBottomButton);
 const workspacePanel=document.getElementById('workspacePanel'),workspaceEditor=document.getElementById('workspaceEditor'),workspaceCodeTab=document.getElementById('workspaceCodeTab'),workspacePreviewTab=document.getElementById('workspacePreviewTab'),workspaceCodeView=document.getElementById('workspaceCodeView'),workspacePreviewView=document.getElementById('workspacePreviewView'),workspacePreviewFrame=document.getElementById('workspacePreviewFrame'),workspacePreviewNote=document.getElementById('workspacePreviewNote'),workspaceLanguageLabel=document.getElementById('workspaceLanguage'),workspaceFileName=document.getElementById('workspaceFileName'),workspaceSaveState=document.getElementById('workspaceSaveState'),workspaceProjectLabel=document.getElementById('workspaceProjectLabel'),workspaceClearButton=document.getElementById('workspaceClearButton'),workspaceRefreshButton=document.getElementById('workspaceRefreshButton'),workspacePanelClose=document.getElementById('workspacePanelClose'),workspaceMobileButton=document.getElementById('workspaceMobileButton'),workspaceMobileMenu=document.getElementById('workspaceMobileMenu'),workspaceMobileCancel=document.getElementById('workspaceMobileCancel');
 const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
@@ -1078,7 +1195,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOv
 
 let history=[],busy=false,pendingAttachments=[],currentPreview=null,chats=[],currentChatId=null;
 let voiceMode=false,voiceRecognition=null,voiceBargeRecognition=null,voiceShouldSpeak=false,activeRequestController=null,voiceMeterTimer=null,voiceMicStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceAudioFrame=0,voiceBargeStream=null,voiceBargeContext=null,voiceBargeAnalyser=null,voiceBargeFrame=0,voiceBargeTriggered=false,voiceCurrentSpokenText='',voiceBargeDraft='',voiceAudioPlayer=null,voiceAudioUrl=null,voicePlaybackContext=null,voicePlaybackSource=null,voicePlaybackActive=false,voiceTtsController=null,voiceBrowserFallback=false,voiceRestartTimer=null,voiceBargeRestartTimer=null,voiceSentenceTimer=null;
-let editingChatId=null,pendingDeleteChatId=null,actionChatId=null,titleResolvedForCurrent=false,titleRequestInFlight=false;
+let editingChatId=null,pendingDeleteChatId=null,actionChatId=null,titleResolvedForCurrent=false,titleRequestInFlight=false,drawerFilter='all';
 let resumeScrollTimer=null;
 const CHAT_STORAGE_KEY='clash_saved_conversations_v1',CURRENT_CHAT_KEY='clash_current_conversation_v1',ARTIFACTS_STORAGE_KEY='clash_artifacts_by_chat_v1';
 const PROJECTS_STORAGE_KEY='clash_projects_v1',CURRENT_PROJECT_KEY='clash_current_project_v1',WORKSPACE_FILES_KEY='clash_workspace_files_v1',LAST_LOCATION_KEY='clash_last_location_v1';
@@ -1469,9 +1586,20 @@ function refreshScrollBottomButton(){
 function renderChatList(){
  renderProjectsList();newChatButton.disabled=busy;newProjectChatButton.disabled=busy;exitProjectButton.disabled=busy;
  chatList.replaceChildren();
- const visibleChats=chats.filter(chat=>currentProjectId?chat.projectId===currentProjectId:!chat.projectId);
+ let visibleChats=chats.filter(chat=>currentProjectId?chat.projectId===currentProjectId:!chat.projectId);
+ const searchTerm=String(drawerSearchInput?.value||'').trim().toLocaleLowerCase('ar');
+ visibleChats=visibleChats.filter(chat=>{
+  const historyText=Array.isArray(chat.history)?chat.history.map(item=>String(item?.content||item?.text||'')).join(' '):'';
+  const searchable=(String(chat.title||'')+' '+String(chat.html||'')+' '+historyText);
+  const lower=searchable.toLocaleLowerCase('ar');
+  if(drawerFilter==='images'&&!/(<img|photo-bubble-image|clash-image-art|data:image|صورة|image)/i.test(searchable))return false;
+  if(drawerFilter==='files'&&!/(clash-artifact|clash_file|attachment-chip|\.pdf|\.docx|\.xlsx|\.pptx|\.svg|مرفق|ملف)/i.test(searchable))return false;
+  if(searchTerm&&!lower.includes(searchTerm))return false;
+  return true;
+ });
+ chatListHeading.textContent=drawerFilter==='images'?'الصور':drawerFilter==='files'?'المكتبة':searchTerm?'نتائج البحث':(currentProjectId?'محادثات المشروع':'الدردشات');
  if(!visibleChats.length){
-  const empty=document.createElement('div');empty.className='chat-list-empty';empty.textContent=currentProjectId?'محادثات هذا المشروع هتظهر هنا بعد أول رسالة.':'محادثاتك العادية هتظهر هنا بعد أول رسالة.';chatList.append(empty);return;
+  const empty=document.createElement('div');empty.className='chat-list-empty';empty.textContent=drawerFilter==='images'?'لا توجد محادثات تحتوي على صور حتى الآن.':drawerFilter==='files'?'لا توجد ملفات محفوظة في المحادثات بعد.':drawerSearchInput?.value.trim()?'لا توجد نتائج مطابقة للبحث.':currentProjectId?'محادثات هذا المشروع هتظهر هنا بعد أول رسالة.':'محادثاتك هتظهر هنا بعد أول رسالة.';chatList.append(empty);return;
  }
  visibleChats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(chat=>{
   const entry=document.createElement('div');
@@ -1784,6 +1912,41 @@ async function initializeChatManager(){
  restoreConversationScrollPosition(currentChatId,selected?(lastLocation&&lastLocation.chatId===selected.id&&Number.isFinite(Number(lastLocation.scrollTop))?Number(lastLocation.scrollTop):selected.scrollTop):null);
 }
 menuButton.addEventListener('click',()=>chatDrawer.classList.contains('open')?closeChatDrawer():openChatDrawer());
+
+function setDrawerFilter(filter){
+ drawerFilter=filter;
+ [drawerPhotosButton,drawerLibraryButton].forEach(button=>button.classList.toggle('active',(filter==='images'&&button===drawerPhotosButton)||(filter==='files'&&button===drawerLibraryButton)));
+ if(drawerSearchInput)drawerSearchInput.value='';
+ renderChatList();
+}
+drawerSearchToggle.addEventListener('click',()=>{
+ const opening=drawerSearchWrap.hidden;
+ drawerSearchWrap.hidden=!opening;
+ if(opening){drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');setTimeout(()=>drawerSearchInput.focus(),30)}
+ else{drawerSearchInput.value='';renderChatList()}
+});
+drawerSearchInput.addEventListener('input',()=>{drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');renderChatList()});
+drawerPhotosButton.addEventListener('click',()=>setDrawerFilter(drawerFilter==='images'?'all':'images'));
+drawerLibraryButton.addEventListener('click',()=>setDrawerFilter(drawerFilter==='files'?'all':'files'));
+drawerProjectsButton.addEventListener('click',()=>{
+ if(projects.length){projectList.scrollIntoView({behavior:'smooth',block:'nearest'});newProjectButton.focus({preventScroll:true})}
+ else openProjectCreate();
+});
+drawerWorkspaceButton.addEventListener('click',()=>{
+ closeChatDrawer();
+ if(projects.some(project=>project.id===currentProjectId))showWorkspaceChooser('code');
+ else openProjectCreate();
+});
+drawerExploreButton.addEventListener('click',()=>{
+ startRegularConversation();
+ setTimeout(()=>{writing.focus();writing.placeholder='اكتب موضوعًا تريد استكشافه أو البحث عنه...'},60);
+});
+chatDrawer.addEventListener('touchstart',event=>{chatDrawer.dataset.swipeStart=String(event.changedTouches[0]?.clientX??'')},{passive:true});
+chatDrawer.addEventListener('touchend',event=>{
+ const start=Number(chatDrawer.dataset.swipeStart),end=Number(event.changedTouches[0]?.clientX);
+ if(Number.isFinite(start)&&Number.isFinite(end)&&start-end>75)closeChatDrawer();
+},{passive:true});
+
 drawerClose.addEventListener('click',closeChatDrawer);
 drawerBackdrop.addEventListener('click',closeChatDrawer);
 newChatButton.addEventListener('click',startRegularConversation);
