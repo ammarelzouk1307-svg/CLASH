@@ -2644,7 +2644,7 @@ function renderSmartText(target,text){
 
 function clashWantsWebSearch(value){
  const text=String(value||'');
- return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
+ return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|بحث عن|جوجل|google|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
 }
 function extractClashArtifacts(value){
  const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
@@ -4288,7 +4288,7 @@ async function studyAsk(){
   }
   const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
   try{
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:true})});
+   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:false})});
    const searchData=await searchResponse.json().catch(()=>({}));
    if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
     searchSources=searchData.results.slice(0,6);
