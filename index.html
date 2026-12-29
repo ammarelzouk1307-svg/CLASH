@@ -1271,27 +1271,29 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 </div>
 
 <div class="study-space" id="studySpace" hidden>
- <header class="study-topbar">
-  <div class="study-heading"><strong>دراستك</strong><small>مساعدك الدراسي من CLASH</small></div>
-  <div class="study-actions">
-   <button type="button" id="studyMenuButton" class="study-menu-button" aria-label="فتح قائمة الدراسة" aria-expanded="false" title="قائمة الدراسة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-   <button type="button" id="studyNewChat" class="study-new">＋ محادثة جديدة</button>
-   <button type="button" id="studyBack">العودة للمحادثات العادية</button>
-  </div>
- </header>
+ <button type="button" id="studyMenuButton" class="study-menu-fab" aria-label="فتح قائمة الدراسة" aria-expanded="false" title="قائمة الدراسة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
  <div class="study-layout">
   <div class="study-drawer-backdrop" id="studyDrawerBackdrop"></div>
   <aside class="study-side" id="studySide" aria-hidden="true">
    <div class="study-side-header"><strong>محادثات الدراسة</strong><button type="button" id="studyDrawerClose" aria-label="إغلاق القائمة">×</button></div>
+   <button type="button" id="studyNewChat" class="study-drawer-new">＋ محادثة جديدة</button>
    <small>سجلك الدراسي المحفوظ</small>
    <div id="studyList"></div>
-   <p>هنا هتلاقي محادثاتك الدراسية فقط، منفصلة تمامًا عن محادثات CLASH العادية.</p>
-   <button type="button" id="studyDrawerBack" class="study-drawer-back">العودة للمحادثات العادية</button>
+   <p>هنا هتلاقي محادثاتك الدراسية فقط، منفصلة عن محادثات CLASH العادية.</p>
+   <button type="button" id="studyBack" class="study-drawer-back">العودة للمحادثات العادية</button>
   </aside>
- <main class="study-main"><section id="studyWelcome" class="study-welcome"><small>مساحة للتعلّم والفهم</small><h1>خلّينا نفهمها <b>خطوة بخطوة</b></h1><p>اسأل عن دروسك، اطلب شرحًا مبسّطًا، حل سؤال، أو اختبر فهمك. للتعليم العام والأزهري.</p>
- <div id="studySubjects" class="study-subjects"><button data-subject="الرياضيات">∑ الرياضيات</button><button data-subject="العلوم">⚗ العلوم</button><button data-subject="اللغة العربية">أ العربي</button><button data-subject="اللغة الإنجليزية">A English</button><button data-subject="الدراسات الاجتماعية">⌖ الدراسات</button><button data-subject="المواد الشرعية الأزهرية">۞ المواد الأزهرية</button></div>
- <div class="study-prompts"><button data-prompt="اشرح لي درسًا من البداية بطريقة سهلة مع مثال.">✦ اشرح لي درس</button><button data-prompt="ساعدني أحل السؤال ده خطوة بخطوة.">⌁ حل سؤال</button><button data-prompt="اختبرني في درس، سؤالًا واحدًا كل مرة.">◎ اختبر فهمي</button></div></section>
- <div id="studyMessages" class="study-messages" aria-live="polite"></div><form id="studyForm" class="study-composer"><textarea id="studyInput" rows="1" maxlength="7000" placeholder="اكتب سؤالك أو اسم الدرس..."></textarea><button type="submit" id="studySend">➤</button></form><div class="study-note">● نفس ذكاء CLASH الحالي · شرح ومساعدة تعليمية</div></main></div>
+  <main class="study-main">
+   <section id="studyWelcome" class="study-welcome"><small>مساحة للتعلّم والفهم</small><h1>خلّينا نفهمها <b>خطوة بخطوة</b></h1><p>اسأل عن دروسك، اطلب شرحًا مبسّطًا، حل سؤال، أو اختبر فهمك. للتعليم العام والأزهري.</p>
+    <div id="studySubjects" class="study-subjects"><button data-subject="الرياضيات">∑ الرياضيات</button><button data-subject="العلوم">⚗ العلوم</button><button data-subject="اللغة العربية">أ العربي</button><button data-subject="اللغة الإنجليزية">A English</button><button data-subject="الدراسات الاجتماعية">⌖ الدراسات</button><button data-subject="المواد الشرعية الأزهرية">۞ المواد الأزهرية</button></div>
+    <div class="study-prompts"><button data-prompt="اشرح لي درسًا من البداية بطريقة سهلة مع مثال.">✦ اشرح لي درس</button><button data-prompt="ساعدني أحل السؤال ده خطوة بخطوة.">⌁ حل سؤال</button><button data-prompt="اختبرني في درس، سؤالًا واحدًا كل مرة.">◎ اختبر فهمي</button></div>
+   </section>
+   <div id="studyMessages" class="study-messages" aria-live="polite" hidden></div>
+   <form id="studyForm" class="input-wrap study-composer">
+    <textarea id="studyInput" dir="auto" rows="1" maxlength="7000" placeholder="اكتب سؤالك أو اسم الدرس..." aria-label="اكتب سؤالك الدراسي"></textarea>
+    <button class="send-button" type="submit" id="studySend" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button>
+   </form>
+  </main>
+ </div>
 </div><script>
 const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
@@ -4248,38 +4250,70 @@ try{const v=JSON.parse(localStorage.getItem(STUDY_KEY)||'[]');if(Array.isArray(v
 function studyId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'study-'+Date.now()}
 function studySave(){if(!studyHistory.length)return;if(!studyCurrent)studyCurrent=studyId();const old=studyChats.find(x=>x.id===studyCurrent),first=studyHistory.find(x=>x.role==='user')?.content||'مذاكرة جديدة',item={id:studyCurrent,title:old?.title||String(first).slice(0,34),history:studyHistory.slice(-80),updatedAt:Date.now()};studyChats=[item,...studyChats.filter(x=>x.id!==item.id)].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,80);try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats));localStorage.setItem(STUDY_CURRENT,studyCurrent)}catch(e){}studyRenderList()}
 function studyRenderList(){studyList.replaceChildren();if(!studyChats.length){const t=document.createElement('small');t.textContent='ابدأ أول سؤال، وسجل المذاكرة هيظهر هنا.';studyList.append(t);return}studyChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='study-list-item'+(item.id===studyCurrent?' active':'');b.textContent=item.title||'مذاكرة جديدة';b.addEventListener('click',()=>{if(studyBusy)return;studySave();const found=studyChats.find(x=>x.id===item.id);studyCurrent=found.id;studyHistory=found.history.slice();studyRenderMessages();studyRenderList()});studyList.append(b)})}
-function studyMessage(role,text){const box=document.createElement('article');box.className='study-msg '+role;const label=document.createElement('small');label.textContent=role==='assistant'?'مساعدك التعليمي':'أنت';const bubble=document.createElement('div');bubble.className='study-bubble';bubble.dir='auto';if(role==='assistant')renderFormattedText(bubble,text);else bubble.textContent=text;box.append(label,bubble);studyMessages.append(box);return bubble}
-function studyRenderMessages(){studyMessages.replaceChildren();studyWelcome.hidden=studyHistory.length>0;studyHistory.forEach(x=>studyMessage(x.role==='assistant'?'assistant':'user',String(x.content||'')));studyMessages.scrollTop=studyMessages.scrollHeight}
+function studyMessage(role,text){studyMessages.hidden=false;const box=document.createElement('article');box.className='study-msg '+role;const label=document.createElement('small');label.textContent=role==='assistant'?'مساعدك التعليمي':'أنت';const bubble=document.createElement('div');bubble.className='study-bubble';bubble.dir='auto';if(role==='assistant')renderFormattedText(bubble,text);else bubble.textContent=text;box.append(label,bubble);studyMessages.append(box);return bubble}
+function studyRenderMessages(){studyMessages.replaceChildren();const hasMessages=studyHistory.length>0;studyWelcome.hidden=hasMessages;studyMessages.hidden=!hasMessages;studyHistory.forEach(x=>studyMessage(x.role==='assistant'?'assistant':'user',String(x.content||'')));studyMessages.scrollTop=studyMessages.scrollHeight}
 function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();closeChatDrawer();app.classList.remove('media-library-open');app.classList.add('study-mode-hidden');studySpace.hidden=false;studySpace.classList.remove('study-drawer-open');studyDrawerBackdrop.classList.remove('open');studySide.setAttribute('aria-hidden','true');studyMenuButton.setAttribute('aria-expanded','false');studySpace.classList.add('open');studyRenderMessages();studyRenderList();studyInput.focus()}
 function closeStudySpace(){studySave();studySpace.classList.remove('open','study-drawer-open');studyMenuButton.setAttribute('aria-expanded','false');studySide.setAttribute('aria-hidden','true');studyInput.blur();setTimeout(()=>{if(!studySpace.classList.contains('open')){studySpace.hidden=true;app.classList.remove('study-mode-hidden')}},230)}
 function toggleStudyDrawer(force){const show=typeof force==='boolean'?force:!studySpace.classList.contains('study-drawer-open');studySpace.classList.toggle('study-drawer-open',show);studyDrawerBackdrop.classList.toggle('open',show);studyMenuButton.setAttribute('aria-expanded',String(show));studySide.setAttribute('aria-hidden',String(!show))}
-function studyNewConversation(){if(studyBusy)return;studySave();studyCurrent=null;studyHistory=[];studyWelcome.hidden=false;studyInput.value='';studyRenderMessages();studyRenderList();try{localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyInput.focus()}
+function studyNewConversation(){if(studyBusy)return;studySave();studyCurrent=null;studyHistory=[];studyWelcome.hidden=false;studyInput.value='';studyInput.style.height='45px';studyRenderMessages();studyRenderList();try{localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyInput.focus()}
 async function studyAsk(){const q=studyInput.value.trim();if(!q||studyBusy)return;studyBusy=true;studyInput.value='';studyInput.disabled=true;studySendButton.disabled=true;studyWelcome.hidden=true;studyHistory.push({role:'user',content:q});studyMessage('user',q);const b=studyMessage('assistant','');b.textContent='جاري تجهيز الشرح...';studySave();try{const base=WORKER_URL.replace(/\/$/,'');const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:studyHistory.slice(-24),studyMode:true})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر الاتصال بمساعد الدراسة.');const reply=String(data.reply||'لم يصل رد واضح.');renderFormattedText(b,reply);studyHistory.push({role:'assistant',content:reply});studySave()}catch(e){const error='تعذر الرد: '+String(e.message||e).slice(0,250);b.textContent=error;studyHistory.push({role:'assistant',content:error});studySave()}finally{studyBusy=false;studyInput.disabled=false;studySendButton.disabled=false;studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight}}
-studyBack.addEventListener('click',closeStudySpace);studyDrawerBack.addEventListener('click',closeStudySpace);studyMenuButton.addEventListener('click',()=>toggleStudyDrawer());studyDrawerClose.addEventListener('click',()=>toggleStudyDrawer(false));studyDrawerBackdrop.addEventListener('click',()=>toggleStudyDrawer(false));studyNew.addEventListener('click',studyNewConversation);studyForm.addEventListener('submit',e=>{e.preventDefault();studyAsk()});studyInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();studyAsk()}});studySubjects.addEventListener('click',e=>{const b=e.target.closest('[data-subject]');if(b){studyInput.value='ساعدني في مادة '+b.dataset.subject+'. اشرح لي بطريقة مبسطة ومنظمة مع مثال.';studyInput.focus()}});document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{studyInput.value=b.dataset.prompt;studyInput.focus()}));studyRenderList();studyRenderMessages();
+studyBack.addEventListener('click',closeStudySpace);studyMenuButton.addEventListener('click',()=>toggleStudyDrawer());studyDrawerClose.addEventListener('click',()=>toggleStudyDrawer(false));studyDrawerBackdrop.addEventListener('click',()=>toggleStudyDrawer(false));studyNew.addEventListener('click',()=>{studyNewConversation();toggleStudyDrawer(false)});studyForm.addEventListener('submit',e=>{e.preventDefault();studyAsk()});studyInput.addEventListener('input',()=>{studyInput.style.height='45px';studyInput.style.height=Math.max(45,Math.min(studyInput.scrollHeight,170))+'px'});studyInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();studyAsk()}});studySubjects.addEventListener('click',e=>{const b=e.target.closest('[data-subject]');if(b){studyInput.value='ساعدني في مادة '+b.dataset.subject+'. اشرح لي بطريقة مبسطة ومنظمة مع مثال.';studyInput.focus()}});document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{studyInput.value=b.dataset.prompt;studyInput.focus()}));studyRenderList();studyRenderMessages();
 </script>
 <style id="clash-study-isolation">
-/* Study replaces the normal CLASH interface to prevent any visual/input overlap. */
+/* A dedicated study workspace with the original CLASH composer. */
 #app.study-mode-hidden{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-.study-space{z-index:2147483647!important}
-.study-topbar{direction:rtl;min-height:64px}
-.study-brand,.study-mark,.study-emblem{display:none!important}
-.study-heading strong{font-size:18px;letter-spacing:.2px}
-.study-heading small{display:block;color:#aaa7c4;font-size:11px;margin-top:3px}
-.study-actions{align-items:center}
-.study-actions .study-menu-button{width:42px;min-height:39px;padding:7px;display:grid;place-items:center}
-.study-menu-button svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;fill:none}
-.study-layout{position:relative;overflow:hidden}
+.study-space{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;color:#f5f4ff!important;background:radial-gradient(ellipse at 78% 12%,#3b3470 0,transparent 34%),radial-gradient(ellipse at 9% 85%,#0d554a66 0,transparent 35%),linear-gradient(145deg,#090a12 0%,#10121e 48%,#080e12 100%)!important}
+.study-space[hidden]{display:none!important}
+.study-layout{position:relative;display:flex;flex:1;min-height:0;overflow:hidden}
+.study-menu-fab{position:absolute;top:17px;right:18px;z-index:8;width:46px;height:46px;display:grid;place-items:center;border:1px solid #ffffff25;border-radius:15px;background:#171a2bdc;color:#f5f4ff;box-shadow:0 8px 28px #0006,inset 0 1px 0 #ffffff12;backdrop-filter:blur(16px);cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.study-menu-fab:hover{transform:translateY(-2px);border-color:#8f83ef88;background:#22233b}
+.study-menu-fab svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;fill:none}
 .study-drawer-backdrop{position:fixed;inset:0;z-index:5;background:#000a;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility .22s}
 .study-space.study-drawer-open .study-drawer-backdrop{opacity:1;visibility:visible;pointer-events:auto}
-.study-side{position:fixed!important;z-index:6!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(340px,calc(100vw - 38px))!important;height:100%!important;max-height:100%!important;padding:20px 15px 16px!important;background:linear-gradient(155deg,#171a2b 0%,#0e1320 65%,#0b1719 100%)!important;border-left:1px solid #ffffff20!important;box-shadow:-22px 0 65px #0009!important;display:flex!important;flex-direction:column!important;gap:10px!important;overflow:auto!important;transform:translateX(105%)!important;visibility:hidden!important;transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s!important}
+.study-side{position:fixed!important;z-index:7!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(340px,calc(100vw - 38px))!important;height:100%!important;max-height:100%!important;padding:calc(18px + env(safe-area-inset-top,0px)) 15px calc(16px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(155deg,#191b30 0%,#101525 64%,#0b1c1c 100%)!important;border-left:1px solid #ffffff20!important;box-shadow:-22px 0 65px #0009!important;display:flex!important;flex-direction:column!important;gap:11px!important;overflow:auto!important;transform:translateX(105%)!important;visibility:hidden!important;transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s!important}
 .study-space.study-drawer-open .study-side{transform:translateX(0)!important;visibility:visible!important}
 .study-side-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:13px;border-bottom:1px solid #ffffff18}
 .study-side-header strong{font-size:15px}
-.study-side-header button{width:34px;height:34px;border:1px solid #ffffff28;border-radius:10px;background:#ffffff0b;color:#fff;font-size:22px;cursor:pointer}
-.study-side>small{font-size:11px;color:#9b9ab6}
+.study-side-header button{width:35px;height:35px;border:1px solid #ffffff28;border-radius:11px;background:#ffffff0b;color:#fff;font-size:22px;cursor:pointer}
+.study-drawer-new,.study-drawer-back{width:100%;min-height:43px;border:1px solid #8e83ea4d;border-radius:13px;padding:10px 13px;background:linear-gradient(120deg,#7164d7,#387f83);color:#fff;font:700 12px "Segoe UI",Arial,sans-serif;cursor:pointer;box-shadow:0 7px 22px #0004;transition:transform .18s,filter .18s}
+.study-drawer-new:hover,.study-drawer-back:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.study-side>small{font-size:11px;color:#a8a6c2;margin-top:3px}
 .study-side p{margin-top:auto;border-top:1px solid #ffffff16;padding-top:12px;font-size:10px;line-height:1.8;color:#9290a8}
 .study-list-item{width:100%;margin-top:5px}
-.study-drawer-back{width:100%;border:1px solid #ffffff28;border-radius:12px;padding:11px;background:linear-gradient(120deg,#7265d8,#477d9a);color:#fff;font:700 12px "Segoe UI",Arial,sans-serif;cursor:pointer}
-@media(max-width:720px){.study-topbar{padding:9px 10px;min-height:59px}.study-heading strong{font-size:15px}.study-heading small{font-size:9px}.study-actions{gap:5px}.study-actions button{padding:7px 8px;font-size:10px}.study-actions .study-menu-button{width:37px;padding:6px}}
-@media(max-width:430px){.study-heading small{display:none}.study-actions button#studyBack{max-width:113px;white-space:normal;line-height:1.2;font-size:9px;padding:6px}.study-actions button.study-new{font-size:9px;padding:6px}.study-actions .study-menu-button{width:34px}}
+.study-main{position:relative;z-index:1;width:min(100%,1040px);flex:1;min-width:0;min-height:0;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:78px 22px calc(16px + env(safe-area-inset-bottom,0px))}
+.study-welcome{position:relative;width:min(100%,850px);margin:auto 0 0;padding:clamp(20px,4vw,32px);border:1px solid #a49aff36;border-radius:25px;background:linear-gradient(135deg,#1a1d32ed 0%,#151b2be8 56%,#10302fe8 100%);box-shadow:0 22px 70px #0007,inset 0 1px 0 #ffffff16;overflow:hidden}
+.study-welcome:after{content:"";position:absolute;inset:auto -55px -100px auto;width:250px;height:250px;border-radius:50%;background:#6a61d522;filter:blur(24px);pointer-events:none}
+.study-welcome[hidden]{display:none!important}
+.study-welcome small{color:#aaa2ff;font-weight:750;font-size:12px;letter-spacing:.4px}
+.study-welcome h1{position:relative;margin:10px 0;font-size:clamp(24px,4.5vw,36px);line-height:1.4}
+.study-welcome h1 b{color:#83dece}
+.study-welcome p{position:relative;color:#c0bfd1;font-size:13px;line-height:1.9;margin:0 0 18px}
+.study-subjects,.study-prompts{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.study-subjects button{padding:10px 13px;border:1px solid #ffffff21;border-radius:12px;background:#ffffff0a;color:#f0efff;font:700 11px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.study-subjects button:hover{background:#766be13a;border-color:#a59aff77;transform:translateY(-2px)}
+.study-prompts{border-top:1px solid #ffffff17;padding-top:13px;margin-top:15px}
+.study-prompts button{border:1px solid #ffffff15;border-radius:10px;background:#ffffff08;color:#b9b4e0;font:600 11px "Segoe UI",Arial,sans-serif;padding:8px 10px;cursor:pointer}
+.study-prompts button:hover{color:#9ce8d9;background:#ffffff12}
+.study-messages{width:min(100%,850px);flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:8px 5px 4px;scrollbar-width:thin;scrollbar-color:#48415e transparent}
+.study-messages[hidden]{display:none!important}
+.study-msg{max-width:92%;display:flex;flex-direction:column;gap:5px}
+.study-msg.user{align-self:flex-start}
+.study-msg.assistant{align-self:stretch;max-width:100%}
+.study-msg small{color:#a5a2bf;font-size:10px;padding:0 8px}
+.study-bubble{padding:13px 16px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(145deg,#1b2033,#151a29);color:#f1efff;font-size:14px;line-height:1.95;overflow-wrap:anywhere;box-shadow:0 8px 25px #0003}
+.study-msg.user .study-bubble{background:linear-gradient(135deg,#394b70,#293853);border-bottom-right-radius:5px}
+.study-msg.assistant .study-bubble{background:linear-gradient(135deg,#171b2b,#112a2a);border-color:#8e85dc35}
+.study-bubble p{margin:0 0 9px}.study-bubble p:last-child{margin:0}
+.study-bubble h3,.study-bubble h4,.study-bubble h5{color:#9ce0d4}
+.study-composer.input-wrap{flex:none;width:min(100%,850px);min-height:63px;margin:0;padding:9px 10px 9px 18px;display:flex;align-items:flex-end;gap:11px;direction:ltr;border:1px solid #3a3a3a;border-radius:27px;background:linear-gradient(155deg,#242424 0%,#1d1d1d 48%,#191919 100%);box-shadow:0 12px 38px #0009,inset 0 1px 0 #ffffff0d,inset 0 -1px 0 #0008;transition:border-color .25s,background .25s,box-shadow .25s}
+.study-composer.input-wrap:focus-within{border-color:#68617e;background:linear-gradient(155deg,#292938 0%,#20202b 48%,#1b1b24 100%);box-shadow:0 14px 42px #000a,0 0 0 2px #a99cff15,inset 0 1px 0 #ffffff10}
+.study-composer textarea{display:block;flex:1;min-width:0;width:100%;height:45px;min-height:45px;max-height:170px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:#f5f5f5;padding:11px 2px;font:400 16px/1.55 Inter,"Segoe UI",Arial,sans-serif;caret-color:white;scrollbar-width:none;direction:rtl;text-align:right}
+.study-composer textarea::placeholder{color:#858585}
+.study-composer .send-button{flex:none;width:39px;height:39px;display:grid;place-items:center;border:1px solid #dedede;border-radius:50%;background:linear-gradient(145deg,#f0f0f0,#c9c9c9);color:#111;cursor:pointer;box-shadow:0 3px 12px #0008,inset 0 1px 0 #fff;transition:background .2s,transform .2s,border-color .2s,opacity .2s}
+.study-composer .send-button:hover:not(:disabled){background:linear-gradient(145deg,#fff,#d7d7d7);border-color:#fff;transform:translateY(-1px)}
+.study-composer .send-button:active:not(:disabled){transform:scale(.94)}
+.study-composer .send-button:disabled{opacity:.52;cursor:default;box-shadow:none}
+.study-composer .send-button svg{width:18px;height:18px;display:block;stroke-width:2.4}
+@media(max-width:720px){.study-menu-fab{top:10px;right:10px;width:41px;height:41px;border-radius:13px}.study-main{padding:64px 10px calc(10px + env(safe-area-inset-bottom,0px));gap:9px}.study-welcome{padding:18px;border-radius:19px}.study-welcome p{font-size:12px}.study-subjects{gap:6px}.study-subjects button{padding:9px 10px;font-size:10px}.study-msg{max-width:96%}.study-bubble{font-size:13px;padding:11px 13px}.study-composer.input-wrap{min-height:59px;padding:8px 9px 8px 13px;gap:9px}.study-composer .send-button{width:39px;height:39px}}
+@media(max-width:390px){.study-welcome h1{font-size:23px}.study-prompts{gap:5px}.study-prompts button{font-size:10px;padding:7px}}
 </style></body></html>
