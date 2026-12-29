@@ -2708,7 +2708,7 @@ function renderFormattedText(target,text){
  const lines=String(text??'').replace(/\r/g,'').split('\n');let out='',p=[],items=[],kind='';
  const fp=()=>{if(p.length){out+='<p class=\"reply-paragraph\">'+p.map(fmt).join('<br>')+'</p>';p=[];}};
  const fl=()=>{if(items.length){let t=kind==='ol'?'ol':'ul';out+='<'+t+' class=\"reply-list\">'+items.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</'+t+'>';items=[];kind='';}};
- for(const raw of lines){let l=raw.trim();if(!l){fp();fl();continue;}let h=l.match(/^(#{1,3})\\s+(.+)$/),b=l.match(/^[-*+]\\s+(.+)$/),n=l.match(/^\\d+[.)]\\s+(.+)$/);if(h){fp();fl();let z=Math.min(5,h[1].length+2);out+='<h'+z+'>'+fmt(h[2])+'</h'+z+'>';continue;}if(b||n){fp();let t=n?'ol':'ul';if(kind&&kind!==t)fl();kind=t;items.push((b||n)[1]);continue;}fl();p.push(raw);}fp();fl();target.innerHTML=out||fmt(text);
+ for(const raw of lines){let l=raw.trim();if(!l){fp();fl();continue;}let h=l.match(/^(#{1,3})\s+(.+)$/),b=l.match(/^[-*+]\s+(.+)$/),n=l.match(/^\\d+[.)]\s+(.+)$/);if(h){fp();fl();let z=Math.min(5,h[1].length+2);out+='<h'+z+'>'+fmt(h[2])+'</h'+z+'>';continue;}if(b||n){fp();let t=n?'ol':'ul';if(kind&&kind!==t)fl();kind=t;items.push((b||n)[1]);continue;}fl();p.push(raw);}fp();fl();target.innerHTML=out||fmt(text);
 }
 function appendCodeCard(target,source,language){
  const codeText=String(source??'').replace(/\r/g,'');
@@ -3291,7 +3291,7 @@ function clashUserAskedForSingleCodeBox(){
  const request=String(latest?.content||'').toLowerCase();
  return /(الكود\s*(?:كامل|كله|كاملًا|كامل\u0647)|كل\s+الكود|كود\s+(?:طويل|كامل)|ملف\s+(?:كامل|واحد)|مربع\s+(?:واحد|واحده)|صندوق\s+(?:واحد|واحده)|في\s+مربع\s+واحد|one\s+(?:single\s+)?code\s+block|complete\s+(?:full\s+)?code)/i.test(request);
 }
-function normalizeClashUiCopy(value){return String(value||'').replace(/عرض\\s+هذه\\s+الصفحة/gi,'يلا، افتح الصفحة من هنا').replace(/عرض\\s+هذه\\s+الصفحه/gi,'يلا، افتح الصفحة من هنا');}
+function normalizeClashUiCopy(value){return String(value||'').replace(/عرض\s+هذه\s+الصفحة/gi,'يلا، افتح الصفحة من هنا').replace(/عرض\s+هذه\s+الصفحه/gi,'يلا، افتح الصفحة من هنا');}
 function renderAssistantReply(target,text){text=normalizeClashUiCopy(text);
   target.replaceChildren();
   if(clashUserAskedForSingleCodeBox()){
@@ -4498,7 +4498,7 @@ studyRenderList();studyRenderMessages();
    document.body.append(dock);frame=dock.querySelector("iframe");title=dock.querySelector("strong");
    dock.querySelector("button").addEventListener("click",()=>{dock.hidden=true;frame.src="about:blank";});
   }
-  const cleanLabel=String(label||'').trim();title.textContent=(!cleanLabel||/عرض\\s+هذه\\s+الصفحة/i.test(cleanLabel))?'يلا! الصفحة هنا داخل CLASH':cleanLabel;frame.src=url;dock.hidden=false;
+  const cleanLabel=String(label||'').trim();title.textContent=(!cleanLabel||/عرض\s+هذه\s+الصفحة/i.test(cleanLabel))?'يلا! الصفحة هنا داخل CLASH':cleanLabel;frame.src=url;dock.hidden=false;
  }
  document.addEventListener("click",event=>{
   const link=event.target.closest("a[href]");if(!link)return;
