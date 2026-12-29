@@ -583,6 +583,8 @@ body.show-scroll-bottom .scroll-bottom-button{opacity:1;visibility:visible;point
 .clash-artifact-download:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .clash-artifact-download:disabled{opacity:.58;cursor:wait;transform:none}
 .clash-artifact-preview{min-height:39px;padding:0 12px;border:1px solid #55555c;border-radius:10px;background:#242429;color:#eee;font-size:11px;cursor:pointer}
+.clash-logo-visual-preview{display:grid;place-items:center;width:100%;min-height:190px;max-height:330px;overflow:hidden;padding:12px;border:1px solid #45454b;border-radius:15px;background:linear-gradient(145deg,#f6f6f6,#dedee2);box-shadow:inset 0 1px 0 #fff8,0 8px 22px #0004}
+.clash-logo-visual-image{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
 .clash-artifact-source{display:none!important}
 .clash-web-sources{display:flex;flex-direction:column;gap:10px;margin:16px 0 4px;padding:15px;border:1px solid #46412a;border-radius:15px;background:linear-gradient(145deg,#171610,#111114)}
 .clash-web-sources-title{color:#f3d45c;font-size:13px;font-weight:850;padding:0 2px 3px}
@@ -2154,7 +2156,7 @@ function appendClashArtifactCard(target,item,options={}){
  details.append(name,meta);row.append(icon,details);
  const actions=document.createElement('div');actions.className='clash-artifact-actions';
  const button=document.createElement('button');button.type='button';button.className='clash-artifact-download';button.dataset.clashArtifactDownload='1';button.dataset.artifactType=type;button.dataset.artifactName=item.name;
- button.textContent=isPDF?'فتح PDF':type==='pptx'?'إنشاء وتنزيل العرض':isAudio?'تحويل لملف صوتي':isOfficeEditor?'مراجعة وتعديل ثم تحميل':'تحميل الملف';
+ button.textContent=isPDF?'فتح PDF':type==='pptx'?'إنشاء وتنزيل العرض':isAudio?'تحويل لملف صوتي':type==='svg'?'تنزيل الشعار SVG':isOfficeEditor?'مراجعة وتعديل ثم تحميل':'تحميل الملف';
  if(isEditor){
   const title=document.createElement('input');title.type='text';title.className='clash-artifact-title-input';title.value=String(item.name||'المستند').replace(/\.(pdf|docx|xlsx|pptx|mp3|mpeg|wav)$/i,'');title.placeholder=isPDF?'عنوان المستند':'اسم الملف الصوتي';title.setAttribute('aria-label',title.placeholder);
   const editor=document.createElement('textarea');editor.className='clash-artifact-editor';editor.value=String(item.content||'');editor.rows=isAudio?9:14;editor.spellcheck=true;editor.dir='auto';editor.setAttribute('aria-label',isPDF?'محتوى المستند':'النص الصوتي');
@@ -2279,10 +2281,21 @@ function appendClashArtifactCard(target,item,options={}){
   [card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign].filter(Boolean).forEach(field=>field.addEventListener('change',()=>clashSaveArtifactCard(card)));
   return;
  }
- const preview=document.createElement('button');preview.type='button';preview.className='clash-artifact-preview';preview.textContent='معاينة المحتوى';
+ const preview=document.createElement('button');preview.type='button';preview.className='clash-artifact-preview';preview.textContent=type==='svg'?'عرض كود الشعار':'معاينة المحتوى';
  const source=document.createElement('div');source.className='clash-artifact-source';source.hidden=true;source.dir='auto';source.textContent=item.content;
- preview.addEventListener('click',()=>{source.hidden=!source.hidden;preview.textContent=source.hidden?'معاينة المحتوى':'إخفاء المحتوى'});
- actions.append(preview,button);editorPanel.append(row,actions,source);target.append(card);
+ preview.addEventListener('click',()=>{source.hidden=!source.hidden;preview.textContent=source.hidden?(type==='svg'?'عرض كود الشعار':'معاينة المحتوى'):'إخفاء المحتوى'});
+ if(type==='svg'){
+  const visual=document.createElement('div');visual.className='clash-logo-visual-preview';
+  const logo=document.createElement('img');logo.className='clash-logo-visual-image';logo.alt='معاينة الشعار المصمم';
+  try{logo.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(clashSanitizeSVG(item.content));}
+  catch(error){logo.alt='تعذر عرض معاينة الشعار؛ ما زال بإمكانك تنزيل ملف SVG.';visual.textContent=logo.alt;}
+  logo.loading='eager';logo.decoding='async';logo.draggable=false;
+  if(!visual.textContent)visual.append(logo);
+  actions.append(preview,button);editorPanel.append(row,visual,actions,source);
+ }else{
+  actions.append(preview,button);editorPanel.append(row,actions,source);
+ }
+ target.append(card);
  if(options.persist!==false)clashSaveArtifactCard(card);
 }
 function clashLoadScript(url,ready){
