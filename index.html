@@ -1355,7 +1355,7 @@ function currentChatSnapshot(){
  const clone=conversation.cloneNode(true);
  clone.querySelectorAll('img').forEach(img=>{
   const src=img.getAttribute('src')||'';
-  if(src.startsWith('blob:')||(src.startsWith('data:')&&src.length>120000&&!img.classList.contains('clash-image-art')&&!img.classList.contains('photo-bubble-image'))){
+  if(src.startsWith('blob:')||(src.startsWith('data:')&&src.length>120000&&!img.classList.contains('clash-image-art')&&!img.classList.contains('photo-bubble-image')&&!img.classList.contains('clash-logo-visual-image'))){
    const note=document.createElement('div');note.className='saved-media-placeholder';
    note.textContent='صورة مرفقة في هذه المحادثة — أعد إرفاقها لمتابعة العمل عليها.';
    img.replaceWith(note);
