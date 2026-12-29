@@ -4288,7 +4288,7 @@ async function studyAsk(){
   }
   const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
   try{
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery})});
+   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:true})});
    const searchData=await searchResponse.json().catch(()=>({}));
    if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
     searchSources=searchData.results.slice(0,6);
