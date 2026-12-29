@@ -1049,6 +1049,26 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 .drawer-media-page-content .drawer-media-heading span{font-size:12px}
 .drawer-media-page-content .drawer-media-empty{padding:55px 15px;font-size:15px}
 
+
+/* A media/library page replaces the chat workspace, including the welcome state and composer */
+#app.media-library-open .conversation,
+#app.media-library-open .hint,
+#app.media-library-open .composer,
+#app.media-library-open .composer-wrap,
+#app.media-library-open .input-area,
+#app.media-library-open .scroll-bottom-button{visibility:hidden!important;pointer-events:none!important}
+#app.media-library-open .drawer-media-page{z-index:240!important}
+#app.media-library-open .drawer-media-page-content{overscroll-behavior:contain}
+#app.media-library-open .drawer-media-back{width:38px;height:38px;font-size:22px}
+/* Compact the conversation/new-chat action at the bottom of the drawer */
+.chat-drawer .drawer-footer{padding:7px 2px 1px!important}
+.chat-drawer .drawer-footer>.new-chat-button:not(.project-new-chat-button){
+ width:auto!important;min-width:0!important;min-height:39px!important;height:39px!important;
+ margin-inline-start:auto!important;padding:0 12px!important;gap:8px!important;
+ border-radius:12px!important;font-size:12px!important
+}
+.chat-drawer .drawer-footer>.new-chat-button:not(.project-new-chat-button) svg{width:16px!important;height:16px!important}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -1813,7 +1833,7 @@ async function drawerCollectFiles(){
 }
 async function drawerOpenMediaConversation(item,kind){
  if(!item?.chatId)return;
- drawerMediaPage.hidden=true;drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');
+ drawerMediaPage.hidden=true;document.getElementById('app').classList.remove('media-library-open');drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');
  if(history.length)persistCurrentConversation();
  if(kind==='file'&&item.kind==='artifact')await clashLoadArchivedArtifacts(item.chatId);
  openSavedConversation(item.chatId);
@@ -2197,6 +2217,7 @@ function setDrawerFilter(filter){
  drawerMediaPageTitle.textContent=filter==='images'?'الصور':'المكتبة';
  drawerMediaPageSubtitle.textContent=filter==='images'?'كل الصور من جميع محادثاتك':'كل الملفات من جميع محادثاتك';
  drawerMediaPage.hidden=false;
+ document.getElementById('app').classList.add('media-library-open');
  closeChatDrawer();
  renderDrawerMediaView(filter,drawerMediaPageContent);
 }
@@ -2209,7 +2230,7 @@ drawerSearchToggle.addEventListener('click',()=>{
 drawerSearchInput.addEventListener('input',()=>{drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');renderChatList()});
 
 drawerMediaBack.addEventListener('click',()=>{
- drawerMediaPage.hidden=true;drawerFilter='all';
+ drawerMediaPage.hidden=true;document.getElementById('app').classList.remove('media-library-open');drawerFilter='all';
  drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');
  renderChatList();
 });
