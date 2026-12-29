@@ -852,6 +852,15 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 .clash-internet-image-card small{font-size:9px;color:#999;direction:ltr;text-align:start}
 .clash-internet-image-card:hover{border-color:#777}
 @media(max-width:390px){.clash-internet-image-grid{gap:7px}.clash-internet-image-card{padding:5px}}
+
+.clash-artifact-edit-panel[hidden]{display:none!important}
+.clash-artifact-edit-panel{display:block;width:100%;min-width:0}
+.clash-artifact-edit-toggle,.clash-artifact-ai-edit-button{min-height:38px;padding:0 13px;border:1px solid #454545;border-radius:10px;background:#252525;color:#eee;font-size:12px;font-weight:650;cursor:pointer}
+.clash-artifact-edit-toggle:hover,.clash-artifact-ai-edit-button:hover{background:#333;border-color:#666}
+.clash-artifact-ai-edit{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid #353535;border-radius:12px;background:#151515}
+.clash-artifact-ai-edit label{font-size:12px;color:#ddd}
+.clash-artifact-ai-edit-input{width:100%;min-height:72px;padding:10px;border:1px solid #414141;border-radius:9px;background:#090909;color:#f5f5f5;font:14px/1.6 Inter,"Segoe UI",Arial,sans-serif;resize:vertical}
+.clash-artifact-ai-edit-button{justify-self:start;background:#e8e8e8;border-color:#eee;color:#111}
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -2145,17 +2154,18 @@ function appendClashArtifactCard(target,item,options={}){
  details.append(name,meta);row.append(icon,details);
  const actions=document.createElement('div');actions.className='clash-artifact-actions';
  const button=document.createElement('button');button.type='button';button.className='clash-artifact-download';button.dataset.clashArtifactDownload='1';button.dataset.artifactType=type;button.dataset.artifactName=item.name;
- button.textContent=isPDF?'معاينة وتحويل إلى PDF':isAudio?'تحويل لملف صوتي':isOfficeEditor?'مراجعة وتعديل ثم تحميل':'تحميل الملف';
+ button.textContent=isPDF?'فتح PDF':type==='pptx'?'إنشاء وتنزيل العرض':isAudio?'تحويل لملف صوتي':isOfficeEditor?'مراجعة وتعديل ثم تحميل':'تحميل الملف';
  if(isEditor){
   const title=document.createElement('input');title.type='text';title.className='clash-artifact-title-input';title.value=String(item.name||'المستند').replace(/\.(pdf|docx|xlsx|pptx|mp3|mpeg|wav)$/i,'');title.placeholder=isPDF?'عنوان المستند':'اسم الملف الصوتي';title.setAttribute('aria-label',title.placeholder);
   const editor=document.createElement('textarea');editor.className='clash-artifact-editor';editor.value=String(item.content||'');editor.rows=isAudio?9:14;editor.spellcheck=true;editor.dir='auto';editor.setAttribute('aria-label',isPDF?'محتوى المستند':'النص الصوتي');
-  card.append(row,title);
+  card.append(row);
+  const editorPanel=document.createElement('div');editorPanel.className='clash-artifact-edit-panel';editorPanel.hidden=isPDF||type==='pptx';card.append(editorPanel);editorPanel.append(title);
   let pdfFontSize=null,pdfLayout=null,pdfDesign=null,pdfAppUrl=null;
   if(isPDF){
    const themeRow=document.createElement('label');themeRow.className='clash-artifact-theme-row';themeRow.append(document.createTextNode('ألوان المستند'));
    const theme=document.createElement('select');theme.className='clash-artifact-theme';theme.setAttribute('aria-label','ألوان المستند');
    [['auto','ألوان متنوعة تلقائيًا'],['violet','بنفسجي ملكي'],['blue','أزرق احترافي'],['emerald','أخضر أنيق'],['gold','ذهبي فاخر'],['blueNight','أزرق داكن وكتابة بيضاء'],['midnight','أسود أنيق وكتابة بيضاء']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;theme.append(option)});
-   theme.value=item.theme||'auto';themeRow.append(theme);card.append(themeRow);
+   theme.value=item.theme||'auto';themeRow.append(theme);editorPanel.append(themeRow);
    const styleRow=document.createElement('div');styleRow.className='clash-artifact-style-grid';
    const sizeLabel=document.createElement('label');sizeLabel.className='clash-artifact-style-field';sizeLabel.append(document.createTextNode('حجم الخط'));
    pdfFontSize=document.createElement('select');pdfFontSize.className='clash-artifact-font-size';pdfFontSize.setAttribute('aria-label','حجم الخط');
@@ -2169,8 +2179,8 @@ function appendClashArtifactCard(target,item,options={}){
    pdfDesign=document.createElement('select');pdfDesign.className='clash-artifact-design';pdfDesign.setAttribute('aria-label','نمط تصميم المستند');
    [['auto','شكل مختلف كل مرة'],['report','تقرير بعناوين واضحة'],['editorial','مقال تحريري أنيق'],['cards','بطاقات ومربعات'],['minimal','بسيط وهادئ'],['table','جدول منظم'],['academic','تقرير أكاديمي']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;pdfDesign.append(option)});
    pdfDesign.value=item.design||'auto';designLabel.append(pdfDesign);
-   styleRow.append(sizeLabel,layoutLabel,designLabel);card.append(styleRow);
-   pdfAppUrl=document.createElement('input');pdfAppUrl.type='url';pdfAppUrl.className='clash-artifact-app-url';pdfAppUrl.placeholder='رابط التطبيق بعد النشر (اختياري)';pdfAppUrl.value=String(item.appUrl||'');pdfAppUrl.setAttribute('aria-label','رابط التطبيق بعد النشر');card.append(pdfAppUrl);
+   styleRow.append(sizeLabel,layoutLabel,designLabel);editorPanel.append(styleRow);
+   pdfAppUrl=document.createElement('input');pdfAppUrl.type='url';pdfAppUrl.className='clash-artifact-app-url';pdfAppUrl.placeholder='رابط التطبيق بعد النشر (اختياري)';pdfAppUrl.value=String(item.appUrl||'');pdfAppUrl.setAttribute('aria-label','رابط التطبيق بعد النشر');editorPanel.append(pdfAppUrl);
    const imageSearch=document.createElement('div');imageSearch.className='clash-artifact-image-search';
    const imageSearchTitle=document.createElement('div');imageSearchTitle.className='clash-artifact-image-title';imageSearchTitle.textContent='أضف أي صورة للمستند: من الإنترنت أو جهازك أو صور CLASH';
    const imageSearchControls=document.createElement('div');imageSearchControls.className='clash-artifact-image-controls';
@@ -2186,7 +2196,7 @@ function appendClashArtifactCard(target,item,options={}){
    const selectedImageInfo=document.createElement('span');selectedImageInfo.className='clash-artifact-image-preview-info';
    const removeImage=document.createElement('button');removeImage.type='button';removeImage.className='clash-artifact-image-remove';removeImage.textContent='إزالة الصورة';
    imagePreview.append(selectedImage,selectedImageInfo,removeImage);
-   imageSearch.append(imageSearchTitle,imageSearchControls,imageResults,imagePreview);card.append(imageSearch);
+   imageSearch.append(imageSearchTitle,imageSearchControls,imageResults,imagePreview);editorPanel.append(imageSearch);
    const setChosenImage=image=>{
     card.dataset.pdfImageUrl=image?.url||'';card.dataset.pdfImageSource=image?.source||'';card.dataset.pdfImageTitle=image?.title||'';card.dataset.pdfImageDomain=image?.domain||'';
     imagePreview.hidden=!image?.url;
@@ -2236,8 +2246,34 @@ function appendClashArtifactCard(target,item,options={}){
    setChosenImage(item.image||null);
    if(item.imageQuery)imageQuery.value=item.imageQuery;
   }
-  const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'CLASH اختار شكل المستند تلقائيًا حسب طلبك. يمكنك تعديل العنوان أو النص، وسيظهر لك PDF جاهز للمعاينة.':'النص محفوظ مع المحادثة. التحويل يستخدم صوت Tiny Voca المصري المختار وينزّل ملف WAV.';
-  actions.append(button);card.append(editor,hint,actions);target.append(card);
+  const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'افتح الملف لمعاينة PDF حقيقي. استخدم التعديل اليدوي أو اطلب من CLASH تعديل محتواه.':'النص محفوظ مع المحادثة. يمكنك مراجعته وتعديله قبل إنشاء الملف.';
+  actions.append(button);
+  if(isPDF||type==='pptx'){
+   const editToggle=document.createElement('button');editToggle.type='button';editToggle.className='clash-artifact-edit-toggle';editToggle.textContent='تعديل';editToggle.setAttribute('aria-expanded','false');
+   editToggle.addEventListener('click',()=>{editorPanel.hidden=!editorPanel.hidden;editToggle.textContent=editorPanel.hidden?'تعديل':'إخفاء التعديل';editToggle.setAttribute('aria-expanded',String(!editorPanel.hidden));});
+   actions.append(editToggle);
+   editorPanel.append(editor,hint);
+   const aiEditBox=document.createElement('div');aiEditBox.className='clash-artifact-ai-edit';
+   const aiEditLabel=document.createElement('label');aiEditLabel.textContent='اطلب من CLASH تعديل الملف';
+   const aiEditInput=document.createElement('textarea');aiEditInput.className='clash-artifact-ai-edit-input';aiEditInput.rows=3;aiEditInput.placeholder=isPDF?'مثال: اختصر المقدمة وأضف عنوانًا واضحًا...':'مثال: أضف شريحة عن النتائج وغيّر ألوان العرض...';aiEditInput.dir='auto';
+   const aiEditButton=document.createElement('button');aiEditButton.type='button';aiEditButton.className='clash-artifact-ai-edit-button';aiEditButton.textContent='إرسال طلب التعديل';
+   aiEditButton.addEventListener('click',()=>{
+    const instruction=aiEditInput.value.trim(),currentContent=String(editor.value||'').trim();
+    if(!instruction){aiEditInput.focus();return}
+    if(!currentContent){alert('محتوى الملف فارغ، لا يمكن تعديله.');return}
+    if(busy){alert('انتظر حتى ينتهي الرد الحالي قبل تعديل الملف.');return}
+    if(pendingAttachments.length>=3){alert('أزل ملفًا من المرفقات أولًا؛ الحد الأقصى 3 ملفات.');return}
+    const extension=isPDF?'pdf':'pptx',baseName=String(title.value||item.name||'مستند').replace(/\.(pdf|pptx)$/i,'').trim()||'مستند';
+    pendingAttachments.push({name:baseName+'.'+extension,content:currentContent,ext:extension,loading:false});
+    writing.value='عدّل الملف المرفق وفق التعليمات التالية: '+instruction;
+    renderAttachmentChips();update();send();
+   });
+   aiEditBox.append(aiEditLabel,aiEditInput,aiEditButton);editorPanel.append(aiEditBox);
+   card.append(row,actions,editorPanel);
+  }else{
+   editorPanel.append(editor,hint,actions);card.append(row,editorPanel);
+  }
+  target.append(card);
   if(options.persist!==false)clashSaveArtifactCard(card);
   [title,editor,card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign,pdfAppUrl].filter(Boolean).forEach(field=>field.addEventListener('input',()=>clashSaveArtifactCard(card)));
   [card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign].filter(Boolean).forEach(field=>field.addEventListener('change',()=>clashSaveArtifactCard(card)));
@@ -2246,7 +2282,7 @@ function appendClashArtifactCard(target,item,options={}){
  const preview=document.createElement('button');preview.type='button';preview.className='clash-artifact-preview';preview.textContent='معاينة المحتوى';
  const source=document.createElement('div');source.className='clash-artifact-source';source.hidden=true;source.dir='auto';source.textContent=item.content;
  preview.addEventListener('click',()=>{source.hidden=!source.hidden;preview.textContent=source.hidden?'معاينة المحتوى':'إخفاء المحتوى'});
- actions.append(preview,button);card.append(row,actions,source);target.append(card);
+ actions.append(preview,button);editorPanel.append(row,actions,source);target.append(card);
  if(options.persist!==false)clashSaveArtifactCard(card);
 }
 function clashLoadScript(url,ready){
@@ -2445,15 +2481,51 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
 }
 async function clashCreatePPTX(name,content){
  await clashLoadScript('https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs/dist/pptxgen.bundle.js',()=>typeof window.PptxGenJS==='function');
- const data=JSON.parse(content),pptx=new window.PptxGenJS();
- if(!Array.isArray(data.slides)||!data.slides.length)throw new Error('بيانات العرض غير مكتملة.');
- pptx.layout='LAYOUT_WIDE';pptx.author='CLASH';pptx.subject=String(data.title||'عرض CLASH');pptx.theme={headFontFace:'Arial',bodyFontFace:'Arial',lang:'ar-EG'};
- data.slides.slice(0,24).forEach((item,index)=>{
-  const slide=pptx.addSlide();slide.background={color:index%2?'111114':'17171B'};
-  slide.addText(String(item.title||'شريحة '+(index+1)),{x:.7,y:.55,w:12,h:1.05,fontFace:'Arial',fontSize:28,bold:true,color:'F4F4F5',align:'right',rtlMode:true,margin:.08});
-  if(item.body)slide.addText(String(item.body),{x:.9,y:1.8,w:11.4,h:3.8,fontFace:'Arial',fontSize:20,color:'D7D7DC',align:'right',valign:'mid',rtlMode:true,fit:'shrink',margin:.12});
-  if(Array.isArray(item.bullets)&&item.bullets.length){const rows=item.bullets.slice(0,8).map(t=>({text:String(t),options:{bullet:{indent:16},breakLine:true}}));slide.addText(rows,{x:1.1,y:item.body?4.7:2,w:11,h:3.8,fontFace:'Arial',fontSize:19,color:'E5E5E8',align:'right',rtlMode:true,paraSpaceAfterPt:12,fit:'shrink',margin:.1})}
-  slide.addText('CLASH  •  '+(index+1),{x:.7,y:7.05,w:12,h:.25,fontFace:'Arial',fontSize:9,color:'77777F',align:'left',margin:0});
+ const raw=String(content||'').trim();let data=null;
+ try{data=JSON.parse(raw)}catch(firstError){
+  const cleaned=raw.replace(/^\x60{3,}[^\n]*\n?/,'').replace(/\n?\x60{3,}$/,'').trim();
+  const from=cleaned.indexOf('{'),to=cleaned.lastIndexOf('}');
+  if(from>=0&&to>from){try{data=JSON.parse(cleaned.slice(from,to+1))}catch(secondError){throw new Error('محتوى العرض ليس JSON صالحًا. اطلب من CLASH إعادة إنشاء العرض.')}}else throw new Error('محتوى العرض غير صالح. اطلب من CLASH إعادة إنشاء العرض.');
+ }
+ const slides=Array.isArray(data?.slides)?data.slides.filter(item=>item&&typeof item==='object').slice(0,24):[];
+ if(!slides.length)throw new Error('العرض لا يحتوي على شرائح صالحة.');
+ const pptx=new window.PptxGenJS(),accentMap={blue:'3978D4',emerald:'168A72',gold:'B88932',violet:'7567D8'};
+ const accent=accentMap[String(data.theme||'blue').toLowerCase()]||accentMap.blue;
+ const deckTitle=String(data.title||name||'عرض تقديمي').replace(/\.pptx$/i,'').slice(0,120);
+ pptx.layout='LAYOUT_WIDE';pptx.author='CLASH';pptx.subject=deckTitle;pptx.company='CLASH';pptx.lang='ar-EG';
+ pptx.theme={headFontFace:'Arial',bodyFontFace:'Arial',lang:'ar-EG'};
+ slides.forEach((item,index)=>{
+  const slide=pptx.addSlide(),title=String(item.title||'شريحة '+(index+1)).slice(0,180);
+  const body=String(item.body||'').slice(0,1500);
+  const bullets=(Array.isArray(item.bullets)?item.bullets:[]).map(value=>String(value?.text??value??'').trim()).filter(Boolean).slice(0,7);
+  const isCover=index===0||String(item.layout||'').toLowerCase()==='cover';
+  if(isCover){
+   slide.background={color:'101827'};
+   slide.addShape('rect',{x:0,y:0,w:13.333,h:.16,line:{color:accent,transparency:100},fill:{color:accent}});
+   slide.addShape('rect',{x:11.95,y:.8,w:.12,h:5.6,line:{color:accent,transparency:100},fill:{color:accent}});
+   slide.addText('CLASH  •  PRESENTATION',{x:.85,y:.85,w:5.2,h:.32,fontFace:'Arial',fontSize:10,bold:true,color:accent,charSpacing:2,align:'left',margin:0});
+   slide.addText(String(data.title||title).slice(0,140),{x:1.0,y:2.15,w:10.4,h:1.35,fontFace:'Arial',fontSize:34,bold:true,color:'FFFFFF',align:'right',rtlMode:true,fit:'shrink',margin:.05});
+   slide.addText(String(data.subtitle||body||'عرض تقديمي من إعداد CLASH').slice(0,320),{x:1.05,y:3.75,w:10.25,h:1.45,fontFace:'Arial',fontSize:19,color:'D8E1EF',align:'right',rtlMode:true,valign:'top',fit:'shrink',margin:.08});
+   if(bullets.length)slide.addText(bullets.slice(0,3).join('     •     '),{x:1.05,y:5.75,w:10.2,h:.65,fontFace:'Arial',fontSize:13,color:'B7C5D9',align:'right',rtlMode:true,fit:'shrink',margin:.05});
+   slide.addText('تم الإنشاء باستخدام CLASH',{x:.9,y:7.05,w:5,h:.2,fontFace:'Arial',fontSize:9,color:'8795AA',align:'left',margin:0});
+   return;
+  }
+  slide.background={color:'F5F7FB'};
+  slide.addShape('rect',{x:12.9,y:.48,w:.12,h:1.02,line:{color:accent,transparency:100},fill:{color:accent}});
+  slide.addText(deckTitle,{x:.75,y:.43,w:3.6,h:.25,fontFace:'Arial',fontSize:9,bold:true,color:'718096',align:'left',margin:0});
+  slide.addText(title,{x:.8,y:.82,w:11.6,h:.72,fontFace:'Arial',fontSize:25,bold:true,color:'18243A',align:'right',rtlMode:true,fit:'shrink',margin:0});
+  slide.addShape('rect',{x:.85,y:1.68,w:11.45,h:.025,line:{color:'DDE3ED',transparency:100},fill:{color:'DDE3ED'}});
+  let bodyY=1.95;
+  if(body){slide.addText(body,{x:.95,y:bodyY,w:11.05,h:1.5,fontFace:'Arial',fontSize:16,color:'3F4B5D',align:'right',rtlMode:true,valign:'top',fit:'shrink',margin:.08,paraSpaceAfterPt:8});bodyY=3.58;}
+  const itemH=Math.min(.74,Math.max(.5,(6.45-bodyY)/Math.max(1,bullets.length)));
+  bullets.forEach((bullet,bulletIndex)=>{
+   const y=bodyY+bulletIndex*(itemH+.08);if(y+itemH>6.9)return;
+   slide.addShape('roundRect',{x:.95,y,w:11.05,h:itemH,line:{color:'E3E8F0',width:.7},fill:{color:'FFFFFF'}});
+   slide.addShape('ellipse',{x:11.55,y:y+Math.max(.16,(itemH-.12)/2),w:.12,h:.12,line:{color:accent,transparency:100},fill:{color:accent}});
+   slide.addText(bullet,{x:1.2,y:y+.06,w:10.1,h:itemH-.12,fontFace:'Arial',fontSize:15,color:'263449',align:'right',rtlMode:true,valign:'mid',fit:'shrink',margin:.04});
+  });
+  slide.addText(String(index+1).padStart(2,'0')+'  /  '+String(slides.length).padStart(2,'0'),{x:.8,y:7.06,w:2.2,h:.18,fontFace:'Arial',fontSize:9,color:'7B8798',align:'left',margin:0});
+  slide.addText('CLASH',{x:10.7,y:7.06,w:1.5,h:.18,fontFace:'Arial',fontSize:9,bold:true,color:accent,align:'right',margin:0});
  });
  await pptx.writeFile({fileName:name});
 }
@@ -3523,9 +3595,9 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   if(artifacts.length){
    const plain=stripClashArtifactBlocks(rawReply).trim();
    if(textEditorMode){
-    const editorItem=artifacts.find(item=>item.type==='pdf'||item.type==='audio');
+    const editorItem=artifacts.find(item=>['pdf','audio','docx','xlsx','pptx'].includes(item.type));
     displayReply='';
-    historyReply=(pdfEditorMode?'تم إعداد مسودة PDF قابلة للتحرير بعنوان: ':officeEditorMode?'تم إعداد ملف Office قابل للمراجعة والتعديل بعنوان: ':'تم إعداد نص صوتي قابل للتحرير باسم: ')+String(editorItem?.name||'المستند').replace(/\.(pdf|docx|xlsx|pptx|mp3|mpeg|wav)$/i,'');
+    historyReply=(pdfEditorMode?'تم إعداد مسودة PDF قابلة للتحرير بعنوان: ':artifacts.some(item=>item.type==='pptx')?'تم إعداد عرض PowerPoint قابل للمراجعة والتعديل بعنوان: ':officeEditorMode?'تم إعداد ملف Office قابل للمراجعة والتعديل بعنوان: ':'تم إعداد نص صوتي قابل للتحرير باسم: ')+String(editorItem?.name||'المستند').replace(/\.(pdf|docx|xlsx|pptx|mp3|mpeg|wav)$/i,'');
    }else{
     displayReply=plain||'جهزت لك الملف المطلوب.';
     historyReply=(plain||'تم تجهيز الملف المطلوب.')+'\\n'+artifacts.map(item=>'[ملف جاهز: '+item.name+']').join('\\n');
@@ -3536,10 +3608,6 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   }
   if(displayReply)await animateAssistantReply(reply,displayReply);else reply.textContent='';
   artifacts.forEach(item=>appendClashArtifactCard(reply,item));
-  if(artifacts.some(item=>item.type==='pdf')){
-   const pdfButton=[...reply.querySelectorAll('.clash-artifact-card [data-clash-artifact-download]')].find(button=>button.dataset.artifactType==='pdf');
-   if(pdfButton){pdfButton.textContent='إنشاء نسخة PDF جديدة';setTimeout(()=>{if(pdfButton.isConnected)pdfButton.click()},80)}
-  }
   if(searchSources.length)appendClashWebSources(reply,searchSources);
   if(displayReply)addAssistantCopy(reply.parentElement,displayReply);
   pushHistory({role:'assistant',content:historyReply});
