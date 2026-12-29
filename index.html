@@ -2647,6 +2647,9 @@ function renderSmartText(target,text){
   flushNormal();
 }
 
+function clashWantsCurriculumSearch(value){
+ return /(منهج|مناهج|كتاب(?:ي|نا|ك)?|الصف|المرحلة|الترم|مقرر|دروس|امتحان|تقييمات|أزهر|ازهر|ثانوي|إعدادي|اعدادي|ابتدائي|بكالوريا|المعهد|مدرسة|مدرسي|curriculum|textbook|school grade)/i.test(String(value||''));
+}
 function clashWantsWebSearch(value){
  const text=String(value||'');
  return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|بحث عن|جوجل|google|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
@@ -4101,7 +4104,8 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false);}
   return;
  }
- const wantsWebSearch=clashWantsWebSearch(text);
+ const curriculumSearch=clashWantsCurriculumSearch(text);
+ const wantsWebSearch=clashWantsWebSearch(text)||curriculumSearch;
  update();busy=true;update();const reply=addLine('ai',wantsWebSearch?'جاري البحث...':'جاري التفكير...');
  try{
   if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');
@@ -4109,7 +4113,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   activeRequestController=new AbortController();
   let searchSources=[],searchContext='';
   if(wantsWebSearch){
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text,curriculumMode:/(منهج|مناهج|كتاب|الصف|المرحلة|الترم|مقرر|دروس|امتحان|تقييمات|ازهر|أزهر|ثانوي|اعدادي|إعدادي|ابتدائي|بكالوريا|curriculum|textbook|school grade)/i.test(text)}),signal:activeRequestController.signal});
+   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text,curriculumMode:curriculumSearch}),signal:activeRequestController.signal});
    const searchData=await searchResponse.json().catch(()=>({}));
    if(!searchResponse.ok)throw new Error(searchData.error||'تعذر إكمال البحث على الإنترنت.');
    searchSources=Array.isArray(searchData.results)?searchData.results:[];
