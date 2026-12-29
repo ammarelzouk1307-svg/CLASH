@@ -809,7 +809,7 @@ export default {
       }
 
       const completedChoice = data.choices?.[0];
-      if ((requestedArtifactType || body.projectMode === true) && !codeRequest && completedChoice?.finish_reason === "length" && requestedArtifactType !== "pdf") {
+      if ((requestedArtifactType || body.projectMode === true) && !codeRequest && completedChoice?.finish_reason === "length" && requestedArtifactType !== "pdf" && requestedArtifactType !== "pptx") {
         return new Response(JSON.stringify({
           error: requestedArtifactType
             ? "المستند اتقص قبل ما يكتمل. اطلب نسخة أقصر أو قسّم المحتوى إلى أجزاء، ولن أرسل ملفًا فارغًا."
