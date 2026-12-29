@@ -503,7 +503,7 @@ export default {
           .replace(/\s+/g, " ").trim();
         const results = [];
         const seen = new Set();
-        const addResult = (title, rawUrl, snippet) => {
+        const addResult = (title, rawUrl, snippet, engine = "Web") => {
           try {
             const parsed = new URL(String(rawUrl || "").trim(), "https://duckduckgo.com");
             let target = parsed.searchParams.get("uddg") || parsed.searchParams.get("url") || parsed.href;
@@ -519,7 +519,8 @@ export default {
               title: cleanTitle,
               url: finalUrl.href,
               domain: finalUrl.hostname.replace(/^www\./i, ""),
-              snippet: decodeEntities(snippet).slice(0, 420)
+              snippet: decodeEntities(snippet).slice(0, 420),
+              engine
             });
           } catch (_) {}
         };
@@ -539,6 +540,27 @@ export default {
         };
 
         const providers = [
+          async () => {
+            const response = await fetch("https://www.google.com/search?hl=ar&gl=eg&num=10&q=" + encodeURIComponent(query), {
+              headers: {
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                "Accept": "text/html,application/xhtml+xml",
+                "Accept-Language": "ar-EG,ar;q=0.9,en;q=0.7"
+              },
+              signal: request.signal
+            });
+            if (!response.ok) throw new Error("Google Search HTTP " + response.status);
+            const html = await response.text();
+            const blocks = [...html.matchAll(new RegExp('<div class="MjjYud"[^>]*>([\\s\\S]*?)<\\/div>\\s*<\\/div>', "gi"))];
+            for (const item of blocks.slice(0, 12)) {
+              const block = item[1];
+              const title = block.match(new RegExp('<h3[^>]*>([\\s\\S]*?)<\\/h3>', "i"))?.[1] || "";
+              const href = block.match(new RegExp('<a[^>]+href="(https?:[^"]+|\\/url\\?q=[^"]+)"[^>]*>[\\s\\S]*?<h3', "i"))?.[1] || "";
+              const snippet = block.match(new RegExp('<div class="(?:VwiC3b|yXK7lf|GI74Re)[^"]*"[^>]*>([\\s\\S]*?)<\\/div>', "i"))?.[1] || "";
+              if (title && href) addResult(title, href, snippet, "Google");
+            }
+            if (!results.length) throw new Error("Google did not return readable result blocks");
+          },
           async () => {
             const response = await fetch("https://html.duckduckgo.com/html/", {
               method: "POST",
