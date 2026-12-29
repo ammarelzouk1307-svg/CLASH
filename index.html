@@ -4359,6 +4359,7 @@ async function studyAsk(){
  const typed=studyInput.value.trim(),files=pendingAttachments.slice(),selectedImage=imageAttachment,selectedVideo=videoAttachment;
  if((!typed&&!files.length&&!selectedImage&&!selectedVideo)||studyBusy)return;
  if(/(?:اعمل|اعملي|اعمللي|اكتبلي|اكتب|جهز|حضّر|عاوز|عايزة|عايز|هات|ابدأ|شغل|اختبرني|امتحني).{0,45}(?:لعب[هة]|اسئل[هة]|اختبار|كويز)|(?:لعب[هة] اسئل[هة]|كويز|اختبار تفاعلي|اختبرني\s+(?:في|عن)|امتحني\s+(?:في|عن))/i.test(typed)){
+  if(files.some(file=>file.loading)){alert('استنى لحد ما قراءة الملف تكتمل، وبعدها ابدأ اللعبة.');return}
   const seed=files.length?files.map(file=>'[ملف: '+file.name+']\\n'+String(file.content||'').slice(0,16000)).join('\\n\\n').slice(0,18000):'';
   pendingAttachments=[];imageAttachment=null;videoAttachment=null;renderAttachmentChips();studyInput.value='';studyQuizOpen({topic:typed,source:seed,sourceName:files.map(file=>file.name).join('، ')});return;
  }
