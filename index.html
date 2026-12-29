@@ -824,7 +824,7 @@ body.preview-open .center{
 .snow-stack-ball.snow-head .snow-hat{position:absolute;z-index:4;left:18%;top:-10%;width:64%;height:20%;border-radius:.18em .18em .06em .06em;background:linear-gradient(180deg,#293b50,#17283b);box-shadow:0 .05em .08em #1b2b3d66;pointer-events:none;animation:snowmanPartsIn .7s ease-out both}
 .snow-stack-ball.snow-head .snow-hat:after{content:"";position:absolute;left:-13%;bottom:-19%;width:126%;height:22%;border-radius:.08em;background:linear-gradient(180deg,#405a75,#1b2b3e)}
 @keyframes snowmanPartsIn{0%{opacity:0;transform:translateY(-.35em) scale(.4)}75%{opacity:1;transform:translateY(.04em) scale(1.1)}100%{opacity:1;transform:translateY(0) scale(1)}}
-.snow-stack-pop{animation:snowStackPop .58s cubic-bezier(.18,.9,.25,1.25)}@keyframes snowStackPop{0%{transform:translateY(-45px) scale(.8);opacity:.35}65%{transform:translateY(5px) scale(1.08);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+.snow-stack-pop{animation:snowStackPop .58s cubic-bezier(.18,.9,.25,1.25)}@keyframes snowStackPop{0%{transform:translateY(-45px) scale(.8);opacity:.35}65%{transform:translateY(5px) scale(1.08);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}.snow-stack-ball.snow-lean-bottom,.snow-stack-ball.snow-lean-middle,.snow-stack-ball.snow-lean-head{transition:transform .42s cubic-bezier(.2,.75,.2,1)}.snow-stack-ball.snow-lean-bottom{transform:translate3d(0,0,0) rotate(.5deg)}.snow-stack-ball.snow-lean-middle{transform:translate3d(3px,0,0) rotate(2deg)}.snow-stack-ball.snow-lean-head{transform:translate3d(6px,0,0) rotate(4deg)}
 .snow-stack-ball.snow-middle.snow-dragging .snow-arm.left{transform:rotate(-45deg)}.snow-stack-ball.snow-middle.snow-dragging .snow-arm.right{transform:rotate(45deg)}
 @media(max-width:520px){.snow-stack-layer{top:-150px;height:150px}}
 @media(prefers-reduced-motion:reduce){.snowflake{transition-duration:3s!important}}
@@ -3487,7 +3487,7 @@ update();
   drag.ball.style.left=(drag.x-drag.size/2)+'px';drag.ball.style.top=(drag.y-drag.size/2)+'px';
  }
  function getStackTarget(prev,size){return{x:prev.x,y:prev.y-(prev.size/2+size/2)+1,level:(prev.level||0)+1}}
- function decorateBall(item,level,show=true){if(Number.isFinite(level)&&level>=0)item.level=level;item.element.classList.remove('snow-middle','snow-head','snowman-complete');item.element.innerHTML='';if(!show)return;if(level===1){item.element.classList.add('snow-middle');item.element.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span><span class="snow-button"></span><span class="snow-button snow-button-two"></span><span class="snow-button snow-button-three"></span><span class="snow-arm left"></span><span class="snow-arm right"></span>'}if(level===2){item.element.classList.add('snow-head','snowman-complete');item.element.innerHTML='<span class="snow-face"><span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span><span class="snow-hat"></span></span>'}}
+ function decorateBall(item,level,show=true){if(Number.isFinite(level)&&level>=0)item.level=level;item.element.classList.remove('snow-middle','snow-head','snowman-complete','snow-lean-bottom','snow-lean-middle','snow-lean-head');item.element.innerHTML='';if(!show)return;if(level===1){item.element.classList.add('snow-middle');item.element.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span><span class="snow-button"></span><span class="snow-button snow-button-two"></span><span class="snow-button snow-button-three"></span><span class="snow-arm left"></span><span class="snow-arm right"></span>'}if(level===2){item.element.classList.add('snow-head','snowman-complete');item.element.innerHTML='<span class="snow-face"><span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span><span class="snow-hat"></span></span>'}}
  function refreshSnowmanDetails(){
   const balls=placed.filter(item=>item.element&&item.element.isConnected);
   balls.forEach(item=>decorateBall(item,item.level??0,false));
@@ -3504,7 +3504,7 @@ update();
    if(fits(bottom,middle)&&fits(middle,head)){chosen=[bottom,middle,head];break}
   }
   if(!chosen)return false;
-  decorateBall(chosen[0],0,true);decorateBall(chosen[1],1,true);decorateBall(chosen[2],2,true);
+  decorateBall(chosen[0],0,true);decorateBall(chosen[1],1,true);decorateBall(chosen[2],2,true);chosen[0].element.classList.add('snow-lean-bottom');chosen[1].element.classList.add('snow-lean-middle');chosen[2].element.classList.add('snow-lean-head');
   if(eyePointer&&!eyeFrame)eyeFrame=requestAnimationFrame(aimSnowmanFace);
   return true;
  }
