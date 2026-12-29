@@ -1069,6 +1069,29 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 }
 .chat-drawer .drawer-footer>.new-chat-button:not(.project-new-chat-button) svg{width:16px!important;height:16px!important}
 
+
+/* Media/library is a full-screen replacement for the complete chat start screen */
+.app.media-library-open>.center,
+.app.media-library-open>#conversation,
+.app.media-library-open>#scrollBottomButton,
+.app.media-library-open>#menuButton,
+.app.media-library-open>.scroll-bottom-button{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+.app.media-library-open>#drawerMediaPage{
+ display:flex!important;
+ position:fixed!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ min-height:100dvh!important;
+ z-index:9999!important;
+ background:var(--app-bg,#111)!important;
+}
+.app.media-library-open>#drawerMediaPage[hidden]{display:none!important}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
