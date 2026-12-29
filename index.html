@@ -1012,6 +1012,43 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 .drawer-media-open-file{min-height:31px;flex:none;padding:0 10px;border:1px solid #555;border-radius:8px;background:#343434;color:#f3f3f3;font-size:10px;cursor:pointer}
 .drawer-media-open-file:hover{background:#444;border-color:#777}
 
+
+/* Remove the entire pinned-project shelf from the navigation drawer */
+.chat-drawer .drawer-divider,
+.chat-drawer .drawer-section-head,
+.chat-drawer .project-list,
+.chat-drawer>.exit-project-button{display:none!important}
+.chat-drawer>.drawer-chats-label{margin-top:18px!important}
+
+
+.drawer-media-page{
+ position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;overflow:hidden;
+ background:var(--app-bg,#111);color:var(--text,#f5f5f5);direction:rtl;
+ padding:calc(16px + env(safe-area-inset-top,0px)) clamp(15px,4vw,38px) calc(16px + env(safe-area-inset-bottom,0px));
+}
+.drawer-media-page[hidden]{display:none!important}
+.drawer-media-page-head{display:flex;align-items:center;gap:14px;flex:none;min-height:62px;padding-bottom:14px;border-bottom:1px solid #ffffff18}
+.drawer-media-back{width:42px;height:42px;flex:none;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0a;color:inherit;font-size:25px;cursor:pointer}
+.drawer-media-page-head>div{display:flex;flex-direction:column;gap:3px}
+.drawer-media-page-head strong{font-size:20px;font-weight:700}
+.drawer-media-page-head small{font-size:12px;color:#929292}
+.drawer-media-page-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 0 30px;scrollbar-width:thin}
+.drawer-media-page-content .drawer-media-image-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.drawer-media-page-content .drawer-media-image-tile{padding:7px}
+.drawer-media-page-content .drawer-media-image-tile img{aspect-ratio:1/1}
+.drawer-media-page-content .drawer-media-caption{font-size:13px}
+.drawer-media-page-content .drawer-media-image-tile small{font-size:11px}
+.drawer-media-page-content .drawer-media-file-list{max-width:900px;margin:0 auto;gap:10px}
+.drawer-media-page-content .drawer-media-file-row{padding:13px}
+.drawer-media-page-content .drawer-media-file-details strong{font-size:14px}
+.drawer-media-page-content .drawer-media-file-details small{font-size:11px}
+.drawer-media-page-content .drawer-media-file-icon{width:44px;height:44px;font-size:10px}
+.drawer-media-page-content .drawer-media-open-file{font-size:12px;min-height:36px}
+.drawer-media-page-content .drawer-media-heading{padding-bottom:18px}
+.drawer-media-page-content .drawer-media-heading strong{font-size:18px}
+.drawer-media-page-content .drawer-media-heading span{font-size:12px}
+.drawer-media-page-content .drawer-media-empty{padding:55px 15px;font-size:15px}
+
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -1130,6 +1167,15 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 <div class="hint">A QUIET SPACE FOR YOUR THOUGHTS</div>
 </section>
 <section class="conversation" id="conversation" aria-live="polite"></section>
+
+<section class="drawer-media-page" id="drawerMediaPage" hidden aria-label="محتوى المحادثات">
+ <header class="drawer-media-page-head">
+  <button class="drawer-media-back" id="drawerMediaBack" type="button" aria-label="العودة للدردشات">←</button>
+  <div><strong id="drawerMediaPageTitle">الصور</strong><small id="drawerMediaPageSubtitle">من كل محادثاتك</small></div>
+ </header>
+ <div class="drawer-media-page-content" id="drawerMediaPageContent"></div>
+</section>
+
 <button class="scroll-bottom-button" id="scrollBottomButton" type="button" aria-label="الانتقال لآخر رسالة" title="آخر رسالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></button>
 <div class="photo-editor-overlay" id="photoEditorOverlay" aria-hidden="true">
  <div class="photo-editor-dialog">
@@ -1186,6 +1232,7 @@ let clashCurrentPdfPreview=null,clashCurrentPdfPreviewUrl='';
 const photoAttachment=document.getElementById('photoAttachment'),photoAttachmentThumb=document.getElementById('photoAttachmentThumb'),photoAttachmentName=document.getElementById('photoAttachmentName'),photoAttachmentRemove=document.getElementById('photoAttachmentRemove');
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),newProjectChatButton=document.getElementById('newProjectChatButton'),exitProjectButton=document.getElementById('exitProjectButton'),chatList=document.getElementById('chatList'),chatListHeading=document.getElementById('chatListHeading'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
+const drawerMediaPage=document.getElementById('drawerMediaPage'),drawerMediaPageContent=document.getElementById('drawerMediaPageContent'),drawerMediaPageTitle=document.getElementById('drawerMediaPageTitle'),drawerMediaPageSubtitle=document.getElementById('drawerMediaPageSubtitle'),drawerMediaBack=document.getElementById('drawerMediaBack');
 const drawerSearchToggle=document.getElementById('drawerSearchToggle'),drawerSearchWrap=document.getElementById('drawerSearchWrap'),drawerSearchInput=document.getElementById('drawerSearchInput'),drawerPhotosButton=document.getElementById('drawerPhotosButton'),drawerLibraryButton=document.getElementById('drawerLibraryButton'),drawerProjectsButton=document.getElementById('drawerProjectsButton'),drawerWorkspaceButton=document.getElementById('drawerWorkspaceButton'),drawerExploreButton=document.getElementById('drawerExploreButton');
 const scrollBottomButton=document.getElementById('scrollBottomButton');document.body.appendChild(scrollBottomButton);
 const workspacePanel=document.getElementById('workspacePanel'),workspaceEditor=document.getElementById('workspaceEditor'),workspaceCodeTab=document.getElementById('workspaceCodeTab'),workspacePreviewTab=document.getElementById('workspacePreviewTab'),workspaceCodeView=document.getElementById('workspaceCodeView'),workspacePreviewView=document.getElementById('workspacePreviewView'),workspacePreviewFrame=document.getElementById('workspacePreviewFrame'),workspacePreviewNote=document.getElementById('workspacePreviewNote'),workspaceLanguageLabel=document.getElementById('workspaceLanguage'),workspaceFileName=document.getElementById('workspaceFileName'),workspaceSaveState=document.getElementById('workspaceSaveState'),workspaceProjectLabel=document.getElementById('workspaceProjectLabel'),workspaceClearButton=document.getElementById('workspaceClearButton'),workspaceRefreshButton=document.getElementById('workspaceRefreshButton'),workspacePanelClose=document.getElementById('workspacePanelClose'),workspaceMobileButton=document.getElementById('workspaceMobileButton'),workspaceMobileMenu=document.getElementById('workspaceMobileMenu'),workspaceMobileCancel=document.getElementById('workspaceMobileCancel');
@@ -1675,8 +1722,8 @@ function drawerRenderFileItems(items){
  });
  chatList.append(list);
 }
-function drawerRenderMediaItems(mode,items){
- if(mode==='images')drawerRenderImageItems(items);else drawerRenderFileItems(items);
+function drawerRenderMediaItems(mode,items,target=chatList){
+ if(mode==='images')drawerRenderImageItems(items,target);else drawerRenderFileItems(items,target);
 }
 async function drawerCollectImages(){
  const output=[],seen=new Set(),ordered=chats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -1766,6 +1813,7 @@ async function drawerCollectFiles(){
 }
 async function drawerOpenMediaConversation(item,kind){
  if(!item?.chatId)return;
+ drawerMediaPage.hidden=true;drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');
  if(history.length)persistCurrentConversation();
  if(kind==='file'&&item.kind==='artifact')await clashLoadArchivedArtifacts(item.chatId);
  openSavedConversation(item.chatId);
@@ -1787,9 +1835,9 @@ async function drawerOpenMediaConversation(item,kind){
   }
  },360);
 }
-function renderDrawerMediaView(mode){
- if(drawerMediaCache[mode]){drawerRenderMediaItems(mode,drawerMediaCache[mode]);return}
- chatList.replaceChildren(drawerMediaEmpty(mode==='images'?'جاري جمع الصور من المحادثات...':'جاري جمع الملفات من المحادثات...'));
+function renderDrawerMediaView(mode,target=chatList){
+ if(drawerMediaCache[mode]){drawerRenderMediaItems(mode,drawerMediaCache[mode],target);return}
+ target.replaceChildren(drawerMediaEmpty(mode==='images'?'جاري جمع الصور من المحادثات...':'جاري جمع الملفات من المحادثات...'));
  if(drawerMediaLoading[mode])return;
  drawerMediaLoading[mode]=true;
  const token=++drawerMediaTokens[mode];
@@ -1797,12 +1845,12 @@ function renderDrawerMediaView(mode){
  collect.then(items=>{
   if(token!==drawerMediaTokens[mode])return;
   drawerMediaCache[mode]=items;drawerMediaLoading[mode]=false;
-  if(drawerFilter===mode&&chatDrawer.classList.contains('open'))drawerRenderMediaItems(mode,items);
+  if(drawerFilter===mode&&(chatDrawer.classList.contains('open')||!drawerMediaPage.hidden))drawerRenderMediaItems(mode,items,drawerMediaPage.hidden?chatList:drawerMediaPageContent);
  }).catch(error=>{
   if(token!==drawerMediaTokens[mode])return;
   drawerMediaLoading[mode]=false;
-  if(drawerFilter===mode&&chatDrawer.classList.contains('open')){
-   chatList.replaceChildren(drawerMediaEmpty('تعذر تحميل المحتوى المحفوظ. افتح المكتبة مرة أخرى للمحاولة.'));
+  if(drawerFilter===mode&&(chatDrawer.classList.contains('open')||!drawerMediaPage.hidden)){
+   (drawerMediaPage.hidden?chatList:drawerMediaPageContent).replaceChildren(drawerMediaEmpty('تعذر تحميل المحتوى المحفوظ. افتح الصفحة مرة أخرى للمحاولة.'));
   }
  });
 }
@@ -2146,7 +2194,11 @@ function setDrawerFilter(filter){
  }
  [drawerPhotosButton,drawerLibraryButton].forEach(button=>button.classList.toggle('active',(filter==='images'&&button===drawerPhotosButton)||(filter==='files'&&button===drawerLibraryButton)));
  if(drawerSearchInput)drawerSearchInput.value='';
- renderChatList();
+ drawerMediaPageTitle.textContent=filter==='images'?'الصور':'المكتبة';
+ drawerMediaPageSubtitle.textContent=filter==='images'?'كل الصور من جميع محادثاتك':'كل الملفات من جميع محادثاتك';
+ drawerMediaPage.hidden=false;
+ closeChatDrawer();
+ renderDrawerMediaView(filter,drawerMediaPageContent);
 }
 drawerSearchToggle.addEventListener('click',()=>{
  const opening=drawerSearchWrap.hidden;
@@ -2155,6 +2207,13 @@ drawerSearchToggle.addEventListener('click',()=>{
  else{drawerSearchInput.value='';renderChatList()}
 });
 drawerSearchInput.addEventListener('input',()=>{drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');renderChatList()});
+
+drawerMediaBack.addEventListener('click',()=>{
+ drawerMediaPage.hidden=true;drawerFilter='all';
+ drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');
+ renderChatList();
+});
+
 drawerPhotosButton.addEventListener('click',()=>setDrawerFilter(drawerFilter==='images'?'all':'images'));
 drawerLibraryButton.addEventListener('click',()=>setDrawerFilter(drawerFilter==='files'?'all':'files'));
 drawerProjectsButton.addEventListener('click',()=>{
