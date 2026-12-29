@@ -795,8 +795,15 @@ export default {
         }
         const providerMessage = String(payload?.error?.message || "Groq request failed.");
         const isRateLimited = upstream.status === 429 || /rate.?limit|requests per day|requests per minute|tokens per minute|\bRPD\b|\bRPM\b|\bTPM\b|\bTPD\b/i.test(providerMessage);
+        const isToolChoiceMismatch = /tool choice is none.*model called a tool|model called a tool.*tool choice is none|tool_calls?.*not allowed|tool call.*not allowed/i.test(providerMessage);
         if (isRateLimited) {
           chatRateLimited = true;
+          lastChatError = providerMessage;
+          continue;
+        }
+        // A model can emit an unsupported tool call even though this endpoint
+        // intentionally sends no tools. Try the next configured model instead.
+        if (isToolChoiceMismatch) {
           lastChatError = providerMessage;
           continue;
         }
