@@ -3647,23 +3647,23 @@ update();
  const stage=document.getElementById('snowStage'),wrap=document.getElementById('snowInputWrap');
  const layer=document.getElementById('snowStackLayer'),pile=document.getElementById('snowPile');
  if(!stage||!wrap||!layer||!pile)return;
- const BALL_LIMITS=[54,42,32],layerHeight=()=>layer.clientHeight||156;
+ const BALL_LIMITS=[64,49,37],layerHeight=()=>layer.clientHeight||156;
  let snowEnabled=true;try{snowEnabled=localStorage.getItem('clash_snow_enabled_v1')!=='false'}catch(error){}
  let grains=0,placed=[],drag=null,moving=null,spawnTimer=null,idleTimer=null,stormTimer=null,storming=false,ballSequence=0;
  const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  stage.style.display=snowEnabled?'':'none';layer.style.display=snowEnabled?'':'none';
- function updatePile(){pile.style.setProperty('--pile-rise',Math.min(15,Math.sqrt(Math.max(0,grains))*1.35)+'px')}
+ function updatePile(){pile.style.setProperty('--pile-rise',Math.min(28,Math.sqrt(Math.max(0,grains))*2.05)+'px')}
  function addGrain(x){
   if(!snowEnabled||storming)return;
   const old=pile.querySelector('.snow-grain');
-  if(pile.querySelectorAll('.snow-grain').length>=38&&old)old.remove();
+  if(pile.querySelectorAll('.snow-grain').length>=150&&old)old.remove();
   const g=document.createElement('i'),size=rand(2.2,6.2),left=clamp(x,1,Math.max(2,wrap.clientWidth-5)),bottom=rand(2,14);
   g.className='snow-grain';
   g.style.cssText='left:'+left+'px;width:'+size+'px;height:'+size+'px;bottom:'+bottom+'px;opacity:'+rand(.58,.98);
   g.dataset.snowX=String(left+size/2);
   g.dataset.snowY=String((pile.offsetTop||0)+(pile.clientHeight||42)-bottom-size/2);
-  pile.append(g);grains=Math.min(38,grains+1);
-  if(grains%13===0&&pile.querySelectorAll('.snow-mound').length<2){
+  pile.append(g);grains=Math.min(150,grains+1);
+  if(grains%12===0&&pile.querySelectorAll('.snow-mound').length<5){
    const mound=document.createElement('i');mound.className='snow-mound';
    mound.style.left=clamp(x-rand(8,20),0,Math.max(0,wrap.clientWidth-35))+'px';
    mound.style.setProperty('--mound-w',rand(20,48)+'px');mound.style.setProperty('--mound-h',rand(5,11)+'px');pile.append(mound);
@@ -3671,15 +3671,15 @@ update();
   updatePile();
  }
  function dropFlake(){
-  if(!snowEnabled||document.hidden||storming||stage.querySelectorAll('.snowflake').length>=10)return;
+  if(!snowEnabled||document.hidden||storming||stage.querySelectorAll('.snowflake').length>=24)return;
   const wr=wrap.getBoundingClientRect();if(wr.width<80||wr.top<-30||wr.top>innerHeight)return;
   const edgePad=12,edgeSide=Math.random()<.5?'left':'right';
   const x=rand(edgeSide==='left'?edgePad:Math.max(edgePad,innerWidth-edgePad-100),edgeSide==='left'?Math.max(edgePad+1,Math.min(innerWidth*.35,180)):Math.max(edgePad+1,innerWidth-edgePad));
   const lands=(x>=wr.left-5&&x<=wr.right+5)||Math.abs(x-wr.left)<110||Math.abs(x-wr.right)<110;
   const targetY=lands?wr.top-rand(0,3):innerHeight+35;
-  const duration=rand(2.6,4.2),drift=rand(-8,8),f=document.createElement('i');
+  const duration=rand(2.5,4.4),drift=rand(-10,10),f=document.createElement('i');
   f.className='snowflake';if(Math.random()<.11)f.classList.add('snow-crystal');
-  f.style.left=x+'px';f.style.top='-22px';f.style.setProperty('--flake-size',rand(2.1,6.1)+'px');
+  f.style.left=x+'px';f.style.top='-22px';f.style.setProperty('--flake-size',rand(3.2,7.4)+'px');
   f.style.setProperty('--flake-opacity',rand(.42,.9));f.style.setProperty('--drop-time',duration+'s');stage.append(f);
   requestAnimationFrame(()=>{if(!f.isConnected||storming)return;f.style.transform='translate3d('+drift+'px,'+(targetY+22)+'px,0) rotate('+rand(120,540)+'deg)'});
   setTimeout(()=>{if(!f.isConnected)return;if(lands&&!storming)addGrain(x-wr.left+drift);f.remove()},duration*1000+80);
@@ -3687,8 +3687,8 @@ update();
  function startSnowfall(){
   if(!snowEnabled||document.hidden||storming)return;
   if(spawnTimer)clearInterval(spawnTimer);
-  for(let i=0;i<7;i++)setTimeout(dropFlake,i*230);
-  spawnTimer=setInterval(dropFlake,560);
+  for(let i=0;i<16;i++)setTimeout(dropFlake,i*115);
+  spawnTimer=setInterval(dropFlake,230);
  }
  function collectNearby(x,y,radius){
   let got=0;
@@ -3701,6 +3701,16 @@ update();
  }
  function updateScoop(e){
   if(!drag||e.pointerId!==drag.id)return;
+  if(drag.pending){
+   if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<9)return;
+   const lr0=layer.getBoundingClientRect(),size=drag.size;
+   drag.ball=document.createElement('span');drag.ball.className='snow-scoop';
+   drag.ball.style.width=size+'px';drag.ball.style.height=size+'px';layer.append(drag.ball);
+   drag.x=clamp(drag.startX-lr0.left,size/2+2,wrap.clientWidth-size/2-2);
+   drag.y=clamp(drag.startY-lr0.top,size/2+2,layerHeight()-size/2-2);
+   drag.ball.style.left=(drag.x-size/2)+'px';drag.ball.style.top=(drag.y-size/2)+'px';
+   drag.pending=false;
+  }
   const lr=layer.getBoundingClientRect(),h=layerHeight(),radius=drag.size/2;
   const x=clamp(e.clientX-lr.left,radius+2,Math.max(radius+2,wrap.clientWidth-radius-2));
   const rawY=e.clientY-lr.top,y=clamp(rawY,radius+2,h-radius+2);
@@ -3712,7 +3722,7 @@ update();
   }
   drag.lastTime=now;
   drag.collected+=collectNearby(x,y,Math.max(14,drag.size*.43));
-  drag.size=Math.min(drag.limit,18+drag.distance*.09+drag.collected*.48);
+  drag.size=Math.min(drag.limit,24+drag.distance*.17+drag.collected*.9);
   drag.x=x;drag.y=clamp(y,drag.size/2+2,h-drag.size/2+2);
   drag.ball.style.width=drag.size+'px';drag.ball.style.height=drag.size+'px';
   drag.ball.style.left=(drag.x-drag.size/2)+'px';drag.ball.style.top=(drag.y-drag.size/2)+'px';
@@ -3840,7 +3850,7 @@ update();
  function finishScoop(e){
   if(!drag||e.pointerId!==drag.id)return;
   updateScoop(e);
-  const current=drag;drag=null;const h=layerHeight();
+  const current=drag;drag=null;if(current.pending||!current.ball)return;const h=layerHeight();
   const candidates=placed.filter(item=>!item.active&&item.level<2&&item.element&&item.element.isConnected).map(item=>{
    const target=getStackTarget(item,current.size),distance=Math.hypot(current.x-target.x,current.y-target.y);
    const near=Math.abs(current.x-target.x)<Math.max(25,item.size*.62)&&Math.abs(current.y-target.y)<Math.max(27,current.size*.62);
@@ -3864,21 +3874,17 @@ update();
   if(!stackOK){lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
  }
  pile.addEventListener('pointerdown',e=>{
-  if(storming||e.button!==undefined&&e.button!==0)return;e.preventDefault();
-  const lr=layer.getBoundingClientRect(),last=placed.length?placed[placed.length-1]:null,index=!last||last.level>=2?0:Math.min(2,last.level+1),limit=BALL_LIMITS[index];
-  const ball=document.createElement('span');ball.className='snow-scoop';const size=18;
-  ball.style.width=size+'px';ball.style.height=size+'px';layer.append(ball);
-  const x=clamp(e.clientX-lr.left,size/2+2,wrap.clientWidth-size/2-2);
-  const y=clamp(e.clientY-lr.top,size/2+2,h-size/2+2);
-  drag={ball,id:e.pointerId,limit,size,distance:0,collected:0,x,y,vx:0,vy:0,lastTime:performance.now()};
-  ball.style.left=(x-size/2)+'px';ball.style.top=(y-size/2)+'px';
+  if(storming||e.button!==undefined&&e.button!==0)return;
+  e.preventDefault();
+  const last=placed.length?placed[placed.length-1]:null,index=!last||last.level>=2?0:Math.min(2,last.level+1),limit=BALL_LIMITS[index];
+  drag={ball:null,id:e.pointerId,limit,size:24,distance:0,collected:0,startX:e.clientX,startY:e.clientY,x:0,y:0,vx:0,vy:0,lastTime:performance.now(),pending:true};
   try{pile.setPointerCapture(e.pointerId)}catch(_){}
  });
  window.addEventListener('pointermove',e=>{if(drag)updateScoop(e);else if(moving)movePlaced(e)},{passive:false});
  window.addEventListener('pointerup',e=>{if(drag)finishScoop(e);else finishMove(e)});
- window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag.ball.remove();drag=null}finishMove(e)});
+ window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag.ball?.remove();drag=null}finishMove(e)});
  window.addEventListener('resize',()=>{
-  if(drag){drag.ball.remove();drag=null}
+  if(drag){drag.ball?.remove();drag=null}
   const h=layerHeight();
   for(const item of placed){
    item.x=clamp(item.x,item.size/2+2,wrap.clientWidth-item.size/2-2);
