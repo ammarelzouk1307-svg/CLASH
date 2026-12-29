@@ -852,6 +852,29 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 .video-frame-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 .video-frame-card small{display:block;padding:4px 3px;color:#aaa;font-size:9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:420px){.video-frame-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Composer layout repair: keep controls on one stable row and attachments below it. */
+#snowInputWrap{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:8px!important;overflow:visible!important;isolation:isolate}
+#snowInputWrap>.snow-stack-layer{position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important}
+#snowInputWrap>.attachment-chips,#snowInputWrap>.photo-attachment{order:4!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;position:relative;z-index:2}
+#snowInputWrap>.attach-button{order:1!important;flex:0 0 36px!important;width:36px!important;z-index:5!important}
+#snowInputWrap>#writing{order:2!important;flex:1 1 0!important;width:1px!important;min-width:0!important;max-width:100%!important;position:relative!important;z-index:3!important;text-align:start!important;direction:auto!important;unicode-bidi:plaintext!important}
+#snowInputWrap>.send-button{order:3!important;flex:0 0 39px!important;z-index:5!important}
+#snowInputWrap>.attachment-menu{position:absolute!important;inset-inline-start:8px!important;inset-inline-end:auto!important;bottom:calc(100% + 12px)!important;z-index:2147483640!important;width:min(285px,calc(100vw - 36px))!important;max-width:calc(100% - 16px)!important;pointer-events:auto!important}
+#snowInputWrap>.attachment-menu[hidden]{display:none!important}
+#writing:focus{outline:0!important}
+.line .bubble{direction:auto;unicode-bidi:plaintext;text-align:start}
+.line .bubble[dir="auto"]{text-align:start}
+.line .tag{direction:ltr;text-align:start}
+@media(max-width:600px){#snowInputWrap{gap:6px!important}#snowInputWrap>.attach-button{flex-basis:34px!important;width:34px!important}#snowInputWrap>.send-button{flex-basis:38px!important}}
+
+.clash-internet-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,560px);margin:12px 0}
+.clash-internet-image-card{display:flex;min-width:0;flex-direction:column;gap:5px;padding:7px;border:1px solid #393939;border-radius:12px;background:#171717;color:#eee;text-decoration:none;overflow:hidden}
+.clash-internet-image-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#242424}
+.clash-internet-image-card span{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.clash-internet-image-card small{font-size:9px;color:#999;direction:ltr;text-align:start}
+.clash-internet-image-card:hover{border-color:#777}
+@media(max-width:390px){.clash-internet-image-grid{gap:7px}.clash-internet-image-card{padding:5px}}
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -949,7 +972,7 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 <input id="fileInput" type="file" multiple hidden accept=".pdf,application/pdf,.docx,.xlsx,.xls,.pptx,.rtf,.txt,.md,.html,.htm,.css,.js,.mjs,.json,.py,.csv,.xml,.yaml,.yml,.log,.sql,.java,.c,.cpp,.h,.sh">
 <input id="videoInput" type="file" hidden accept="video/mp4,video/webm,video/quicktime,video/*">
 <input id="imageInput" type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,image/bmp">
-<textarea id="writing" aria-label="اكتب رسالتك" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
+<textarea id="writing" dir="auto" aria-label="اكتب رسالتك" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
 <div class="voice-panel" id="voicePanel" hidden><div class="voice-mode-label"><span class="voice-live-dot"></span> جلسة CLASH الصوتية</div><div class="voice-orb-wrap"><div class="voice-orb"><span></span><span></span><span></span><span></span></div></div><div class="voice-status" id="voiceStatus">بسمعك... اتكلم براحتك</div><div class="voice-meter" id="voiceMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="voice-attach-button" id="voiceAttachButton" type="button" title="إرفاق صورة وقراءة المكتوب فيها" aria-label="إرفاق صورة وقراءة المكتوب فيها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button><div class="voice-transcript" id="voiceTranscript">سيظهر كلامك هنا...</div><div class="voice-controls"><button type="button" id="voiceListenButton">ابدأ الاستماع</button><button type="button" id="voiceCloseButton">إغلاق الصوت</button></div></div>
 <button class="send-button" id="sendButton" type="button" aria-label="إرسال" title="إرسال">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
@@ -1804,13 +1827,13 @@ conversation.addEventListener("scroll",()=>{
 },{passive:true});
 
 function update(){
- const hasText=writing.value.trim().length>0||pendingAttachments.length>0||!!imageAttachment||history.length>0||!!conversation.querySelector('.line.user');
+ const hasText=writing.value.trim().length>0||pendingAttachments.length>0||!!imageAttachment||!!videoAttachment||history.length>0||!!conversation.querySelector('.line.user');
  app.classList.toggle('writing',hasText);app.classList.toggle('has-chat',history.length>0);
  if(window.clashSnowSyncState)window.clashSnowSyncState();
  writing.style.height='45px';writing.style.height=Math.max(45,Math.min(writing.scrollHeight,170))+'px';
  sendButton.disabled=false;
  if(busy||voiceMode){sendButton.classList.add('is-stop');sendButton.classList.remove('voice-ready');sendButton.setAttribute('aria-label','إيقاف الرد');sendButton.title='إيقاف الرد';sendButton.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';}
- else if(!writing.value.trim()&&!pendingAttachments.length&&!imageAttachment){sendButton.classList.remove('is-stop');sendButton.classList.add('voice-ready');sendButton.setAttribute('aria-label','محادثة صوتية');sendButton.title='محادثة صوتية';sendButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4M23 8v8"/></svg>';}
+ else if(!writing.value.trim()&&!pendingAttachments.length&&!imageAttachment&&!videoAttachment){sendButton.classList.remove('is-stop');sendButton.classList.add('voice-ready');sendButton.setAttribute('aria-label','محادثة صوتية');sendButton.title='محادثة صوتية';sendButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4M23 8v8"/></svg>';}
  else{sendButton.classList.remove('is-stop','voice-ready');sendButton.setAttribute('aria-label','إرسال');sendButton.title='إرسال';sendButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>';}
  voicePanel.hidden=!voiceMode;app.classList.toggle('voice-active',voiceMode);
  photoAttachment.hidden=!imageAttachment;
@@ -1974,7 +1997,7 @@ return {kind,runnable:false,document:''}}
 function showPreview(source,language){currentPreview={source,language};const preview=makePreviewDocument(source,language);previewTitle.textContent='معاينة '+(language||'الكود');previewNote.hidden=preview.runnable;previewFrame.hidden=!preview.runnable;previewFrame.srcdoc=preview.runnable?preview.document:'';previewNote.textContent=preview.runnable?'':'المعاينة المباشرة متاحة حاليًا لأكواد HTML وCSS وJavaScript. تقدر تحمّل الملف من الزر بالأعلى.';previewOverlay.classList.add('open');document.body.classList.add('preview-open')}
 function closePreview(){previewOverlay.classList.remove('open');document.body.classList.remove('preview-open');previewFrame.srcdoc='';currentPreview=null}
 
-function addLine(role,text){const follow=role==='user'||isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;app.classList.add('has-chat');if(role==='user')app.classList.add('writing');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;line.append(tag,bubble);conversation.append(line);if(follow)conversation.scrollTop=conversation.scrollHeight;if(window.clashSnowSyncState)window.clashSnowSyncState();return bubble}
+function addLine(role,text){const follow=role==='user'||isConversationNearBottom()||conversation.scrollHeight<=conversation.clientHeight;app.classList.add('has-chat');if(role==='user')app.classList.add('writing');const line=document.createElement('div');line.className='line '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'YOU':'CLASH';const bubble=document.createElement('div');bubble.className='bubble';bubble.setAttribute('dir','auto');bubble.textContent=text;line.append(tag,bubble);conversation.append(line);if(follow)conversation.scrollTop=conversation.scrollHeight;if(window.clashSnowSyncState)window.clashSnowSyncState();return bubble}
 function appendInlineFormatted(parent,text){
  const tokenPattern=/(https?:\/\/[^\s<>"'\x60]+|www\.[^\s<>"'\x60]+|(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?::\d{2,5})?(?:\/[^\s<>"'\x60]*)?|\x60[^\x60]+\x60|\*\*[^*]+\*\*|\*[^*]+\*)/gi;
  let last=0,match;
@@ -3315,6 +3338,32 @@ async function clashSendVideoFrames(frames,question){
  return String(data.reply||'لم يصل رد من نموذج تحليل الفيديو.').trim();
 }
 
+
+function clashWantsInternetImages(text){
+ const q=String(text||'').toLowerCase().normalize('NFKC');
+ return /(صور.{0,28}(?:من النت|من الانترنت|على النت|عبر الانترنت|اونلاين|online|internet|web)|(?:ابعت|هات|ورين[ىي]|اعرض|جيب|دور|ابحث).{0,35}(?:صور|صوره|صورة|images?|pictures?)|(?:images?|pictures?).{0,35}(?:from the internet|from internet|online|on the web|search|show me|send me))/i.test(q);
+}
+async function clashSearchAndShowInternetImages(query,target){
+ const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
+ const response=await fetch(base+'/image-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:String(query||'').slice(0,180)})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'تعذر البحث عن الصور من الإنترنت.');
+ const results=Array.isArray(data.results)?data.results.slice(0,8):[];
+ if(!results.length)throw new Error('لم تظهر صور مناسبة. جرّب وصفًا آخر.');
+ const intro=document.createElement('p');intro.className='reply-paragraph';intro.textContent='دي صور لقيتها على الإنترنت. اضغط على أي صورة لفتحها من مصدرها:';target.append(intro);
+ const grid=document.createElement('div');grid.className='clash-internet-image-grid';
+ results.forEach(result=>{
+  const card=document.createElement('a');card.className='clash-internet-image-card';card.href=String(result.source||result.thumbnail||'#');card.target='_blank';card.rel='noopener noreferrer';
+  const img=document.createElement('img');img.alt=String(result.title||'صورة من الإنترنت');img.loading='lazy';img.referrerPolicy='no-referrer';img.src=base+'/image-proxy?src='+encodeURIComponent(String(result.thumbnail||''));
+  const caption=document.createElement('span');caption.textContent=String(result.title||result.domain||'صورة من الإنترنت').slice(0,90);
+  const source=document.createElement('small');source.textContent=String(result.domain||'مصدر الصورة').slice(0,50);
+  card.append(img,caption,source);grid.append(card);
+ });
+ target.append(grid);
+ const note=document.createElement('p');note.className='file-hint';note.textContent='الصور من مواقع خارجية، وقد تختلف حقوق استخدامها وجودتها. افتح المصدر للتحقق من الترخيص.';target.append(note);
+ return results;
+}
+
 async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'){
  const text=writing.value.trim();
  if((!text&&!pendingAttachments.length&&!imageAttachment&&!videoAttachment)||busy)return;
@@ -3410,6 +3459,21 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   }catch(error){const message='تعذر تجهيز الفيديو: '+String(error?.message||error).slice(0,300);videoReply.textContent=message;videoReply.style.color='#d99';pushHistory({role:'assistant',content:message},{skipAiTitle:true});busy=false;update();writing.focus()}
   return;
  }
+ 
+ const wantsInternetImages=clashWantsInternetImages(text);
+ if(wantsInternetImages){
+  busy=true;update();const imageReply=addLine('ai','جاري البحث عن صور على الإنترنت...');
+  try{
+   const results=await clashSearchAndShowInternetImages(text,imageReply);
+   const summary='تم العثور على '+results.length+' صور من الإنترنت عن: '+text;
+   pushHistory({role:'assistant',content:summary},{skipAiTitle:true});
+  }catch(error){
+   const message='تعذر البحث عن الصور: '+String(error?.message||error).slice(0,300);
+   imageReply.textContent=message;imageReply.style.color='#d99';pushHistory({role:'assistant',content:message},{skipAiTitle:true});
+  }finally{busy=false;update();writing.focus();if(isConversationNearBottom())scrollConversationToBottom(false)}
+  return;
+ }
+
  const makeVideo=!files.length&&clashWantsVideo(text);
  if(makeVideo){
   busy=true;update();const videoReply=addLine('ai','');
