@@ -699,10 +699,23 @@ export default {
       const englishIdentityQuestion = /\b(who are you|what are you|who is clash|what is clash|who made (you|clash)|who created (you|clash)|who built (you|clash)|who developed (you|clash)|who designed (you|clash)|who is your (creator|developer|maker)|who is behind clash|what is your name|what s your name|whats your name|what is your identity|what s your identity|tell me who you are|who am i talking to|introduce yourself)\b/i.test(normalizedIdentityText);
 
       const fileIntentText = String(latestUserText || "").toLowerCase().normalize("NFKC");
-      const normalizedFileIntentText = fileIntentText.replace(/[إأآ]/g, "ا").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, " ");
+      const normalizeArtifactText = value => String(value || "").toLowerCase().normalize("NFKC")
+        .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه")
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[؟?!.,،؛:"']/g, " ").replace(/\s+/g, " ").trim();
+      const normalizedFileIntentText = normalizeArtifactText(fileIntentText);
+      const presentationIntentPattern = /عرض\s+تقديمي|عروض?\s+تقديمي(?:ه)?|عرض\s+شرائح|عروض?\s+شرائح|شرائح|باور\s*بوينت|بوربوينت|power\s*point|powerpoint|presentation|slide\s*deck|slides?\s+deck|\bpptx\b/i;
+      const recentUserTexts = (Array.isArray(body.messages) ? body.messages : [])
+        .filter(message => message && message.role === "user")
+        .slice(-5, -1)
+        .map(message => String(message.content || ""));
+      const previousPresentationRequest = recentUserTexts.some(text => presentationIntentPattern.test(normalizeArtifactText(text)));
+      const presentationFollowup = /صلح|اصلح|خليه|خليها|يشتغل|يعمل\s+فعلا|فعلا|فعلي|نفذ|نفذها|كمل|اكمل|اعمله|اعملها|جهزه|جهزها|يلا|تمام|موافق|ايوه|اوك|okay|do\s+it|make\s+it|fix\s+it|continue|actually|really/i.test(normalizedFileIntentText);
+      const isPresentationRequest = presentationIntentPattern.test(normalizedFileIntentText)
+        || (previousPresentationRequest && presentationFollowup);
       let requestedArtifactType = "";
       if (/\bpdf\b|بي\s*دي\s*اف|بدي\s*اف|ال?بدي\s*اف|ال?بدياف|بي\s*دي\s*أف|pdf file/i.test(normalizedFileIntentText)) requestedArtifactType = "pdf";
-      else if (/عرض تقديمي|عرض شرائح|شرائح|باوربوينت|بوربوينت|powerpoint|presentation|slide deck|slides deck|\bpptx\b/.test(fileIntentText)) requestedArtifactType = "pptx";
+      else if (isPresentationRequest) requestedArtifactType = "pptx";
       else if (/ملف وورد|وورد|\bdocx\b|word document/.test(fileIntentText)) requestedArtifactType = "docx";
       else if (/اكسل|إكسل|جدول بيانات|\bxlsx\b|excel spreadsheet/.test(fileIntentText)) requestedArtifactType = "xlsx";
       else if (/ملف صوت|صوتي|اقرأ النص بصوت|سجل صوت|اعمل صوت|اعملي صوت|صوت|اقرأ النص بصوت|سجل صوت|اعمل صوت|اعملي صوت|صوت|\bmp3\b|audio file/.test(fileIntentText)) requestedArtifactType = "audio";
@@ -927,6 +940,109 @@ export default {
         }), { status: 502, headers: cors });
         const safePdfName = String(pdf.name || "document.pdf").replace(/[\\/:*?<>|"]/g, "-").slice(0, 80).replace(/\\.pdf$/i, "") + ".pdf";
         finalReply = "[[CLASH_FILE type=\"pdf\" name=\"" + safePdfName + "\"]]\\n" + pdf.content + "\\n[[/CLASH_FILE]]";
+      }
+      if (requestedArtifactType === "pptx") {
+        const parsePresentation = value => {
+          let raw = String(value || "").trim(), fileName = "";
+          const wrapper = raw.match(/\[\[CLASH_FILE\s+type="pptx"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/i);
+          if (wrapper) {
+            fileName = wrapper[1];
+            raw = wrapper[2].trim();
+          }
+          raw = raw.replace(/^\x60{3,}[^\n]*\n?/, "").replace(/\n?\x60{3,}$/, "").trim();
+          let parsed = null;
+          try { parsed = JSON.parse(raw); }
+          catch (_) {
+            const jsonStart = raw.indexOf("{"), jsonEnd = raw.lastIndexOf("}");
+            if (jsonStart >= 0 && jsonEnd > jsonStart) {
+              try { parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1)); } catch (_) {}
+            }
+          }
+          if (parsed && parsed.presentation && typeof parsed.presentation === "object") parsed = parsed.presentation;
+          if (!parsed || !Array.isArray(parsed.slides)) return null;
+          const slides = parsed.slides.map((slide, index) => {
+            if (typeof slide === "string") return { title: "شريحة " + (index + 1), body: slide, bullets: [] };
+            if (!slide || typeof slide !== "object") return null;
+            const bulletValues = Array.isArray(slide.bullets) ? slide.bullets
+              : Array.isArray(slide.points) ? slide.points
+              : Array.isArray(slide.items) ? slide.items : [];
+            return {
+              title: String(slide.title || slide.heading || ("شريحة " + (index + 1))).slice(0, 180),
+              body: String(slide.body || slide.text || slide.description || "").slice(0, 1800),
+              bullets: bulletValues.map(item => String(item && typeof item === "object" ? (item.text || item.label || "") : item || "").trim()).filter(Boolean).slice(0, 9),
+              layout: String(slide.layout || (index === 0 ? "cover" : "content"))
+            };
+          }).filter(slide => slide && (slide.title || slide.body || slide.bullets.length));
+          if (slides.length < 4) return null;
+          return {
+            title: String(parsed.title || parsed.subject || "عرض تقديمي").slice(0, 140),
+            subtitle: String(parsed.subtitle || "").slice(0, 360),
+            theme: String(parsed.theme || "blue").toLowerCase(),
+            slides: slides.slice(0, 24),
+            fileName
+          };
+        };
+        let presentation = parsePresentation(finalReply);
+        if (!presentation) {
+          const recentPresentationContext = (Array.isArray(body.messages) ? body.messages : []).slice(-12).map(message =>
+            (message && message.role === "assistant" ? "CLASH: " : "USER: ") + String(message && message.content || "").slice(0, 2200)
+          ).join("\n\n").slice(-14500);
+          const presentationRetrySystem = [
+            "You are CLASH PowerPoint File Builder. The user wants an actual downloadable PowerPoint presentation, not advice, an offer, a template suggestion, or a promise.",
+            "Read the recent conversation to find the requested presentation topic and details. The newest user message may only say to fix it or make it work; recover the original presentation topic from earlier USER messages.",
+            "Ignore any earlier assistant message that merely offered to help. Create the presentation now.",
+            "Return JSON only with this exact structure: {\"title\":\"Arabic presentation title\",\"subtitle\":\"short subtitle\",\"theme\":\"blue\",\"slides\":[{\"title\":\"slide heading\",\"body\":\"short explanatory text\",\"bullets\":[\"point 1\",\"point 2\"],\"layout\":\"cover\"}]}",
+            "Create 6 to 10 complete, useful slides in Arabic unless the user explicitly requests another language. Slide one must be a cover. Include an introduction, logically ordered main sections, practical example or evidence when useful, and a conclusion. Use specific information from the request and conversation; do not invent factual claims or sources. Every slide after the cover needs a title and either meaningful body text or at least two useful bullet points. Do not return a greeting, note, explanation, instructions, or a generic offer."
+          ].join(" ");
+          const retryModels = [...new Set(["openai/gpt-oss-20b", VISION_MODEL, CHAT_FALLBACK_MODEL])];
+          for (const model of retryModels) {
+            try {
+              const retryResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+                signal: request.signal,
+                body: JSON.stringify({
+                  model,
+                  messages: [
+                    { role: "system", content: presentationRetrySystem },
+                    { role: "user", content: "LATEST USER MESSAGE:\n" + String(latestUserText || "").slice(0, 2400) + "\n\nRECENT CONVERSATION:\n" + recentPresentationContext + "\n\nCreate the actual PowerPoint slide data now. Return only the required JSON object." }
+                  ],
+                  temperature: 0.35,
+                  reasoning_effort: model === VISION_MODEL ? "none" : "low",
+                  max_completion_tokens: 4800,
+                  response_format: { type: "json_object" }
+                })
+              });
+              const retryPayload = await retryResponse.json().catch(() => ({}));
+              if (!retryResponse.ok) continue;
+              const retryChoice = retryPayload && retryPayload.choices && retryPayload.choices[0];
+              if (!retryChoice || !retryChoice.message || !retryChoice.message.content || retryChoice.finish_reason === "length") continue;
+              const candidate = parsePresentation(String(retryChoice.message.content));
+              if (candidate) {
+                presentation = candidate;
+                break;
+              }
+            } catch (retryError) {
+              if (retryError && retryError.name === "AbortError") throw retryError;
+            }
+          }
+        }
+        if (!presentation) {
+          return new Response(JSON.stringify({
+            error: "لم أستطع تكوين شرائح PowerPoint مكتملة في المحاولة الحالية. لم أرسل لك ملفًا وهميًا؛ أعد الطلب مع تحديد موضوع العرض.",
+            incompleteArtifact: true
+          }), { status: 502, headers: cors });
+        }
+        const safePresentationName = String(presentation.fileName || presentation.title || "CLASH-Presentation")
+          .replace(/[\/\\:*?"<>|]/g, "-").trim().slice(0, 80) || "CLASH-Presentation";
+        const outputName = safePresentationName.replace(/\.pptx$/i, "") + ".pptx";
+        const presentationJson = JSON.stringify({
+          title: presentation.title,
+          subtitle: presentation.subtitle,
+          theme: presentation.theme,
+          slides: presentation.slides
+        });
+        finalReply = '[[CLASH_FILE type="pptx" name="' + outputName + '"]]' + presentationJson + '[[/CLASH_FILE]]';
       }
       return new Response(JSON.stringify({ reply: finalReply }), { headers: cors });
     } catch (err) {
