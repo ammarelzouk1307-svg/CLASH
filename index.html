@@ -3479,7 +3479,13 @@ update();
   const lr=layer.getBoundingClientRect(),h=layerHeight(),radius=drag.size/2;
   const x=clamp(e.clientX-lr.left,radius+2,Math.max(radius+2,wrap.clientWidth-radius-2));
   const rawY=e.clientY-lr.top,y=clamp(rawY,radius+2,h-radius+2);
-  drag.distance+=Math.hypot(x-drag.x,y-drag.y);
+  const dx=x-drag.x,dy=y-drag.y,now=performance.now(),dt=Math.max(.008,(now-(drag.lastTime||now)) / 1000);
+  drag.distance+=Math.hypot(dx,dy);
+  if(Math.hypot(dx,dy)>.8){
+   drag.vx=clamp((drag.vx||0)*.28+(dx/dt)*.72,-1250,1250);
+   drag.vy=clamp((drag.vy||0)*.28+(dy/dt)*.72,-1250,1250);
+  }
+  drag.lastTime=now;
   drag.collected+=collectNearby(x,y,Math.max(14,drag.size*.43));
   drag.size=Math.min(drag.limit,18+drag.distance*.09+drag.collected*.48);
   drag.x=x;drag.y=clamp(y,drag.size/2+2,h-drag.size/2+2);
@@ -3493,20 +3499,21 @@ update();
   balls.forEach(item=>decorateBall(item,item.level??0,false));
   if(balls.length<3)return false;
   const fits=(lower,upper)=>Math.abs(lower.x-upper.x)<=Math.max(6,Math.min(lower.size,upper.size)*.16)&&Math.abs((lower.y-upper.y)-(lower.size/2+upper.size/2-1))<=Math.max(7,Math.min(lower.size,upper.size)*.2);
-  let chosen=null;
+  const used=new Set();
+  let completed=0;
   for(const head of balls){
-   if(head.level!==2||head.active)continue;
+   if(head.level!==2||head.active||used.has(head.id))continue;
    const middle=balls.find(item=>item.id===head.parentId);
-   if(!middle||middle.level!==1||middle.active)continue;
+   if(!middle||middle.level!==1||middle.active||used.has(middle.id))continue;
    const bottom=balls.find(item=>item.id===middle.parentId);
-   if(!bottom||bottom.level!==0||bottom.active)continue;
+   if(!bottom||bottom.level!==0||bottom.active||used.has(bottom.id))continue;
    if(!(bottom.size>middle.size&&middle.size>head.size))continue;
-   if(fits(bottom,middle)&&fits(middle,head)){chosen=[bottom,middle,head];break}
+   if(!fits(bottom,middle)||!fits(middle,head))continue;
+   decorateBall(bottom,0,true);decorateBall(middle,1,true);decorateBall(head,2,true);
+   used.add(bottom.id);used.add(middle.id);used.add(head.id);completed++;
   }
-  if(!chosen)return false;
-  decorateBall(chosen[0],0,true);decorateBall(chosen[1],1,true);decorateBall(chosen[2],2,true);
-  if(eyePointer&&!eyeFrame)eyeFrame=requestAnimationFrame(aimSnowmanFace);
-  return true;
+  if(completed&&eyePointer&&!eyeFrame)eyeFrame=requestAnimationFrame(aimSnowmanFace);
+  return completed>0;
  }
  function growBall(item,amount){if(!item||!item.element||!item.element.isConnected)return;const old=item.size;item.size=Math.min(78,item.size+amount);if(item.size<=old)return;item.element.style.width=item.size+'px';item.element.style.height=item.size+'px';item.element.style.fontSize=item.size+'px';item.x=clamp(item.x,item.size/2+2,wrap.clientWidth-item.size/2-2);item.y=clamp(item.y,item.size/2+2,layerHeight()-item.size/2-2);item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';item.element.classList.remove('snow-grow-pop');void item.element.offsetWidth;item.element.classList.add('snow-grow-pop');setTimeout(()=>item.element.classList.remove('snow-grow-pop'),520)}
  function absorbSmaller(a,b){if(!a||!b||a.size<=b.size*1.16)return false;growBall(a,Math.max(5,b.size*.24));b.element.classList.add('snow-absorbed');b.element.addEventListener('animationend',()=>b.element.remove(),{once:true});const index=placed.indexOf(b);if(index>=0)placed.splice(index,1);refreshSnowmanDetails();a.element.classList.add('snow-absorb-glow');setTimeout(()=>a.element.classList.remove('snow-absorb-glow'),650);return true}
@@ -3608,31 +3615,37 @@ update();
  function finishScoop(e){
   if(!drag||e.pointerId!==drag.id)return;
   updateScoop(e);
-  const current=drag;drag=null;const h=layerHeight(),base=placed.length?placed[placed.length-1]:null;
+  const current=drag;drag=null;const h=layerHeight();
+  const candidates=placed.filter(item=>!item.active&&item.level<2&&item.element&&item.element.isConnected).map(item=>{
+   const target=getStackTarget(item,current.size),distance=Math.hypot(current.x-target.x,current.y-target.y);
+   const near=Math.abs(current.x-target.x)<Math.max(25,item.size*.62)&&Math.abs(current.y-target.y)<Math.max(27,current.size*.62);
+   return {item,target,distance,near};
+  }).filter(candidate=>candidate.near).sort((a,b)=>a.distance-b.distance);
+  const base=candidates[0]?.item||null;
   let target=base?getStackTarget(base,current.size):null;
-  const stackOK=!!base&&!base.active&&base.level<2&&Math.abs(current.x-target.x)<Math.max(25,base.size*.62)&&Math.abs(current.y-target.y)<Math.max(27,current.size*.62);
-  if(stackOK){current.size=Math.min(current.size,base.size*.78);target=getStackTarget(base,current.size)}
+  if(base){current.size=Math.min(current.size,base.size*.78);target=getStackTarget(base,current.size)}
+  const stackOK=!!base;
   const level=stackOK?base.level+1:0,parentId=stackOK?base.id:null;
   const x=clamp(stackOK?target.x:current.x,current.size/2+2,wrap.clientWidth-current.size/2-2);
-  const y=clamp(stackOK?target.y:h-current.size/2-2,current.size/2+2,h-current.size/2-2);
+  const y=clamp(stackOK?target.y:current.y,current.size/2+2,h-current.size/2-2);
   current.ball.remove();
   const ball=document.createElement('span');ball.className='snow-stack-ball';
   ball.style.width=current.size+'px';ball.style.height=current.size+'px';ball.style.fontSize=current.size+'px';
-  const startY=stackOK?y:clamp(y-58,current.size/2+2,h-current.size/2-2);
+  const startY=y;
   ball.style.left=(x-current.size/2)+'px';ball.style.top=(startY-current.size/2)+'px';ball.style.zIndex=String(10+Math.round(startY));layer.append(ball);
-  const item={id:++ballSequence,element:ball,x,y:startY,size:current.size,level,parentId,vx:0,vy:stackOK?0:80,active:!stackOK};
+  const item={id:++ballSequence,element:ball,x,y:startY,size:current.size,level,parentId,vx:stackOK?0:clamp((current.vx||0)*.62,-850,850),vy:stackOK?0:clamp((current.vy||0)*.62,-850,850),active:!stackOK};
   placed.push(item);decorateBall(item,level,false);refreshSnowmanDetails();
   ball.classList.add('snow-stack-pop');setTimeout(()=>ball.classList.remove('snow-stack-pop'),650);attachMoveHandler(ball);
   if(!stackOK){lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
  }
  pile.addEventListener('pointerdown',e=>{
   if(storming||e.button!==undefined&&e.button!==0)return;e.preventDefault();
-  const h=layerHeight(),lr=layer.getBoundingClientRect(),index=Math.min(placed.length,2),limit=BALL_LIMITS[index];
+  const lr=layer.getBoundingClientRect(),last=placed.length?placed[placed.length-1]:null,index=!last||last.level>=2?0:Math.min(2,last.level+1),limit=BALL_LIMITS[index];
   const ball=document.createElement('span');ball.className='snow-scoop';const size=18;
   ball.style.width=size+'px';ball.style.height=size+'px';layer.append(ball);
   const x=clamp(e.clientX-lr.left,size/2+2,wrap.clientWidth-size/2-2);
   const y=clamp(e.clientY-lr.top,size/2+2,h-size/2+2);
-  drag={ball,id:e.pointerId,limit,size,distance:0,collected:0,x,y};
+  drag={ball,id:e.pointerId,limit,size,distance:0,collected:0,x,y,vx:0,vy:0,lastTime:performance.now()};
   ball.style.left=(x-size/2)+'px';ball.style.top=(y-size/2)+'px';
   try{pile.setPointerCapture(e.pointerId)}catch(_){}
  });
@@ -3735,14 +3748,16 @@ update();
  let eyePointer=null,eyeFrame=0;
  function aimSnowmanFace(){
   eyeFrame=0;if(!snowEnabled||!eyePointer)return;
-  const head=layer.querySelector('.snow-stack-ball.snow-head.snowman-complete');if(!head)return;
-  const face=head.querySelector('.snow-face');if(!face)return;
-  const rect=head.getBoundingClientRect(),nx=clamp((eyePointer.x-(rect.left+rect.width/2))/Math.max(1,rect.width*.48),-1,1),ny=clamp((eyePointer.y-(rect.top+rect.height/2))/Math.max(1,rect.height*.48),-1,1);
-  face.style.setProperty('--face-x',(nx*3.5).toFixed(1)+'px');face.style.setProperty('--face-y',(ny*2.6).toFixed(1)+'px');
-  face.style.setProperty('--face-angle',(nx*13).toFixed(1)+'deg');face.style.setProperty('--face-scale',(1-Math.abs(nx)*.045).toFixed(3));
+  const heads=layer.querySelectorAll('.snow-stack-ball.snow-head.snowman-complete');
+  heads.forEach(head=>{
+   const face=head.querySelector('.snow-face');if(!face)return;
+   const rect=head.getBoundingClientRect(),nx=clamp((eyePointer.x-(rect.left+rect.width/2))/Math.max(1,rect.width*.48),-1,1),ny=clamp((eyePointer.y-(rect.top+rect.height/2))/Math.max(1,rect.height*.48),-1,1);
+   face.style.setProperty('--face-x',(nx*3.5).toFixed(1)+'px');face.style.setProperty('--face-y',(ny*2.6).toFixed(1)+'px');
+   face.style.setProperty('--face-angle',(nx*13).toFixed(1)+'deg');face.style.setProperty('--face-scale',(1-Math.abs(nx)*.045).toFixed(3));
+  });
  }
  window.addEventListener('pointermove',event=>{if(event.pointerType&&event.pointerType!=='mouse')return;eyePointer={x:event.clientX,y:event.clientY};if(!eyeFrame)eyeFrame=requestAnimationFrame(aimSnowmanFace)},{passive:true});
- window.addEventListener('blur',()=>{eyePointer=null;const face=layer.querySelector('.snow-stack-ball.snow-head.snowman-complete .snow-face');if(face){face.style.setProperty('--face-x','0px');face.style.setProperty('--face-y','0px');face.style.setProperty('--face-angle','0deg');face.style.setProperty('--face-scale','1')}});
+ window.addEventListener('blur',()=>{eyePointer=null;layer.querySelectorAll('.snow-stack-ball.snow-head.snowman-complete .snow-face').forEach(face=>{face.style.setProperty('--face-x','0px');face.style.setProperty('--face-y','0px');face.style.setProperty('--face-angle','0deg');face.style.setProperty('--face-scale','1')})});
  window.clashSnowTyping=()=>{if(window.clashSnowSyncState)window.clashSnowSyncState()};
  window.clashSnowSend=()=>{if(!snowEnabled)return;snowSendPending=true;snowInputActive=false;snowConversationActive=false;clearSnowWithStorm()};
  if(snowEnabled)startSnowfall();
