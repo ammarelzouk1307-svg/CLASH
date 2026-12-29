@@ -3503,8 +3503,11 @@ update();
    if(a.y>floor-radius){a.y=floor-radius;if(a.vy>90)a.vy=-a.vy*.24;else a.vy=0;a.vx*=Math.pow(.84,dt*60)}
    for(let j=0;j<placed.length;j++){
     if(i===j)continue;const b=placed[j],br=b.size/2+2,dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy)||.001,min=radius+br;
-    if(dist<min){/* Balls never absorb one another: touching or landing from above cannot eat a ball. */
-     const nx=dx/dist,ny=dy/dist,overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
+    if(dist<min){
+     const nx=dx/dist,ny=dy/dist;
+     // Side-to-side contact can absorb the smaller ball; vertical/top contact never does.
+     if(i<j&&Math.abs(nx)>Math.abs(ny)*1.25){const bigger=a.size>b.size?a:b,smaller=a.size>b.size?b:a;if(absorbSmaller(bigger,smaller))continue}
+     const overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
      const impact=(a.vx||0)*nx+(a.vy||0)*ny;
      if(impact<0){a.vx-=1.75*impact*nx;a.vy-=1.75*impact*ny;b.vx=(b.vx||0)+nx*Math.min(720,Math.abs(impact)*.78);b.vy=(b.vy||0)+ny*Math.min(560,Math.abs(impact)*.65);b.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics);}
      if(!b.active&&Math.abs(impact)>95){b.active=true;b.vx=(b.vx||0)+nx*Math.min(180,Math.abs(impact)*.16);b.vy=(b.vy||0)+ny*Math.min(130,Math.abs(impact)*.12);}
