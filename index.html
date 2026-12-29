@@ -349,6 +349,15 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .settings-overlay{position:fixed;inset:0;z-index:270;display:flex;align-items:stretch;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#292929 0%,#080808 65%);opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s}.settings-overlay.open{opacity:1;visibility:visible}.settings-overlay[hidden]{display:none!important}
 .settings-dialog{width:min(760px,100%);height:100%;max-height:100%;overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid #454545;border-radius:24px;background:linear-gradient(155deg,#202020,#0b0b0b 78%);box-shadow:0 25px 90px #000c;transform:translateY(16px) scale(.99);transition:transform .24s}.settings-overlay.open .settings-dialog{transform:none}
 .settings-cloud-note{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border:1px solid #343434;border-radius:15px;background:linear-gradient(135deg,#202020,#111)}.settings-cloud-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid #484848;border-radius:13px;background:#292929;color:#eee;font-size:21px}.settings-cloud-note div{display:flex;flex-direction:column;gap:5px}.settings-cloud-note strong{font-size:12px;color:#eee}.settings-cloud-note small{font-size:10px;line-height:1.8;color:#999}
+.settings-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 14px;border:1px solid #3c3c3c;border-radius:14px;background:linear-gradient(145deg,#1c1c1c,#111);cursor:pointer}
+.settings-toggle-copy{display:flex;flex-direction:column;gap:5px;min-width:0}.settings-toggle-copy strong{font-size:13px;color:#eee}.settings-toggle-copy small{font-size:10px;line-height:1.7;color:#999}
+.settings-toggle-control{position:relative;display:inline-flex;flex:none;width:50px;height:28px}
+.settings-toggle-control input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer}
+.settings-toggle-track{position:absolute;inset:0;border:1px solid #555;border-radius:30px;background:#333;transition:background .2s,border-color .2s}
+.settings-toggle-track:before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#f5f5f5,#aaa);box-shadow:0 2px 5px #0008;transition:transform .2s}
+.settings-toggle-control input:checked+.settings-toggle-track{background:linear-gradient(90deg,#826322,#d5ad50);border-color:#d4b25e}
+.settings-toggle-control input:checked+.settings-toggle-track:before{transform:translateX(22px);background:linear-gradient(145deg,#fff4ce,#e5c56b)}
+.settings-toggle-control input:focus-visible+.settings-toggle-track{outline:2px solid #e6c56c;outline-offset:3px}
 @media(max-width:600px){.settings-overlay{padding:8px}.settings-dialog{border-radius:18px;padding:17px}.voice-choice-grid{grid-template-columns:1fr}}
 .settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #353535}.settings-head>div{display:flex;flex-direction:column;gap:4px}.settings-head strong{font-size:17px;color:#fff}.settings-head span{font-size:11px;color:#888}.settings-head button{width:34px;height:34px;border:1px solid #444;border-radius:10px;background:#242424;color:#eee;font-size:22px;cursor:pointer}
 .settings-section{padding:16px 0;border-bottom:1px solid #303030}.settings-section h3{margin:0 0 6px;font-size:14px;color:#f2f2f2}.settings-section p{margin:0 0 12px;color:#999;font-size:11px;line-height:1.8}
@@ -740,10 +749,13 @@ body.image-lightbox-open .scroll-bottom-button,body.pdf-preview-open .scroll-bot
  z-index:2147482800!important;
 }
 .menu-trigger{
- z-index:2147483540!important;
+ z-index:2147483645!important;
 }
 .drawer-backdrop{
  z-index:2147483600!important;
+}
+.settings-overlay{
+ z-index:2147483630!important;
 }
 .chat-drawer{
  z-index:2147483646!important;
@@ -804,7 +816,7 @@ body.preview-open .center{
 .snow-stack-ball.snow-middle .snow-button-two{top:68%}.snow-stack-ball.snow-middle .snow-button-three{top:82%}
 .snow-stack-ball.snow-middle .snow-arm{position:absolute;z-index:5;top:43%;width:42%;height:.065em;border-radius:999px;background:linear-gradient(180deg,#6f4a2c,#8a603b 48%,#4d321d);box-shadow:0 .04em .05em #28394b66;transform-origin:90% 50%;pointer-events:none;animation:snowmanPartsIn .7s ease-out both}
 .snow-stack-ball.snow-middle .snow-arm.left{left:-32%;transform:rotate(-24deg)}.snow-stack-ball.snow-middle .snow-arm.right{right:-32%;transform-origin:10% 50%;transform:rotate(24deg)}
-.snow-stack-ball.snow-head .snow-eye{position:absolute;z-index:3;top:34%;width:.11em;height:.11em;border-radius:50%;background:radial-gradient(circle at 35% 25%,#596574 0 12%,#1f2b38 48%,#0c131a 100%);box-shadow:0 .025em .025em #fff7;animation:snowmanPartsIn .7s ease-out both}
+.snow-stack-ball.snow-head .snow-eye{position:absolute;z-index:3;top:34%;width:.11em;height:.11em;border-radius:50%;background:radial-gradient(circle at 35% 25%,#596574 0 12%,#1f2b38 48%,#0c131a 100%);box-shadow:0 .025em .025em #fff7;animation:snowmanPartsIn .7s ease-out both;translate:var(--eye-x,0px) var(--eye-y,0px);transition:translate .08s ease-out;will-change:translate}
 .snow-stack-ball.snow-head .snow-eye.left{left:29%}.snow-stack-ball.snow-head .snow-eye.right{right:29%}
 .snow-stack-ball.snow-head .snow-nose{position:absolute;z-index:4;left:47%;top:46%;width:29%;height:12%;border-radius:.04em 85% 85% .04em;background:linear-gradient(180deg,#ffca82,#ed9652 65%,#be6637);clip-path:polygon(0 18%,100% 50%,0 82%);filter:drop-shadow(0 .025em .025em #85532b66);transform:rotate(-4deg);animation:snowmanPartsIn .7s ease-out both}
 .snow-stack-ball.snow-head .snow-smile{position:absolute;z-index:3;left:42%;top:64%;width:18%;height:8%;border-bottom:.055em solid #677787aa;border-radius:50%;animation:snowmanPartsIn .7s ease-out both}
@@ -876,6 +888,13 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 <div class="settings-overlay" id="settingsOverlay" hidden>
  <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <header class="settings-head"><div><strong id="settingsTitle">إعدادات CLASH</strong><span>الصوت وطريقة المحادثة</span></div><button id="settingsClose" type="button" aria-label="إغلاق">×</button></header>
+  <div class="settings-section"><h3>مؤثرات الواجهة</h3><p>شغّل أو أوقف تساقط الثلج وكرات رجل التلج في الشاشة الرئيسية.</p>
+   <label class="settings-toggle-row" for="snowEffectToggle">
+    <span class="settings-toggle-copy"><strong>مؤثر الثلج</strong><small>إيقافه يمسح الثلج الحالي ويوقف حركته لتقليل المؤثرات.</small></span>
+    <span class="settings-toggle-control"><input id="snowEffectToggle" type="checkbox" checked aria-label="تشغيل مؤثر الثلج"><span class="settings-toggle-track"></span></span>
+   </label>
+   <div class="settings-inline-note" id="snowEffectNote" aria-live="polite">مؤثر الثلج يعمل.</div>
+  </div>
   <div class="settings-section"><h3>صوت المساعد</h3><p>اختار الصوت المصري اللي تحب CLASH يرد بيه.</p>
    <div class="voice-choice-grid">
     <label class="voice-choice"><input type="radio" name="clashVoiceGender" value="male" checked><span class="voice-choice-icon">♂</span><span class="voice-choice-copy"><strong>رجل مصري</strong><small>Tiny Voca · صوت مصري رجالي</small></span><span class="voice-choice-check">✓</span></label>
@@ -969,7 +988,7 @@ const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEdit
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),newProjectChatButton=document.getElementById('newProjectChatButton'),exitProjectButton=document.getElementById('exitProjectButton'),chatList=document.getElementById('chatList'),chatListHeading=document.getElementById('chatListHeading'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
 const scrollBottomButton=document.getElementById('scrollBottomButton');document.body.appendChild(scrollBottomButton);
 const workspacePanel=document.getElementById('workspacePanel'),workspaceEditor=document.getElementById('workspaceEditor'),workspaceCodeTab=document.getElementById('workspaceCodeTab'),workspacePreviewTab=document.getElementById('workspacePreviewTab'),workspaceCodeView=document.getElementById('workspaceCodeView'),workspacePreviewView=document.getElementById('workspacePreviewView'),workspacePreviewFrame=document.getElementById('workspacePreviewFrame'),workspacePreviewNote=document.getElementById('workspacePreviewNote'),workspaceLanguageLabel=document.getElementById('workspaceLanguage'),workspaceFileName=document.getElementById('workspaceFileName'),workspaceSaveState=document.getElementById('workspaceSaveState'),workspaceProjectLabel=document.getElementById('workspaceProjectLabel'),workspaceClearButton=document.getElementById('workspaceClearButton'),workspaceRefreshButton=document.getElementById('workspaceRefreshButton'),workspacePanelClose=document.getElementById('workspacePanelClose'),workspaceMobileButton=document.getElementById('workspaceMobileButton'),workspaceMobileMenu=document.getElementById('workspaceMobileMenu'),workspaceMobileCancel=document.getElementById('workspaceMobileCancel');
-const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
+const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),snowEffectToggle=document.getElementById('snowEffectToggle'),snowEffectNote=document.getElementById('snowEffectNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
 let deferredInstallPrompt=null;
 function clashIsInstalled(){return !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
 function refreshInstallSettings(){
@@ -1008,16 +1027,20 @@ installAppButton.addEventListener('click',async()=>{
   installAppNote.textContent='التثبيت المباشر غير متاح حاليًا. افتح قائمة المتصفح واختر «تثبيت CLASH» أو «إضافة إلى الشاشة الرئيسية».';
  }
 });
-const VOICE_SETTINGS_KEY='clash_voice_settings_v1';
+const VOICE_SETTINGS_KEY='clash_voice_settings_v1',SNOW_SETTINGS_KEY='clash_snow_enabled_v1';
+function readSnowEffect(){try{return localStorage.getItem(SNOW_SETTINGS_KEY)!=='false'}catch(error){return true}}
+function updateSnowEffectNote(){if(snowEffectNote)snowEffectNote.textContent=snowEffectToggle&&snowEffectToggle.checked?'مؤثر الثلج يعمل.':'مؤثر الثلج متوقف.'}
+function applySnowEffectSetting(enabled){const value=!!enabled;try{localStorage.setItem(SNOW_SETTINGS_KEY,String(value))}catch(error){}if(typeof window.clashSetSnowEnabled==='function')window.clashSetSnowEnabled(value);updateSnowEffectNote()}
 function readVoiceSettings(){try{const saved=JSON.parse(localStorage.getItem(VOICE_SETTINGS_KEY)||'{}');return {gender:saved.gender==='female'?'female':'male'}}catch(error){return {gender:'male'}}}
 function selectedVoiceGender(){return readVoiceSettings().gender}
 function updateSettingsVoicePreview(){const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';settingsVoiceNote.textContent=gender==='female'?'الصوت المحدد: امرأة مصرية · Tiny Voca.':'الصوت المحدد: رجل مصري · Tiny Voca.'}
-function openClashSettings(){const saved=readVoiceSettings();document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.checked=input.value===saved.gender);updateSettingsVoicePreview();refreshInstallSettings();chatDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');settingsOverlay.hidden=false;requestAnimationFrame(()=>settingsOverlay.classList.add('open'))}
+function openClashSettings(){const saved=readVoiceSettings();document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.checked=input.value===saved.gender);if(snowEffectToggle)snowEffectToggle.checked=readSnowEffect();updateSnowEffectNote();updateSettingsVoicePreview();refreshInstallSettings();chatDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');settingsOverlay.hidden=false;requestAnimationFrame(()=>settingsOverlay.classList.add('open'))}
 function closeClashSettings(){settingsOverlay.classList.remove('open');setTimeout(()=>{settingsOverlay.hidden=true},220)}
 settingsOpen.addEventListener('click',openClashSettings);settingsClose.addEventListener('click',closeClashSettings);
 settingsOverlay.addEventListener('click',event=>{if(event.target===settingsOverlay)closeClashSettings()});
 document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.addEventListener('change',updateSettingsVoicePreview));
-settingsSave.addEventListener('click',()=>{const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';try{localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify({gender}))}catch(error){}settingsVoiceNote.textContent=gender==='female'?'تم حفظ صوت المرأة المصرية من Tiny Voca.':'تم حفظ صوت الرجل المصري من Tiny Voca.';setTimeout(closeClashSettings,550)});
+if(snowEffectToggle)snowEffectToggle.addEventListener('change',()=>applySnowEffectSetting(snowEffectToggle.checked));
+settingsSave.addEventListener('click',()=>{const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male',snowEnabled=!!(snowEffectToggle&&snowEffectToggle.checked);try{localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify({gender}));localStorage.setItem(SNOW_SETTINGS_KEY,String(snowEnabled))}catch(error){}if(typeof window.clashSetSnowEnabled==='function')window.clashSetSnowEnabled(snowEnabled);settingsVoiceNote.textContent=gender==='female'?'تم حفظ صوت المرأة المصرية من Tiny Voca.':'تم حفظ صوت الرجل المصري من Tiny Voca.';updateSnowEffectNote();setTimeout(closeClashSettings,550)});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOverlay.hidden)closeClashSettings()});
 
 let history=[],busy=false,pendingAttachments=[],currentPreview=null,chats=[],currentChatId=null;
@@ -3393,11 +3416,13 @@ update();
  const layer=document.getElementById('snowStackLayer'),pile=document.getElementById('snowPile');
  if(!stage||!wrap||!layer||!pile)return;
  const BALL_LIMITS=[54,42,32],layerHeight=()=>layer.clientHeight||156;
- let grains=0,placed=[],drag=null,moving=null,spawnTimer=null,idleTimer=null,storming=false,ballSequence=0;
+ let snowEnabled=true;try{snowEnabled=localStorage.getItem('clash_snow_enabled_v1')!=='false'}catch(error){}
+ let grains=0,placed=[],drag=null,moving=null,spawnTimer=null,idleTimer=null,stormTimer=null,storming=false,ballSequence=0;
  const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ stage.style.display=snowEnabled?'':'none';layer.style.display=snowEnabled?'':'none';
  function updatePile(){pile.style.setProperty('--pile-rise',Math.min(15,Math.sqrt(Math.max(0,grains))*1.35)+'px')}
  function addGrain(x){
-  if(storming)return;
+  if(!snowEnabled||storming)return;
   const old=pile.querySelector('.snow-grain');
   if(pile.querySelectorAll('.snow-grain').length>=38&&old)old.remove();
   const g=document.createElement('i'),size=rand(2.2,6.2),left=clamp(x,1,Math.max(2,wrap.clientWidth-5)),bottom=rand(2,14);
@@ -3414,7 +3439,7 @@ update();
   updatePile();
  }
  function dropFlake(){
-  if(document.hidden||storming||stage.querySelectorAll('.snowflake').length>=10)return;
+  if(!snowEnabled||document.hidden||storming||stage.querySelectorAll('.snowflake').length>=10)return;
   const wr=wrap.getBoundingClientRect();if(wr.width<80||wr.top<-30||wr.top>innerHeight)return;
   const edgePad=12,edgeSide=Math.random()<.5?'left':'right';
   const x=rand(edgeSide==='left'?edgePad:Math.max(edgePad,innerWidth-edgePad-100),edgeSide==='left'?Math.max(edgePad+1,Math.min(innerWidth*.35,180)):Math.max(edgePad+1,innerWidth-edgePad));
@@ -3428,7 +3453,7 @@ update();
   setTimeout(()=>{if(!f.isConnected)return;if(lands&&!storming)addGrain(x-wr.left+drift);f.remove()},duration*1000+80);
  }
  function startSnowfall(){
-  if(document.hidden||storming)return;
+  if(!snowEnabled||document.hidden||storming)return;
   if(spawnTimer)clearInterval(spawnTimer);
   for(let i=0;i<7;i++)setTimeout(dropFlake,i*230);
   spawnTimer=setInterval(dropFlake,560);
@@ -3473,6 +3498,7 @@ update();
   }
   if(!chosen)return false;
   decorateBall(chosen[0],0,true);decorateBall(chosen[1],1,true);decorateBall(chosen[2],2,true);
+  if(eyePointer&&!eyeFrame)eyeFrame=requestAnimationFrame(aimSnowmanEyes);
   return true;
  }
  function growBall(item,amount){if(!item||!item.element||!item.element.isConnected)return;const old=item.size;item.size=Math.min(78,item.size+amount);if(item.size<=old)return;item.element.style.width=item.size+'px';item.element.style.height=item.size+'px';item.element.style.fontSize=item.size+'px';item.x=clamp(item.x,item.size/2+2,wrap.clientWidth-item.size/2-2);item.y=clamp(item.y,item.size/2+2,layerHeight()-item.size/2-2);item.element.style.left=(item.x-item.size/2)+'px';item.element.style.top=(item.y-item.size/2)+'px';item.element.classList.remove('snow-grow-pop');void item.element.offsetWidth;item.element.classList.add('snow-grow-pop');setTimeout(()=>item.element.classList.remove('snow-grow-pop'),520)}
@@ -3625,15 +3651,48 @@ update();
   }
  });
  function clearSnowWithStorm(){
-  if(storming)return;storming=true;if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null;
+  if(!snowEnabled||storming)return;storming=true;if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null;
   const all=[...stage.querySelectorAll('.snowflake'),...pile.querySelectorAll('.snow-grain,.snow-mound'),...layer.querySelectorAll('.snow-stack-ball,.snow-scoop')];
   all.forEach(el=>{el.classList.add('snow-flyaway');el.style.setProperty('--fly-x',rand(-innerWidth*.28,innerWidth*.28)+'px');el.style.animationDelay=(Math.random()*.14)+'s';el.addEventListener('animationend',()=>el.remove(),{once:true})});
   placed=[];grains=0;updatePile();
-  setTimeout(()=>{stage.replaceChildren();pile.querySelectorAll('.snow-grain,.snow-mound').forEach(el=>el.remove());layer.querySelectorAll('.snow-stack-ball,.snow-scoop').forEach(el=>el.remove());storming=false},1500);
+  if(stormTimer)clearTimeout(stormTimer);
+  stormTimer=setTimeout(()=>{stage.replaceChildren();pile.querySelectorAll('.snow-grain,.snow-mound').forEach(el=>el.remove());layer.querySelectorAll('.snow-stack-ball,.snow-scoop').forEach(el=>el.remove());storming=false;stormTimer=null},1500);
  }
- window.clashSnowTyping=()=>{clearSnowWithStorm();if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!document.hidden)startSnowfall()},4200)};
- window.clashSnowSend=()=>{clearSnowWithStorm();if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!document.hidden)startSnowfall()},2800)};
- startSnowfall();
+ function clearSnowSceneNow(){
+  if(spawnTimer)clearInterval(spawnTimer);spawnTimer=null;
+  if(idleTimer)clearTimeout(idleTimer);idleTimer=null;
+  if(stormTimer)clearTimeout(stormTimer);stormTimer=null;
+  if(physicsFrame)cancelAnimationFrame(physicsFrame);physicsFrame=0;
+  if(drag&&drag.ball)drag.ball.remove();drag=null;moving=null;storming=false;
+  stage.replaceChildren();pile.querySelectorAll('.snow-grain,.snow-mound').forEach(el=>el.remove());
+  layer.querySelectorAll('.snow-stack-ball,.snow-scoop').forEach(el=>el.remove());
+  placed=[];grains=0;updatePile();
+ }
+ window.clashSetSnowEnabled=enabled=>{
+  snowEnabled=!!enabled;
+  try{localStorage.setItem('clash_snow_enabled_v1',String(snowEnabled))}catch(error){}
+  stage.style.display=snowEnabled?'':'none';layer.style.display=snowEnabled?'':'none';
+  if(!snowEnabled)clearSnowSceneNow();else startSnowfall();
+  return snowEnabled;
+ };
+ let eyePointer=null,eyeFrame=0;
+ function aimSnowmanEyes(){
+  eyeFrame=0;if(!snowEnabled||!eyePointer)return;
+  const head=layer.querySelector('.snow-stack-ball.snow-head.snowman-complete');if(!head)return;
+  const rect=head.getBoundingClientRect(),nx=clamp((eyePointer.x-(rect.left+rect.width/2))/Math.max(1,rect.width*.48),-1,1),ny=clamp((eyePointer.y-(rect.top+rect.height/2))/Math.max(1,rect.height*.48),-1,1);
+  head.querySelectorAll('.snow-eye').forEach(eye=>{eye.style.setProperty('--eye-x',(nx*2.4).toFixed(1)+'px');eye.style.setProperty('--eye-y',(ny*1.8).toFixed(1)+'px')});
+ }
+ window.addEventListener('pointermove',event=>{
+  if(event.pointerType&&event.pointerType!=='mouse')return;
+  eyePointer={x:event.clientX,y:event.clientY};if(!eyeFrame)eyeFrame=requestAnimationFrame(aimSnowmanEyes);
+ },{passive:true});
+ window.addEventListener('blur',()=>{
+  eyePointer=null;const head=layer.querySelector('.snow-stack-ball.snow-head.snowman-complete');
+  if(head)head.querySelectorAll('.snow-eye').forEach(eye=>{eye.style.setProperty('--eye-x','0px');eye.style.setProperty('--eye-y','0px')});
+ });
+ window.clashSnowTyping=()=>{if(!snowEnabled)return;clearSnowWithStorm();if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!document.hidden)startSnowfall()},4200)};
+ window.clashSnowSend=()=>{if(!snowEnabled)return;clearSnowWithStorm();if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(!document.hidden)startSnowfall()},2800)};
+ if(snowEnabled)startSnowfall();
 })();
 </script>
 </body></html>
