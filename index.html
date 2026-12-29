@@ -796,8 +796,27 @@ body.preview-open .center{
 
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 /* Animated three-choice attachment menu */
-.attachment-menu{position:absolute;inset-inline-start:8px;bottom:calc(100% + 12px);z-index:2147483100;width:min(285px,calc(100vw - 36px));padding:7px;display:flex;flex-direction:column;gap:5px;border:1px solid #414141;border-radius:17px;background:linear-gradient(150deg,#252525f7,#121212fa);box-shadow:0 18px 48px #000b,0 0 0 1px #ffffff08;backdrop-filter:blur(18px);transform-origin:bottom left;animation:clashAttachMenuIn .22s cubic-bezier(.16,1,.3,1) both}
+.attachment-menu{position:absolute;inset-inline-start:8px;bottom:calc(100% + 15px);z-index:2147483100;width:min(304px,calc(100vw - 36px));padding:12px;display:flex;flex-direction:column;gap:7px;border:1px solid #ffffff20;border-radius:23px;background:radial-gradient(ellipse at 12% 0%,#ffffff14,transparent 48%),linear-gradient(145deg,#24252bf5 0%,#111217fa 72%);box-shadow:0 24px 65px #000c,0 0 0 1px #ffffff08,inset 0 1px #ffffff12;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);transform-origin:bottom left;animation:clashAttachMenuIn .28s cubic-bezier(.16,1,.3,1) both;overflow:hidden}
 .attachment-menu[hidden]{display:none!important}
+.attachment-menu-heading{display:flex;align-items:center;justify-content:space-between;padding:2px 5px 7px;gap:8px}
+.attachment-menu-heading span{font-size:12px;font-weight:750;letter-spacing:.2px;color:#f7f7fa}
+.attachment-menu-heading small{font-size:10px;color:#8f929c}
+.attachment-menu-item{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:100%;min-height:65px;padding:9px 10px;border:1px solid #ffffff0b;border-radius:17px;background:linear-gradient(110deg,#ffffff09,#ffffff03);color:#f5f5f7;text-align:right;cursor:pointer;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;overflow:hidden}
+.attachment-menu-item:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .2s;background:linear-gradient(100deg,#ffffff10,transparent 72%)}
+.attachment-menu-item:hover,.attachment-menu-item:focus-visible{outline:0;transform:translateY(-2px);border-color:#ffffff28;background:#ffffff0d;box-shadow:0 8px 20px #0005}
+.attachment-menu-item:hover:before,.attachment-menu-item:focus-visible:before{opacity:1}
+.attachment-menu-icon{width:43px;height:43px;display:grid;place-items:center;flex:none;border:1px solid #ffffff20;border-radius:14px;font-size:0;box-shadow:inset 0 1px #ffffff35,0 5px 14px #0004}
+.attachment-menu-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.attach-file .attachment-menu-icon{color:#a9c7ff;background:linear-gradient(145deg,#477eea,#23418b)}
+.attach-video .attachment-menu-icon{color:#ffd2a1;background:linear-gradient(145deg,#d77a35,#873b27)}
+.attach-image .attachment-menu-icon{color:#c9b4ff;background:linear-gradient(145deg,#8b65df,#49318d)}
+.attachment-menu-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.attachment-menu-copy strong{font-size:13px;font-weight:750;color:#fff}
+.attachment-menu-copy small{font-size:10px;line-height:1.45;color:#a4a6b0;white-space:normal}
+.attachment-menu-arrow{font-size:17px;color:#777b88;opacity:.8;transition:transform .2s,color .2s}
+.attachment-menu-item:hover .attachment-menu-arrow{transform:translate(2px,-2px);color:#fff}
+@media(prefers-reduced-motion:reduce){.attachment-menu,.attachment-menu-item,.attachment-menu-arrow{animation:none!important;transition:none!important}}
+
 @keyframes clashAttachMenuIn{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 .attachment-menu-item{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:#f3f3f3;text-align:right;cursor:pointer;transition:background .18s,transform .18s}
 .attachment-menu-item:hover,.attachment-menu-item:focus-visible{outline:0;background:#ffffff12;transform:translateX(2px)}
@@ -915,9 +934,10 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 </button>
 <div class="attachment-menu" id="attachmentMenu" hidden role="menu" aria-label="أنواع المرفقات">
-<button class="attachment-menu-item" type="button" data-attachment-kind="file" role="menuitem"><span class="attachment-menu-icon">▤</span><span><strong>ملف</strong><small>PDF وWord وExcel وPowerPoint والنصوص</small></span></button>
-<button class="attachment-menu-item" type="button" data-attachment-kind="video" role="menuitem"><span class="attachment-menu-icon">▶</span><span><strong>فيديو</strong><small>تحليل لقطات الفيديو بالترتيب</small></span></button>
-<button class="attachment-menu-item" type="button" data-attachment-kind="image" role="menuitem"><span class="attachment-menu-icon">▧</span><span><strong>صورة</strong><small>قراءة النصوص وفهم الصورة وتعديلها</small></span></button>
+<div class="attachment-menu-heading"><span>إضافة إلى المحادثة</span><small>اختار نوع المحتوى</small></div>
+<button class="attachment-menu-item attach-file" type="button" data-attachment-kind="file" role="menuitem"><span class="attachment-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"/><path d="M14 3.9v4h4M8.5 12h7M8.5 15.5h7"/></svg></span><span class="attachment-menu-copy"><strong>ملف</strong><small>PDF وWord وExcel وملفات أخرى</small></span><span class="attachment-menu-arrow">↗</span></button>
+<button class="attachment-menu-item attach-video" type="button" data-attachment-kind="video" role="menuitem"><span class="attachment-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><span class="attachment-menu-copy"><strong>فيديو</strong><small>اعرض اللقطات وخلي CLASH يحللها</small></span><span class="attachment-menu-arrow">↗</span></button>
+<button class="attachment-menu-item attach-image" type="button" data-attachment-kind="image" role="menuitem"><span class="attachment-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m5 17 5-5 3 3 2-2 4 4"/></svg></span><span class="attachment-menu-copy"><strong>صورة</strong><small>ارفع صورة وافهم محتواها أو عدّلها</small></span><span class="attachment-menu-arrow">↗</span></button>
 </div>
 <input id="fileInput" type="file" multiple hidden accept=".pdf,application/pdf,.docx,.xlsx,.xls,.pptx,.rtf,.txt,.md,.html,.htm,.css,.js,.mjs,.json,.py,.csv,.xml,.yaml,.yml,.log,.sql,.java,.c,.cpp,.h,.sh">
 <input id="videoInput" type="file" hidden accept="video/mp4,video/webm,video/quicktime,video/*">
