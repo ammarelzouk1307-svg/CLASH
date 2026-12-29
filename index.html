@@ -803,6 +803,17 @@ body.preview-open .center{
 .snow-stack-ball.snow-head .snow-eye.left{left:29%}
 .snow-stack-ball.snow-head .snow-eye.right{right:29%}
 .snow-stack-ball.snow-head .snow-nose{position:absolute;z-index:4;left:47%;top:46%;width:29%;height:12%;border-radius:2px 85% 85% 2px;background:linear-gradient(180deg,#ffca82,#ed9652 65%,#be6637);clip-path:polygon(0 18%,100% 50%,0 82%);filter:drop-shadow(0 1px 1px #85532b66);transform:rotate(-4deg)}
+.snow-stack-ball.snow-head .snow-arm{position:absolute;z-index:5;top:49%;width:40%;height:5%;border-radius:999px;background:linear-gradient(180deg,#6f4a2c,#8a603b 48%,#4d321d);box-shadow:0 2px 2px #28394b66;transform-origin:90% 50%;pointer-events:none}
+.snow-stack-ball.snow-head .snow-arm.left{left:-31%;transform:rotate(-24deg)}
+.snow-stack-ball.snow-head .snow-arm.right{right:-31%;transform-origin:10% 50%;transform:rotate(24deg)}
+.snow-stack-ball.snow-head .snow-button{position:absolute;z-index:4;left:48%;top:76%;width:5px;height:5px;border-radius:50%;background:#394858;box-shadow:0 0 0 1px #ffffff88}
+.snow-stack-ball.snow-head .snow-hat{position:absolute;z-index:4;left:18%;top:-10%;width:64%;height:20%;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#293b50,#17283b);box-shadow:0 2px 3px #1b2b3d66;pointer-events:none}
+.snow-stack-ball.snow-head .snow-hat:after{content:"";position:absolute;left:-13%;bottom:-19%;width:126%;height:22%;border-radius:4px;background:linear-gradient(180deg,#405a75,#1b2b3e)}
+.snow-stack-ball.snow-head .snow-arm{transition:transform .12s ease}
+.snow-stack-ball.snow-head .snow-arm.left{transform:rotate(-24deg)}
+.snow-stack-ball.snow-head .snow-arm.right{transform:rotate(24deg)}
+.snow-stack-ball.snow-head.snow-dragging .snow-arm.left{transform:rotate(-45deg)}
+.snow-stack-ball.snow-head.snow-dragging .snow-arm.right{transform:rotate(45deg)}
 .snow-stack-ball.snow-head .snow-smile{position:absolute;z-index:3;left:42%;top:64%;width:17%;height:6%;border-bottom:1px solid #677787aa;border-radius:50%}
 @media(max-width:520px){.snow-stack-layer{top:-150px;height:150px}}
 @media(prefers-reduced-motion:reduce){.snowflake{transition-duration:3s!important}}
@@ -3404,7 +3415,9 @@ update();
  function dropFlake(){
   if(document.hidden||storming)return;
   const wr=wrap.getBoundingClientRect();if(wr.width<80||wr.top<-30||wr.top>innerHeight)return;
-  const x=rand(5,Math.max(8,innerWidth-5)),lands=x>=wr.left-5&&x<=wr.right+5;
+  const edgePad=12,edgeSide=Math.random()<.5?'left':'right';
+  const x=rand(edgeSide==='left'?edgePad:Math.max(edgePad,innerWidth-edgePad-100),edgeSide==='left'?Math.max(edgePad+1,Math.min(innerWidth*.35,180)):Math.max(edgePad+1,innerWidth-edgePad));
+  const lands=(x>=wr.left-5&&x<=wr.right+5)||Math.abs(x-wr.left)<110||Math.abs(x-wr.right)<110;
   const duration=rand(2.1,4.3),drift=rand(-8,8),f=document.createElement('i');
   f.className='snowflake';if(Math.random()<.11)f.classList.add('snow-crystal');
   f.style.left=x+'px';f.style.setProperty('--flake-size',rand(2.1,6.1)+'px');
@@ -3445,7 +3458,7 @@ update();
    const item=placed.find(entry=>entry.element===ball);if(!item)return;
    e.preventDefault();e.stopPropagation();
    moving={id:e.pointerId,item,startX:e.clientX,startY:e.clientY,originX:item.x,originY:item.y,lastX:e.clientX,lastY:e.clientY,lastTime:performance.now(),vx:0,vy:0,moved:false};
-   item.active=false;ball.style.cursor='grabbing';
+   item.active=false;ball.classList.add('snow-dragging');ball.style.cursor='grabbing';
    try{ball.setPointerCapture(e.pointerId)}catch(_){}
   });
  }
@@ -3492,7 +3505,7 @@ update();
  function finishMove(e){
   if(!moving||e.pointerId!==moving.id)return;
   const item=moving.item;
-  item.element.style.cursor='grab';
+  item.element.style.cursor='grab';item.element.classList.remove('snow-dragging');
   if(moving.moved){item.vx=moving.vx;item.vy=moving.vy;item.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
   else item.element.style.rotate='0deg';
   moving=null;
@@ -3502,14 +3515,14 @@ update();
   updateScoop(e);
   const current=drag;drag=null;const h=layerHeight();
   const rawTarget=placed.length?getStackTarget(placed[placed.length-1],current.size):null;
-  const stackOK=!!rawTarget&&Math.abs(current.x-rawTarget.x)<Math.max(25,placed[placed.length-1].size*.62)&&Math.abs(current.y-rawTarget.y)<Math.max(27,current.size*.62);
+  const stackOK=placed.length<3&&!!rawTarget&&Math.abs(current.x-rawTarget.x)<Math.max(25,placed[placed.length-1].size*.62)&&Math.abs(current.y-rawTarget.y)<Math.max(27,current.size*.62);
   const level=stackOK?rawTarget.level:0;
   const x=clamp(stackOK?rawTarget.x:current.x,current.size/2+2,wrap.clientWidth-current.size/2-2);
-  const y=stackOK?clamp(rawTarget.y,current.size/2+2,h-current.size/2+2):h-current.size/2+2;
+  const y=clamp(stackOK?rawTarget.y:h-current.size/2-2,current.size/2+2,h-current.size/2-2);
   current.ball.remove();
   const ball=document.createElement('span');ball.className='snow-stack-ball';
-  if(level===1){ball.classList.add('snow-middle');ball.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span>'}
-  else if(level>=2){ball.classList.add('snow-head');ball.innerHTML='<span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span>'}
+  if(level===1){ball.classList.add('snow-middle');ball.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span><span class="snow-button"></span>'}
+  else if(level>=2){ball.classList.add('snow-head');ball.innerHTML='<span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span><span class="snow-hat"></span><span class="snow-arm left"></span><span class="snow-arm right"></span>'}
   ball.style.width=current.size+'px';ball.style.height=current.size+'px';
   ball.style.left=(x-current.size/2)+'px';ball.style.top=(y-current.size/2)+'px';layer.append(ball);
   const item={element:ball,x,y,size:current.size,level,vx:0,vy:0,active:false};placed.push(item);attachMoveHandler(ball);
