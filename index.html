@@ -803,6 +803,8 @@ body.preview-open .center{
 .snow-stack-ball.snow-head .snow-eye.left{left:29%}
 .snow-stack-ball.snow-head .snow-eye.right{right:29%}
 .snow-stack-ball.snow-head .snow-nose{position:absolute;z-index:4;left:47%;top:46%;width:29%;height:12%;border-radius:2px 85% 85% 2px;background:linear-gradient(180deg,#ffca82,#ed9652 65%,#be6637);clip-path:polygon(0 18%,100% 50%,0 82%);filter:drop-shadow(0 1px 1px #85532b66);transform:rotate(-4deg)}
+.snow-stack-ball.snow-head .snow-scarf-band,.snow-stack-ball.snow-head .snow-scarf-tail,.snow-stack-ball.snow-head .snow-button,.snow-stack-ball.snow-head .snow-eye,.snow-stack-ball.snow-head .snow-nose,.snow-stack-ball.snow-head .snow-smile,.snow-stack-ball.snow-head .snow-hat,.snow-stack-ball.snow-head .snow-arm{animation:snowmanPartsIn .7s ease-out both}
+@keyframes snowmanPartsIn{0%{opacity:0;transform:translateY(-20px) scale(.4)}75%{opacity:1;transform:translateY(2px) scale(1.1)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .snow-stack-ball.snow-head .snow-arm{position:absolute;z-index:5;top:49%;width:40%;height:5%;border-radius:999px;background:linear-gradient(180deg,#6f4a2c,#8a603b 48%,#4d321d);box-shadow:0 2px 2px #28394b66;transform-origin:90% 50%;pointer-events:none}
 .snow-stack-ball.snow-head .snow-arm.left{left:-31%;transform:rotate(-24deg)}
 .snow-stack-ball.snow-head .snow-arm.right{right:-31%;transform-origin:10% 50%;transform:rotate(24deg)}
@@ -3452,6 +3454,7 @@ update();
   drag.ball.style.left=(drag.x-drag.size/2)+'px';drag.ball.style.top=(drag.y-drag.size/2)+'px';
  }
  function getStackTarget(prev,size){return{x:prev.x,y:prev.y-(prev.size/2+size/2)+1,level:prev.level+1}}
+ function resetSnowmanDetails(){placed.forEach(item=>{item.element.classList.remove('snow-middle','snow-head','snowman-complete');item.element.innerHTML='';item.level=0});}
  function attachMoveHandler(ball){
   ball.addEventListener('pointerdown',e=>{
    if(e.button!==undefined&&e.button!==0)return;
@@ -3492,7 +3495,7 @@ update();
     if(i===j)continue;const b=placed[j],br=b.size/2+2,dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy)||.001,min=radius+br;
     if(dist<min){const nx=dx/dist,ny=dy/dist,overlap=min-dist;a.x+=nx*overlap;a.y+=ny*overlap;
      const impact=(a.vx||0)*nx+(a.vy||0)*ny;
-     if(impact<0){a.vx-=1.35*impact*nx;a.vy-=1.35*impact*ny;}
+     if(impact<0){a.vx-=1.75*impact*nx;a.vy-=1.75*impact*ny;b.vx=(b.vx||0)+nx*Math.min(720,Math.abs(impact)*.78);b.vy=(b.vy||0)+ny*Math.min(560,Math.abs(impact)*.65);b.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics);}
      if(!b.active&&Math.abs(impact)>95){b.active=true;b.vx=(b.vx||0)+nx*Math.min(180,Math.abs(impact)*.16);b.vy=(b.vy||0)+ny*Math.min(130,Math.abs(impact)*.12);}
     }
    }
@@ -3508,7 +3511,7 @@ update();
   item.element.style.cursor='grab';item.element.classList.remove('snow-dragging');
   if(moving.moved){item.vx=moving.vx;item.vy=moving.vy;item.active=true;lastPhysicsTime=performance.now();if(!physicsFrame)physicsFrame=requestAnimationFrame(runBallPhysics)}
   else item.element.style.rotate='0deg';
-  moving=null;
+  moving=null;resetSnowmanDetails();
  }
  function finishScoop(e){
   if(!drag||e.pointerId!==drag.id)return;
@@ -3521,8 +3524,7 @@ update();
   const y=clamp(stackOK?rawTarget.y:h-current.size/2-2,current.size/2+2,h-current.size/2-2);
   current.ball.remove();
   const ball=document.createElement('span');ball.className='snow-stack-ball';
-  if(level===1){ball.classList.add('snow-middle');ball.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span><span class="snow-button"></span>'}
-  else if(level>=2){ball.classList.add('snow-head');ball.innerHTML='<span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span><span class="snow-hat"></span><span class="snow-arm left"></span><span class="snow-arm right"></span>'}
+  if(level>=2){ball.classList.add('snow-head','snowman-complete');ball.innerHTML='<span class="snow-scarf-band"></span><span class="snow-scarf-tail"></span><span class="snow-button"></span><span class="snow-eye left"></span><span class="snow-eye right"></span><span class="snow-nose"></span><span class="snow-smile"></span><span class="snow-hat"></span><span class="snow-arm left"></span><span class="snow-arm right"></span>'}
   ball.style.width=current.size+'px';ball.style.height=current.size+'px';
   ball.style.left=(x-current.size/2)+'px';ball.style.top=(y-current.size/2)+'px';layer.append(ball);
   const item={element:ball,x,y,size:current.size,level,vx:0,vy:0,active:false};placed.push(item);attachMoveHandler(ball);
