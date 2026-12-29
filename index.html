@@ -3541,7 +3541,7 @@ attachButton.addEventListener('click',event=>{event.stopPropagation();const open
 attachmentMenu.querySelectorAll('[data-attachment-kind]').forEach(button=>button.addEventListener('click',()=>{
  const kind=button.dataset.attachmentKind;closeAttachmentMenu();if(kind==='file')fileInput.click();else if(kind==='video')videoInput.click();else if(kind==='image')imageInput.click();
 }));
-document.addEventListener('pointerdown',event=>{if(!attachmentMenu.hidden&&!attachmentMenu.contains(event.target)&&event.target!==attachButton)closeAttachmentMenu()});
+document.addEventListener('pointerdown',event=>{if(!attachmentMenu.hidden&&!attachmentMenu.contains(event.target)&&!attachButton.contains(event.target))closeAttachmentMenu()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAttachmentMenu()});
 fileInput.addEventListener('change',async event=>{
  const picked=[...event.target.files],fromVoicePhoto=voicePhotoPickerActive,previousImage=imageAttachment;
