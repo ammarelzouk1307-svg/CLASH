@@ -603,7 +603,8 @@ export default {
         ];
 
         const providerErrors = [];
-        for (const provider of providers) {
+        const selectedProviders = body.googleOnly === true ? [providers[0]] : providers;
+        for (const provider of selectedProviders) {
           if (results.length >= 5) break;
           try { await provider(); }
           catch (providerError) {
