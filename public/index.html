@@ -4354,6 +4354,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   const quizCorrectionIntent=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(text);
   const quizIntent=/(اختبرني|اختبار|امتحان|كويز|quiz|اسئلة|أسئلة)/i.test(text)&&!quizCorrectionIntent&&!/(اجاباتي)/i.test(text);
   const quizQuestionCount=quizIntent?clashRequestedQuestionCount(text):5;
+  const previousQuizQuestionMemory=clashGetRecentQuizQuestionMemory();
   const apiMessages=history.map((m,index)=>{
    if(index!==history.length-1)return m;
    let content=String(m.content||'');
@@ -4369,6 +4370,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    try{
     inlineQuizQuestions=studyQuizExtractJson(data.quiz||rawReply,quizQuestionCount);
     clashActiveQuizForGrading=inlineQuizQuestions;
+    clashRememberQuizQuestions(inlineQuizQuestions);
     displayReply='جهزت لك اختبار من '+inlineQuizQuestions.length+' أسئلة. اختار إجابة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
     historyReply=displayReply;
    }catch(quizParseError){
@@ -4392,7 +4394,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   if(artifacts.length){
    const plain=stripClashArtifactBlocks(rawReply).trim();
    if(textEditorMode){
-    const editorItem=artifacts.find(item=>['pdf','audio','docx','xlsx','pptx'].includes(item.type));
+    const editorItem=artifacts[0];
     displayReply='';
     historyReply=(pdfEditorMode?'تم إعداد مسودة PDF قابلة للتحرير بعنوان: ':audioEditorMode?'تم إعداد نص صوتي قابل للتحرير باسم: ':officeEditorMode?'تم إعداد ملف Office قابل للمراجعة والتعديل بعنوان: ':'تم إعداد نسخة قابلة للتحرير من الملف: ')+String(editorItem?.name||'المستند').replace(/\.[a-z0-9]{1,8}$/i,'');
    }else{
@@ -4537,6 +4539,18 @@ function studyRenameConversation(id){if(studyBusy)return;const item=studyChats.f
 function studyDeleteConversation(id){if(studyBusy)return;const item=studyChats.find(x=>x.id===id);if(!item)return;if(!window.confirm('هل أنت متأكد من حذف المحادثة الدراسية «'+(item.title||'مذاكرة جديدة')+'»؟'))return;studyChats=studyChats.filter(x=>x.id!==id);if(studyCurrent===id){const next=studyChats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];studyCurrent=next?.id||null;studyHistory=next?.history?.slice()||[];try{if(studyCurrent)localStorage.setItem(STUDY_CURRENT,studyCurrent);else localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyRenderMessages()}try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats))}catch(e){}studyRenderList()}
 function studyRenderList(){studyList.replaceChildren();if(!studyChats.length){const t=document.createElement('small');t.className='study-list-empty';t.textContent='ابدأ أول سؤال، وسجل المذاكرة هيظهر هنا.';studyList.append(t);return}studyChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(item=>{const row=document.createElement('div');row.className='study-list-row';const open=document.createElement('button');open.type='button';open.className='study-list-item'+(item.id===studyCurrent?' active':'');open.textContent=item.title||'مذاكرة جديدة';open.title=open.textContent;open.addEventListener('click',()=>{if(studyBusy)return;studySave();const found=studyChats.find(x=>x.id===item.id);if(!found)return;studyCurrent=found.id;studyHistory=found.history.slice();studyRenderMessages();studyRenderList()});const rename=document.createElement('button');rename.type='button';rename.className='study-list-action';rename.textContent='✎';rename.title='تعديل الاسم';rename.setAttribute('aria-label','تعديل اسم '+(item.title||'المحادثة'));rename.addEventListener('click',()=>studyRenameConversation(item.id));const del=document.createElement('button');del.type='button';del.className='study-list-action delete';del.textContent='×';del.title='حذف المحادثة';del.setAttribute('aria-label','حذف '+(item.title||'المحادثة'));del.addEventListener('click',()=>studyDeleteConversation(item.id));row.append(open,rename,del);studyList.append(row)})}
 let clashActiveQuizForGrading=[];
+let clashRecentQuizQuestionMemory=[];
+try{const saved=JSON.parse(localStorage.getItem('clash_recent_quiz_questions_v1')||'[]');if(Array.isArray(saved))clashRecentQuizQuestionMemory=saved.filter(item=>typeof item==='string'&&item.trim()).slice(0,40)}catch(_){}
+function clashGetRecentQuizQuestionMemory(){return clashRecentQuizQuestionMemory.slice(0,24)}
+function clashRememberQuizQuestions(questions){
+ const incoming=(Array.isArray(questions)?questions:[]).map(item=>String(item?.question||'').trim()).filter(Boolean);
+ const seen=new Set(),combined=[];
+ for(const question of [...incoming,...clashRecentQuizQuestionMemory]){const key=question.toLowerCase().replace(/\s+/g,' ').trim();if(!key||seen.has(key))continue;seen.add(key);combined.push(question);if(combined.length>=40)break}
+ clashRecentQuizQuestionMemory=combined;
+ try{localStorage.setItem('clash_recent_quiz_questions_v1',JSON.stringify(combined))}catch(_){}
+ return clashGetRecentQuizQuestionMemory();
+}
+
 function clashCreateInlineQuiz(questions,onSubmit,title='اختبار تفاعلي'){
  const box=document.createElement('section');box.className='clash-inline-quiz';box.dir='rtl';
  const heading=document.createElement('header');heading.className='clash-inline-quiz-head';
@@ -4643,7 +4657,7 @@ async function studyAsk(){
     const videoData=await videoRes.json().catch(()=>({}));if(!videoRes.ok)throw new Error(videoData.error||'تعذر قراءة الفيديو المرفق.');attachmentContext+='\n\n[محتوى الفيديو]\n'+String(videoData.reply||'');
    }
    const current=studyHistory.slice(-24);
-   const previousQuizQuestions=clashActiveQuizForGrading.map(item=>String(item.question||'')).filter(Boolean).slice(0,20);
+   const previousQuizQuestions=clashGetRecentQuizQuestionMemory();
    const quizInstruction='\n\n[تعليمات للتطبيق: أنشئ اختبارًا من '+expectedQuizCount+' أسئلة بالضبط باللغة العربية عن موضوع المستخدم وسياق المحادثة والمرفقات. اقرأ محتوى الملف المرفق فعلًا واجعل كل سؤال مستندًا إلى معلوماته، ولا تسأل عن معلومة غير موجودة في الملف إلا إذا طلب المستخدم ذلك. كل سؤال له 4 اختيارات مختلفة وإجابة صحيحة واحدة. اجعل الأسئلة جديدة ومتنوعة ولا تكرر الأسئلة السابقة: '+(previousQuizQuestions.join(' | ')||'لا توجد أسئلة سابقة')+'. أعد JSON فقط بالشكل {"questions":[{"question":"نص السؤال","options":["اختيار 1","اختيار 2","اختيار 3","اختيار 4"],"correctIndex":0,"explanation":"شرح قصير"}]}. لا تضع أي نص خارج JSON.]';
    let questions=null,lastQuizError='';
    for(let attempt=0;attempt<2&&!questions;attempt++){
@@ -4657,6 +4671,7 @@ async function studyAsk(){
    }
    if(!questions)throw new Error(lastQuizError||'لم يصل اختبار صالح بعد محاولتين.');
    clashActiveQuizForGrading=questions;
+   clashRememberQuizQuestions(questions);
    quizBubble.textContent='جهزت لك اختبارًا من '+questions.length+' أسئلة. اختار إجابة واحدة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
    const widget=clashCreateInlineQuiz(questions,details=>{
     studyInput.value='تم الحل. صحح إجاباتي، واكتب كل سؤال وإجابتي والإجابة الصحيحة والشرح باختصار.\n'+details;
