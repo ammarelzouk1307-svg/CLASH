@@ -4358,7 +4358,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   const apiMessages=history.map((m,index)=>{
    if(index!==history.length-1)return m;
    let content=String(m.content||'');
-   if(quizIntent)content+='\\n\\n[تعليمات للتطبيق: أنشئ اختبارًا جديدًا من '+quizQuestionCount+' أسئلة بالضبط عن موضوع المستخدم وسياق المحادثة والملفات المرفقة. اقرأ محتوى الملف واستخدم معلوماته الفعلية. اجعل الأسئلة أصلية ومتنوعة ولا تكرر الأسئلة السابقة. كل سؤال له 4 اختيارات وإجابة صحيحة واحدة. أخرج JSON فقط بالشكل {"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. لا تعرض الحلول في نص المحادثة.]';
+   if(quizIntent)content+='\\n\\n[تعليمات للتطبيق: أنشئ اختبارًا جديدًا من '+quizQuestionCount+' أسئلة بالضبط عن موضوع المستخدم وسياق المحادثة والملفات المرفقة. اقرأ محتوى الملف واستخدم معلوماته الفعلية. اجعل الأسئلة أصلية ومتنوعة ولا تكرر الأسئلة السابقة التالية: '+(previousQuizQuestionMemory.join(' | ')||'لا توجد أسئلة سابقة')+'. كل سؤال له 4 اختيارات وإجابة صحيحة واحدة. أخرج JSON فقط بالشكل {"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. لا تعرض الحلول في نص المحادثة.]';
    if(quizCorrectionIntent&&clashActiveQuizForGrading.length)content+='\\n\\n[مرجع الاختبار السري للتصحيح: استخدم هذه الأسئلة والاختيارات والإجابات الصحيحة لتصحيح إجابات المستخدم. لا تعرض نص JSON، بل اكتب الدرجة ثم صحح كل سؤال واشرح باختصار. ]\\n'+JSON.stringify(clashActiveQuizForGrading);
    return {...m,content};
   });
