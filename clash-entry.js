@@ -823,6 +823,8 @@ export default {
             properties: {
               questions: {
                 type: "array",
+                minItems: 5,
+                maxItems: 5,
                 items: {
                   type: "object",
                   properties: {
@@ -846,7 +848,11 @@ export default {
         const fence = String.fromCharCode(96, 96, 96);
         const fenced = raw.match(new RegExp(fence + "(?:json)?\\s*([\\s\\S]*?)\\s*" + fence, "i"));
         if (fenced) raw = fenced[1].trim();
-        try { return JSON.parse(raw); } catch (_) {}
+        try {
+          const direct = JSON.parse(raw);
+          if (typeof direct === "string") { try { return JSON.parse(direct); } catch (_) {} }
+          return direct;
+        } catch (_) {}
         for (let start = 0; start < raw.length; start++) {
           const opener = raw[start];
           if (opener !== "{" && opener !== "[") continue;
@@ -994,6 +1000,21 @@ export default {
               : "تعذر الحصول على رد من موديلات CLASH."),
           rateLimit: chatRateLimited
         }), { status: body.quizMode === true ? 502 : (chatRateLimited ? 429 : 502), headers: cors });
+      }
+
+      if (body.quizMode === true) {
+        const normalizedQuiz = normalizeQuizReply(data?.choices?.[0]?.message?.content);
+        if (!normalizedQuiz) {
+          return new Response(JSON.stringify({
+            error: "وصل ردّ غير منظم من نموذج الأسئلة. أعد المحاولة مرة أخرى.",
+            retryable: true
+          }), { status: 502, headers: cors });
+        }
+        const quizJson = JSON.stringify(normalizedQuiz);
+        return new Response(JSON.stringify({ reply: quizJson, quiz: normalizedQuiz }), {
+          status: 200,
+          headers: { ...cors, "Cache-Control": "no-store" }
+        });
       }
 
       const completedChoice = data.choices?.[0];
