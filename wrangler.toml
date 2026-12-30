@@ -1,5 +1,5 @@
 name = "clash"
-main = "worker.js"
+main = "clash-worker.js"
 compatibility_date = "2025-01-01"
 
 [ai]
