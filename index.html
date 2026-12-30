@@ -1445,7 +1445,7 @@ body.light-theme .clash-web-page-dock{background:#fff;color:#000;border-color:#d
   <aside class="study-side" id="studySide" aria-hidden="true">
    <div class="study-side-header"><strong>محادثات الدراسة</strong><button type="button" id="studyDrawerClose" aria-label="إغلاق القائمة">×</button></div>
    <button type="button" id="studyNewChat" class="study-drawer-new">＋ محادثة جديدة</button>
-   <button type="button" id="studyGameSideButton" class="study-drawer-new study-drawer-game">🎮 لعبة الأسئلة</button>
+   <button type="button" id="studyGameSideButton" class="study-drawer-new study-drawer-game">☑ اختبار داخل المحادثة</button>
    <small>سجلك الدراسي المحفوظ</small>
    <div id="studyList"></div>
    <p>هنا هتلاقي محادثاتك الدراسية فقط، منفصلة عن محادثات CLASH العادية.</p>
@@ -4956,15 +4956,30 @@ function studyQuizAnswer(selected,timeout){
 }
 async function studyQuizReadFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();if(ext==='pdf')return await clashExtractPdfText(file);if(['docx','pptx','xlsx','xls','rtf'].includes(ext))return await clashExtractOfficeText(file,ext);if(['txt','md','csv'].includes(ext))return (await file.text()).slice(0,45000);throw new Error('صيغة الملف دي مش مدعومة للعبة.')}
 async function studyQuizStart(){studyQuizQuestions=[];studyQuizStopTimer();studyQuizLocked=false;const topic=studyQuizTopic.value.trim(),file=studyQuizFile.files?.[0];let source=studyQuizPendingSource,sourceName=studyQuizPendingName;if(file){studyQuizStartButton.disabled=true;studyQuizStartButton.textContent='بقرأ الملف...';try{source=await studyQuizReadFile(file);sourceName=file.name}catch(error){alert('تعذر قراءة الملف: '+String(error.message||error));studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';return}}const historyContext=studyHistory.slice(-12).map(item=>(item.role==='assistant'?'شرح CLASH: ':'سؤال الطالب: ')+String(item.content||'').slice(0,1800)).join('\n\n').slice(-3500);if(!topic&&!source&&!historyContext){alert('اكتب موضوع اللعبة أو ابدأ محادثة دراسية فيها الدرس، ومش لازم ترفع ملف.');return}studyQuizStartButton.disabled=true;studyQuizStartButton.textContent='بجهز الأسئلة...';studyQuizSetStatus('جاري تجهيز أسئلة اللعبة داخل CLASH…');try{const prompt='أنشئ مسابقة أسئلة تفاعلية. افهم الموضوع الذي كتبه الطالب حتى لو كانت الكلمات قصيرة أو بترتيب عامي.\\nالموضوع المطلوب حرفيًا: '+(topic||'استخرج الموضوع من الملف أو محادثة الدراسة')+'\\nنوع المصدر: '+(source?'ملف مرفق':'موضوع كتبه الطالب أو درس من المحادثة')+'\\nاسم الملف: '+(sourceName||'لا يوجد ملف')+'\\nالمحتوى المرجعي:\\n'+(source?'[بداية المحتوى]\\n'+source.slice(0,9000)+'\\n[نهاية المحتوى]':'لا يوجد ملف مرفق. استخدم الموضوع الذي كتبه الطالب أو آخر درس واضح في سياق المحادثة، ولا تدّعِ قراءة ملف.')+'\\nسياق الدراسة عند الحاجة فقط:\\n'+historyContext+'\\n\\nافهم الأمثلة التالية: "رياضة أسئلة" يعني أسئلة عن الرياضة، و"أسئلة عربي" يعني اللغة العربية، و"كرة قدم أسئلة" يعني كرة القدم، و"علوم كويز" يعني العلوم. كلمة أسئلة تحدد شكل النشاط ولا تلغي الموضوع. ادعم أي موضوع آمن وليس المواد المدرسية فقط.\\nأنشئ 8 أسئلة مناسبة للموضوع باللغة العربية. لكل سؤال 4 اختيارات بالضبط وإجابة صحيحة واحدة مؤكدة. أضف correctIndex رقمًا من 0 إلى 3 وشرحًا قصيرًا. لا تخلط مناهج الأزهر والتعليم العام. لا تخترع تفاصيل من ملف غير موجود. أرسل كائن JSON فقط بالمفتاح questions، وكل عنصر يحتوي question وoptions وcorrectIndex وexplanation.';let response,data,lastQuizError='';for(let attempt=0;attempt<3;attempt++){try{response=await fetch(WORKER_URL.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:prompt}],studyMode:true,quizMode:true})});data=await response.json().catch(()=>({}));if(response.ok){try{studyQuizQuestions=studyQuizExtractJson(data.reply);break}catch(parseError){lastQuizError=String(parseError.message||parseError);data={error:lastQuizError}}}else lastQuizError=String(data.error||'الخدمة مشغولة مؤقتًا.')}catch(fetchError){lastQuizError=String(fetchError.message||'مشكلة اتصال')}if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));}if(!studyQuizQuestions?.length)throw new Error('تعذر تجهيز الأسئلة بعد 3 محاولات. '+lastQuizError);studyQuizIndex=0;studyQuizScore=0;studyQuizSetup.hidden=true;studyQuizResult.hidden=true;studyQuizPlay.hidden=false;studyQuizOverlay.classList.add('quiz-playing-fullscreen');studyQuizUpdateOrientationHint();studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';studyQuizSetStatus('تم تجهيز الأسئلة!','success');studyQuizRenderQuestion()}catch(error){studyQuizSetup.hidden=false;studyQuizPlay.hidden=true;studyQuizResult.hidden=true;studyQuizSetStatus('تعذر إنشاء أسئلة من الموضوع الآن. شغّلت لك لعبة معلومات عامة احتياطية داخل CLASH، وتقدر تعيد المحاولة بعدين.','error');studyQuizQuestions=studyQuizOfflineFallback();studyQuizIndex=0;studyQuizScore=0;studyQuizSetup.hidden=true;studyQuizPlay.hidden=false;studyQuizOverlay.classList.add('quiz-playing-fullscreen');studyQuizUpdateOrientationHint();studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';studyQuizRenderQuestion()}}
+function studyRequestInlineQuiz(topic=''){
+ if(studyBusy)return;
+ toggleStudyDrawer(false);
+ if(studyQuizOverlay&&!studyQuizOverlay.hidden)studyQuizClose();
+ const selectedTopic=String(topic||'').trim();
+ const hasStudyContext=studyHistory.some(item=>String(item.content||'').trim());
+ const basePrompt=selectedTopic
+  ? 'اعمل لي اختبارًا من 5 أسئلة في موضوع '+selectedTopic+'.'
+  : hasStudyContext
+   ? 'اعمل لي اختبارًا من 5 أسئلة عن الدرس الموجود في محادثة الدراسة الحالية وسياق الشرح السابق.'
+   : 'اعمل لي اختبار معلومات عامة من 5 أسئلة.';
+ studyInput.value=basePrompt+' اجعل كل سؤال بأربع اختيارات كأزرار داخل محادثة الدراسة، وأضف زر تأكيد الإجابات في نهاية الأسئلة. لا تفتح لعبة ولا تنشئ أي مشهد 3D؛ أريد الأسئلة داخل الشات فقط.';
+ update();
+ return studyAsk();
+}
 const studyQuizOpenButton=document.getElementById('studyGameOpenButton'),studyQuizStartButton=document.getElementById('studyQuizStart'),studyQuizCloseButton=document.getElementById('studyQuizClose');
-studyQuizOpenButton?.addEventListener('click',()=>{const previous=studyHistory.slice().reverse().find(item=>item.role==='user')?.content||'';studyQuizOpen({topic:'',source:'',sourceName:''});if(!studyQuizTopic.value&&previous)studyQuizTopic.placeholder='آخر درس: '+String(previous).slice(0,72)+' — أو اكتب موضوعًا آخر.'});
-document.getElementById('studyGameSideButton')?.addEventListener('click',()=>{toggleStudyDrawer(false);studyQuizOpen({topic:''})});
+studyQuizOpenButton?.addEventListener('click',()=>studyRequestInlineQuiz());
+document.getElementById('studyGameSideButton')?.addEventListener('click',()=>studyRequestInlineQuiz());
 document.getElementById('studyQuizChooseFile')?.addEventListener('click',()=>studyQuizFile.click());
 studyQuizFile?.addEventListener('change',()=>{const file=studyQuizFile.files?.[0];studyQuizFileName.textContent=file?'الملف المختار: '+file.name:'من غير ملف؟ عادي جدًا.'});
-studyQuizStartButton?.addEventListener('click',()=>{studyQuizEnterLandscape();studyQuizStart()});
+studyQuizStartButton?.addEventListener('click',()=>studyRequestInlineQuiz(studyQuizTopic.value));
 studyQuizCloseButton?.addEventListener('click',studyQuizClose);
 studyQuizOverlay?.addEventListener('click',event=>{if(event.target===studyQuizOverlay)studyQuizClose()});
-document.getElementById('studyQuizRetry')?.addEventListener('click',()=>{studyQuizEnterLandscape();studyQuizStopTimer();studyQuizResult.hidden=true;studyQuizSetup.hidden=false;studyQuizPlay.hidden=true;studyQuizStart()});
+document.getElementById('studyQuizRetry')?.addEventListener('click',()=>studyRequestInlineQuiz(studyQuizTopic.value||studyQuizLastTopic));
 
 studyRenderList();studyRenderMessages();
 </script>
