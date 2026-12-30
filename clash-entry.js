@@ -70,8 +70,16 @@ export default {
 
     // Open the Worker URL to see the CLASH app.
     if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") {
-      if (env.ASSETS) return env.ASSETS.fetch(new URL("/index.html", url.origin));
-      return new Response("CLASH static app asset binding ASSETS is missing.", { status: 500 });
+      if (!env.ASSETS) return new Response("CLASH static app asset binding ASSETS is missing.", { status: 500 });
+      const assetResponse = await env.ASSETS.fetch(new URL("/index.html", url.origin));
+      const assetHeaders = new Headers(assetResponse.headers);
+      assetHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      assetHeaders.set("Pragma", "no-cache");
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers: assetHeaders
+      });
     }
 
 
