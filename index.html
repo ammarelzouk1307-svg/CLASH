@@ -1234,6 +1234,24 @@ body.light-theme .send-button,body.light-theme .new-chat-button,body.light-theme
 .studyQuizVerticalChoices .study-quiz-option.selected{background:linear-gradient(110deg,#2e705d,#236c83)!important;border:1px solid #8ce8cb!important;transform:scale(1.015)!important;box-shadow:0 0 0 2px #55d9b122!important}
 .studyQuizConfirm{position:sticky!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;z-index:6!important;width:100%!important;min-height:56px!important;border-radius:18px!important;font-size:17px!important;box-shadow:0 12px 35px #0005!important;background:linear-gradient(110deg,#e5b94b,#ffe38c)!important;color:#2a2430!important}
 @keyframes quizCardIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Inline chat quiz: no game overlay, no 3D, compact chat-native answer cards */
+.clash-inline-quiz{margin:16px 0;padding:15px;border:1px solid color-mix(in srgb,var(--accent,#d9b45a) 42%,transparent);border-radius:20px;background:linear-gradient(145deg,#101d29,#182b38);color:#f4f7fa;box-shadow:0 12px 32px #0002;animation:clashQuizAppear .42s ease-out both}
+.clash-inline-quiz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px}
+.clash-inline-quiz-head span{font-size:12px;padding:5px 10px;border-radius:99px;background:#ffffff12;color:#e7cf8c}
+.clash-inline-quiz-note{color:#b8c7d1;font-size:13px;margin:10px 0 14px}
+.clash-inline-quiz-list{display:grid;gap:12px}
+.clash-inline-quiz-card{padding:13px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff12;animation:clashQuizAppear .35s ease-out both}
+.clash-inline-quiz-card h3{margin:0 0 11px;font-size:16px;line-height:1.6;color:#fff}
+.clash-inline-quiz-choices{display:grid;grid-template-columns:1fr;gap:8px}
+.clash-inline-quiz-choice{display:flex;align-items:center;gap:10px;text-align:right;width:100%;min-height:44px;padding:9px 11px;border:1px solid #ffffff1c;border-radius:12px;background:#0b1722;color:#eaf0f5;cursor:pointer;transition:transform .16s,background .16s,border-color .16s}
+.clash-inline-quiz-choice span{display:grid;place-items:center;min-width:27px;height:27px;border-radius:9px;background:#ffffff12;color:#e8cf86;font-weight:800}
+.clash-inline-quiz-choice label{cursor:pointer;line-height:1.45}
+.clash-inline-quiz-choice.chosen{background:linear-gradient(110deg,#235847,#245a70);border-color:#7fe0bd;transform:scale(1.01);box-shadow:0 0 0 2px #55d9b122}
+.clash-inline-quiz-submit{width:100%;min-height:49px;margin-top:14px;border:0;border-radius:14px;background:linear-gradient(110deg,#e0b84d,#ffe49a);color:#29232b;font-weight:850;font-size:16px;cursor:pointer;transition:transform .15s}
+.clash-inline-quiz-submit:active{transform:scale(.98)}.clash-inline-quiz-submit:disabled{opacity:.7}
+.clash-inline-quiz-status{margin-top:8px;font-size:13px;color:#e7cf8c}
+@keyframes clashQuizAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -4323,7 +4341,16 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
     studyQuizQuestions=qs.slice(0,10).map(q=>({question:String(q.question),options:q.options.map(String).slice(0,4),correctIndex:Number(q.correctIndex),explanation:String(q.explanation||'')}));studyQuizIndex=0;studyQuizScore=0;
     displayReply='جهزت لك اختبار من '+studyQuizQuestions.length+' أسئلة. اختار الإجابات في المربع اللي ظهر، وبعدها اضغط تأكيد الإجابات.';
     historyReply=displayReply;
-    setTimeout(()=>{studyQuizOpen({topic:text});studyQuizSetup.hidden=true;studyQuizResult.hidden=true;studyQuizPlay.hidden=false;studyQuizEnterLandscape();studyQuizRenderQuestion()},250);
+    setTimeout(()=>{
+    const host=reply.parentElement||reply.closest('.message')||reply.parentElement;
+    if(!host)return;
+    const quizBox=document.createElement('section');quizBox.className='clash-inline-quiz';quizBox.dir='rtl';
+    quizBox.innerHTML='<header class="clash-inline-quiz-head"><strong>📝 اختبار من المحادثة</strong><span>'+studyQuizQuestions.length+' أسئلة</span></header><p class="clash-inline-quiz-note">اختار إجابة لكل سؤال، وبعدها أكد إجاباتك.</p><div class="clash-inline-quiz-list"></div><button class="clash-inline-quiz-submit" type="button">تأكيد الإجابات</button><div class="clash-inline-quiz-status" role="status"></div>';
+    const list=quizBox.querySelector('.clash-inline-quiz-list'),picked=Array(studyQuizQuestions.length).fill(-1);
+    studyQuizQuestions.forEach((q,qi)=>{const card=document.createElement('article');card.className='clash-inline-quiz-card';card.innerHTML='<h3></h3><div class="clash-inline-quiz-choices"></div>';card.querySelector('h3').textContent=(qi+1)+'. '+q.question;const choices=card.querySelector('.clash-inline-quiz-choices');q.options.forEach((opt,oi)=>{const b=document.createElement('button');b.type='button';b.className='clash-inline-quiz-choice';b.innerHTML='<span>'+(['أ','ب','ج','د'][oi]||oi+1)+'</span><label></label>';b.querySelector('label').textContent=opt;b.onclick=()=>{picked[qi]=oi;choices.querySelectorAll('button').forEach(x=>x.classList.toggle('chosen',x===b));card.classList.add('has-answer')};choices.append(b)});list.append(card)});
+    quizBox.querySelector('.clash-inline-quiz-submit').onclick=()=>{const missing=picked.filter(x=>x<0).length;if(missing){quizBox.querySelector('.clash-inline-quiz-status').textContent='جاوب على كل الأسئلة الأول، باقي '+missing;return}const detail=studyQuizQuestions.map((q,qi)=>'السؤال '+(qi+1)+': '+q.question+'\\nإجابتي: '+q.options[picked[qi]]).join('\\n\\n');quizBox.querySelector('.clash-inline-quiz-submit').disabled=true;quizBox.querySelector('.clash-inline-quiz-status').textContent='ببعت إجاباتك للمحادثة…';writing.value='تم الحل. صحح إجاباتي واكتب كل سؤال وإجابتي والإجابة الصحيحة والشرح.\\n'+detail;update();send()};
+    host.append(quizBox);
+   },180);
    }
   }
   const pdfRequestStyle=String(text||'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
