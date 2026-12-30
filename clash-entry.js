@@ -749,6 +749,11 @@ export default {
         .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
         .replace(/[؟?!.,،؛:"']/g, " ").replace(/\s+/g, " ").trim();
       const normalizedFileIntentText = normalizeArtifactText(fileIntentText);
+      const studyMapIntent = body.studyMode === true && body.quizMode !== true
+        && /(خريط|دراسات|جغرافيا|تاريخ|جيش|جيوش|حملات|فتوح|هجره|مسار|انتقل|راح منين|منين لفين|المواقع الجغرافيه|الموقع الجغرافي)/i.test(normalizeArtifactText(latestUserText));
+      if (studyMapIntent) {
+        systemMessage.content += "\\n\\nSTUDY MAP VISUAL OUTPUT: For a history, geography, or social-studies lesson where place and direction genuinely help, add one educational schematic map after the explanation using exactly this wrapper and valid JSON: [[CLASH_STUDY_MAP]]{\"title\":\"عنوان الخريطة\",\"subtitle\":\"وصف مختصر\",\"region\":\"النطاق الجغرافي\",\"points\":[{\"label\":\"المكان الأول\",\"x\":18,\"y\":42,\"kind\":\"start\"},{\"label\":\"المكان الثاني\",\"x\":70,\"y\":58,\"kind\":\"end\"}],\"route\":[0,1],\"caption\":\"ملاحظة عن الخريطة\"}[[/CLASH_STUDY_MAP]]. Use 2-8 real, relevant place labels; x and y are illustrative percentages from 0 to 100, not precise coordinates or a claim of scale. route is ordered point indexes showing only the broad educational origin-to-destination direction. Explain who/what moved from where to where in the surrounding lesson text. Use reliable established facts or supplied/search sources; if uncertain, omit the map instead of inventing a route. Never add tactical battle directions, precise troop positions, entry points, or operational movement details. This is a simple educational visual, not a navigational chart.";
+      }
       const presentationIntentPattern = /عرض\s+تقديمي|عروض?\s+تقديمي(?:ه)?|عرض\s+شرائح|عروض?\s+شرائح|شرائح|باور\s*بوينت|بوربوينت|power\s*point|powerpoint|presentation|slide\s*deck|slides?\s+deck|\bpptx\b/i;
       const recentUserTexts = (Array.isArray(body.messages) ? body.messages : [])
         .filter(message => message && message.role === "user")
