@@ -4352,7 +4352,13 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    }
   }
   const quizCorrectionIntent=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(text);
-  const quizIntent=/(اختبرني|اختبار|امتحان|كويز|quiz|اسئلة|أسئلة)/i.test(text)&&!quizCorrectionIntent&&!/(اجاباتي)/i.test(text);
+  const normalizedQuizIntentText=String(text||'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+  const quizExplanationIntent=/(اشرح|الشرح|شرح|فهمني|وضح|فسر|حلل|جاوب|اجب|حل\s*(?:ال)?اسئله|explain|solve|answer)/i.test(normalizedQuizIntentText);
+  const quizQuestionRequest=/(اسئله|اساله|questions?)/i.test(normalizedQuizIntentText);
+  const quizExplicitRequest=/(اختبرني|اختبار|امتحان|كويز|quiz|test me|quiz me)/i.test(normalizedQuizIntentText);
+  const quizRequestAction=/(هات|اعمل|اعملي|اعمللي|اكتب|جهز|حضر|عاوز|عايز|عايزة|اسالني|اختبر|generate|create|make)/i.test(normalizedQuizIntentText);
+  const quizFileRequest=quizQuestionRequest&&/(من\s*(?:ال)?ملف|المرفق|الملف)/i.test(normalizedQuizIntentText);
+  const quizIntent=(quizExplicitRequest||(quizQuestionRequest&&(quizRequestAction||quizFileRequest||normalizedQuizIntentText.length<=90)))&&!quizCorrectionIntent&&!/(اجاباتي)/i.test(normalizedQuizIntentText)&&!quizExplanationIntent;
   const quizQuestionCount=quizIntent?clashRequestedQuestionCount(text):5;
   const previousQuizQuestionMemory=clashGetRecentQuizQuestionMemory();
   const apiMessages=history.map((m,index)=>{
@@ -4636,7 +4642,8 @@ async function studyAsk(){
  const quizHasQuestionWord=/(?:اسئله|اساله|اختبار|امتحان|كويز|اختبرني|امتحني|اسالني|quiz|questions|test me)/i.test(quizIntentText);
  const quizHasAction=/(?:اعمل|اعملي|اعمللي|اكتبلي|اكتب|جهز|حضر|عاوز|عايزة|عايز|هات|ابدأ|شغل|اختبرني|امتحني|اسالني|make|create|start|quiz me|test me)/i.test(quizIntentText);
  const quizHasGameWord=/(?:لعبه|كويز|اختبار تفاعلي|quiz)/i.test(quizIntentText);
- const wantsInlineStudyQuiz=((quizHasQuestionWord&&(quizHasAction||quizIntentText.length<=220))||(quizHasAction&&quizHasGameWord))&&!/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(quizIntentText);
+ const quizExplanationIntent=/(?:اشرح|الشرح|شرح|فهمني|وضح|فسر|حلل|جاوب|اجب|حل\s*(?:ال)?اسئله|explain|solve|answer)/i.test(quizIntentText);
+ const wantsInlineStudyQuiz=((quizHasQuestionWord&&(quizHasAction||quizIntentText.length<=220))||(quizHasAction&&quizHasGameWord))&&!quizExplanationIntent&&!/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(quizIntentText);
  if(wantsInlineStudyQuiz){
   if(files.some(file=>file.loading)){alert('استنى لحد ما قراءة الملف تكتمل، وبعدها ابدأ الاختبار.');return}
   const expectedQuizCount=clashRequestedQuestionCount(typed);
