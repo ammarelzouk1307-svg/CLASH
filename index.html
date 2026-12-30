@@ -4612,17 +4612,22 @@ async function studyAsk(){
    if(!videoRes.ok)throw new Error(videoData.error||'تعذر تحليل الفيديو.');
    attachmentContext+='\n\n[نتيجة تحليل الفيديو المرفق]\n'+String(videoData.reply||'');
   }
-  const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
-  try{
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:false,curriculumMode:true})});
-   const searchData=await searchResponse.json().catch(()=>({}));
-   if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
-    searchSources=searchData.results.slice(0,6);
-    searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
-   }else searchNote='لم أتمكن من جلب نتائج Google الآن؛ سأوضح أي معلومة غير مؤكدة بدل التخمين.';
-  }catch(searchError){searchNote='تعذر الاتصال ببحث Google الآن؛ قد لا تشمل الإجابة أحدث المعلومات.'}
-  if(!searchSources.length)throw new Error(searchNote||'لم يرجع بحث Google نتائج قابلة للتحقق.');
-  b.textContent=searchSources.length?'لقيت نتائج من البحث، براجع المصادر وبجهز الشرح...':'بجهز الشرح من المعلومات والمرفقات المتاحة...';
+  const isQuizCorrection=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(typed);
+  if(!isQuizCorrection){
+   const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
+   try{
+    const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:false,curriculumMode:true})});
+    const searchData=await searchResponse.json().catch(()=>({}));
+    if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
+     searchSources=searchData.results.slice(0,6);
+     searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\n'+item.url+'\\n'+(item.snippet||'')).join('\\n\\n').slice(0,6500);
+    }else searchNote='لم أتمكن من جلب نتائج Google الآن؛ سأوضح أي معلومة غير مؤكدة بدل التخمين.';
+   }catch(searchError){searchNote='تعذر الاتصال ببحث Google الآن؛ قد لا تشمل الإجابة أحدث المعلومات.'}
+   if(!searchSources.length)throw new Error(searchNote||'لم يرجع بحث Google نتائج قابلة للتحقق.');
+   b.textContent='لقيت نتائج من البحث، براجع المصادر وبجهز الشرح...';
+  }else{
+   b.textContent='بصحح إجاباتك وبجهز لك النتيجة والشرح...';
+  }
   const modelMessages=studyHistory.slice(-24).map((item,index,all)=>index===all.length-1?{...item,content:q+(attachmentContext?'\n\nاقرأ محتوى المرفقات التالية واستخدمه في الشرح:\n'+attachmentContext:'')}:item);
   const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,searchContext})});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر الاتصال بمساعد الدراسة.');
