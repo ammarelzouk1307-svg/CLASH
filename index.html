@@ -435,7 +435,8 @@ textarea::-webkit-scrollbar-thumb{background:#343434;border-radius:8px}
 .workspace-mobile-card>button:not(.workspace-mobile-cancel)>span:last-child{display:flex;flex-direction:column;gap:3px}
 .workspace-mobile-card strong{font-size:12px}.workspace-mobile-card small{font-size:10px;color:#8c8c8c}
 .workspace-mobile-cancel{width:100%;height:38px;margin-top:7px;border:0;border-radius:9px;background:transparent;color:#888;font-size:11px;cursor:pointer}
-.project-create-overlay{position:fixed;inset:0;z-index:390;display:flex;align-items:center;justify-content:center;padding:18px;background:#000c;backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+/* Keep project dialog above the app and below the top menu bar. */
+.project-create-overlay{position:fixed;inset:0;z-index:214;display:flex;align-items:center;justify-content:center;padding:18px;background:#000c;backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .project-create-overlay.open{opacity:1;visibility:visible}
 .project-create-overlay[hidden]{display:none!important}
 .project-create-dialog{width:min(430px,100%);padding:24px;border:1px solid #414141;border-radius:20px;background:linear-gradient(155deg,#232325,#101012);box-shadow:0 24px 80px #000d;transform:translateY(10px) scale(.99);transition:transform .2s}
@@ -1960,9 +1961,11 @@ function refreshScrollBottomButton(){
  const studyMessagesNode=document.getElementById('studyMessages');
  const studyIsVisible=!!(studySpaceNode&&studySpaceNode.classList.contains('open')&&!studySpaceNode.hidden&&studyMessagesNode&&!studyMessagesNode.hidden);
  const target=studyIsVisible?studyMessagesNode:conversation;
- const distance=target.scrollHeight-target.clientHeight-target.scrollTop;
- document.body.classList.toggle('show-scroll-bottom',target.children.length>0&&distance>42);
- if(scrollBottomButton)scrollBottomButton.setAttribute('aria-label',studyIsVisible?'الانتقال لآخر رسالة في دراستك':'الانتقال لآخر رسالة');
+ const scrollRange=Math.max(0,target.scrollHeight-target.clientHeight);
+ const distance=Math.max(0,scrollRange-target.scrollTop);
+ const hasContent=!target.hidden&&target.childElementCount>0&&scrollRange>24;
+ document.body.classList.toggle('show-scroll-bottom',hasContent&&distance>42);
+ if(scrollBottomButton){scrollBottomButton.setAttribute('aria-label',studyIsVisible?'الانتقال لآخر رسالة في دراستك':'الانتقال لآخر رسالة');scrollBottomButton.title=studyIsVisible?'آخر رسالة في دراستك':'آخر رسالة'}
 }
 
 const DRAWER_IMAGE_SELECTOR='img.clash-image-art,img.clash-logo-visual-image,img.photo-bubble-image';
@@ -4184,8 +4187,8 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
  if(requestsPDF&&!artifactChoice&&!selectedImage) artifactChoice='pdf';
  const attachmentEditIntent=/عدل|تعديل|غير|غيّر|صلح|أصلح|رتب|نسق|نسّق|ضيف|أضف|احذف|اختصر|لخص|حوّل|حول|edit|modify|change|update|fix|rewrite/i.test(normalizedPdfIntent);
  if(!artifactChoice&&attachmentEditIntent){
-  const officeFile=files.find(file=>['docx','xlsx','xls','pptx'].includes(file.ext));
-  if(officeFile)artifactChoice=officeFile.ext==='xls'?'xlsx':officeFile.ext;
+  const editableFile=files.find(file=>['pdf','docx','xlsx','xls','pptx','html','htm','css','js','mjs','json','csv','txt','md','py','xml','yaml','yml','log','sql','java','c','cpp','h','sh'].includes(file.ext));
+  if(editableFile){const typeMap={xls:'xlsx',htm:'html'};artifactChoice=typeMap[editableFile.ext]||editableFile.ext;}
  }
 
  const quickText=text.toLowerCase().replace(/[إأآ]/g,'ا').replace(/[؟?!.,،؛\s]/g,'').trim();
@@ -4210,7 +4213,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
  }).join('');
  const wantsWorkspaceEdit=/عدل|تعديل|غير|غيّر|صلح|أصلح|طور|طوّر|أضف|ضيف|احذف|شيل|كمل|اكتب الكود|في المشروع|edit|modify|fix|update|change|add|remove|rewrite|refactor/i.test(text);
  const workspaceContext=workspaceSource.trim()&&(currentProjectId||wantsWorkspaceEdit)?'\n\n[الكود الحالي في مساحة المشروع؛ عدّل عليه وأعد الكود الكامل بعد التعديل]:\n'+workspaceSource.slice(0,14000):'';
- const fileEditInstruction=files.length&&attachmentEditIntent?'\\n\\n[وضع تعديل الملف: نفّذ التعديلات المطلوبة داخل محتوى الملف المرفق نفسه، وليس مجرد شرح خطوات. اعتبر الملف المرفق هو النسخة الأصلية المعتمدة. حافظ على بنيته وتنسيقه وبياناته غير المطلوبة للتغيير، ولا تحذف أي جزء لم أطلب حذفه. راجع النتيجة بعد التعديل. إذا كان الملف Word أو Excel أو PowerPoint أو PDF فاستخدم مسار إنشاء/تحويل الملف المناسب وأخرج نسخة معدلة قابلة للفتح والتنزيل مع الحفاظ على نوع الملف قدر الإمكان. إذا كان ملف نص أو كود فأعد المحتوى الكامل بعد التعديل في كتلة واحدة، لا تكتفِ بمقتطف أو وصف. إذا كان هناك شيء لا يمكن تعديله بسبب عدم استخراج محتواه، وضّح ذلك ولا تدّعِ أنك عدّلته.]':'';
+ const fileEditInstruction=files.length&&attachmentEditIntent?'\\n\\n[وضع تعديل الملف: نفّذ التعديلات المطلوبة داخل محتوى الملف المرفق نفسه، وليس مجرد شرح خطوات. اعتبر الملف المرفق هو النسخة الأصلية المعتمدة. حافظ على بنيته وتنسيقه وبياناته غير المطلوبة للتغيير، ولا تحذف أي جزء لم أطلب حذفه. راجع النتيجة بعد التعديل. إذا كان الملف Word أو Excel أو PowerPoint فاستخدم مسار إنشاء الملف المناسب. وإذا كان PDF فأنشئ نسخة PDF معدلة من النص المستخرج مع توضيح أن التنسيق الأصلي أو الصفحات المصورة قد لا تُحفظ حرفيًا. أما HTML وCSS وJavaScript وPython وJSON وCSV والملفات النصية والبرمجية فأعد الملف كاملًا بنفس امتداده مع الحفاظ على البنية والتنسيق والصياغة الصحيحة. لا تكتفِ بمقتطف أو وصف. إذا كان هناك شيء لا يمكن تعديله بسبب عدم استخراج محتواه، وضّح ذلك ولا تدّعِ أنك عدّلته.]':'';
  const requestText=question+(files.length?'\\n\\nاقرأ محتوى الملفات المرفقة أدناه باعتباره جزءًا أساسيًا من رسالتي. حلّل النص الفعلي لكل ملف، ولا تكتفِ بأسماء الملفات. إذا كان جزء من ملف مختصرًا أو غير قابل للاستخراج فاذكر ذلك بوضوح.':'')+fileEditInstruction+attachmentText+workspaceContext;
  writing.value='';pendingAttachments=[];imageAttachment=null;videoAttachment=null;renderAttachmentChips();update();
  const userBubble=reusedUserBubble||addLine('user',displayText);
@@ -4346,20 +4349,21 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   }
   const quizCorrectionIntent=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(text);
   const quizIntent=/(اختبرني|اختبار|امتحان|كويز|quiz|اسئلة|أسئلة)/i.test(text)&&!quizCorrectionIntent&&!/(اجاباتي)/i.test(text);
+  const quizQuestionCount=quizIntent?clashRequestedQuestionCount(text):5;
   const apiMessages=history.map((m,index)=>{
    if(index!==history.length-1)return m;
    let content=String(m.content||'');
-   if(quizIntent)content+='\\n\\n[تعليمات للتطبيق: أنشئ اختبارًا جديدًا من 5 أسئلة مناسبة لموضوع المستخدم وسياق المحادثة، باللغة العربية، كل سؤال 4 اختيارات وإجابة واحدة صحيحة. أخرج JSON فقط بالشكل {"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. لا تعرض الحلول في نص المحادثة. اجعل الأسئلة واضحة ومتنوعة.]';
+   if(quizIntent)content+='\\n\\n[تعليمات للتطبيق: أنشئ اختبارًا جديدًا من '+quizQuestionCount+' أسئلة بالضبط عن موضوع المستخدم وسياق المحادثة والملفات المرفقة. اقرأ محتوى الملف واستخدم معلوماته الفعلية. اجعل الأسئلة أصلية ومتنوعة ولا تكرر الأسئلة السابقة. كل سؤال له 4 اختيارات وإجابة صحيحة واحدة. أخرج JSON فقط بالشكل {"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. لا تعرض الحلول في نص المحادثة.]';
    if(quizCorrectionIntent&&clashActiveQuizForGrading.length)content+='\\n\\n[مرجع الاختبار السري للتصحيح: استخدم هذه الأسئلة والاختيارات والإجابات الصحيحة لتصحيح إجابات المستخدم. لا تعرض نص JSON، بل اكتب الدرجة ثم صحح كل سؤال واشرح باختصار. ]\\n'+JSON.stringify(clashActiveQuizForGrading);
    return {...m,content};
   });
-  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:apiMessages,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,quizMode:quizIntent,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
+  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:apiMessages,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,quizMode:quizIntent,quizQuestionCount,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
   let displayReply=rawReply,historyReply=rawReply,inlineQuizQuestions=null;
   if(quizIntent){
    try{
-    inlineQuizQuestions=studyQuizExtractJson(data.quiz||rawReply);
+    inlineQuizQuestions=studyQuizExtractJson(data.quiz||rawReply,quizQuestionCount);
     clashActiveQuizForGrading=inlineQuizQuestions;
     displayReply='جهزت لك اختبار من '+inlineQuizQuestions.length+' أسئلة. اختار إجابة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
     historyReply=displayReply;
@@ -4491,7 +4495,7 @@ scrollBottomButton.addEventListener('click',()=>{
  const studyMessagesNode=document.getElementById('studyMessages');
  if(studySpaceNode?.classList.contains('open')&&studyMessagesNode&&!studyMessagesNode.hidden){
   studyMessagesNode.scrollTo({top:studyMessagesNode.scrollHeight,behavior:'smooth'});
-  setTimeout(refreshScrollBottomButton,220);
+  requestAnimationFrame(refreshScrollBottomButton);setTimeout(refreshScrollBottomButton,420);
   return;
  }
  conversationUserPausedFollow=false;scrollConversationToBottom(true);refreshScrollBottomButton();
@@ -4581,6 +4585,7 @@ async function studyAsk(){
  const wantsInlineStudyQuiz=((quizHasQuestionWord&&(quizHasAction||quizIntentText.length<=220))||(quizHasAction&&quizHasGameWord))&&!/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(quizIntentText);
  if(wantsInlineStudyQuiz){
   if(files.some(file=>file.loading)){alert('استنى لحد ما قراءة الملف تكتمل، وبعدها ابدأ الاختبار.');return}
+  const expectedQuizCount=clashRequestedQuestionCount(typed);
   const fileContext=files.map(file=>'[محتوى الملف: '+file.name+']\n'+String(file.content||'').slice(0,12000)).join('\n\n').slice(0,16000);
   const display=[typed,...files.map(file=>'📎 '+file.name),selectedImage?'📷 '+selectedImage.name:'',selectedVideo?'🎬 '+selectedVideo.name:''].filter(Boolean).join('\n');
   studyBusy=true;studyInput.value='';studyInput.style.height='45px';studyWelcome.hidden=true;studyMessages.hidden=false;
@@ -4598,15 +4603,16 @@ async function studyAsk(){
     const videoData=await videoRes.json().catch(()=>({}));if(!videoRes.ok)throw new Error(videoData.error||'تعذر قراءة الفيديو المرفق.');attachmentContext+='\n\n[محتوى الفيديو]\n'+String(videoData.reply||'');
    }
    const current=studyHistory.slice(-24);
-   const quizInstruction='\n\n[تعليمات للتطبيق: أنشئ اختبارًا من 5 أسئلة باللغة العربية عن موضوع المستخدم وسياق المحادثة والمرفقات. كل سؤال له 4 اختيارات وإجابة صحيحة واحدة. أعد JSON فقط بالشكل {"questions":[{"question":"نص السؤال","options":["اختيار 1","اختيار 2","اختيار 3","اختيار 4"],"correctIndex":0,"explanation":"شرح قصير"}]}. correctIndex يبدأ من صفر. لا تضع أي نص خارج JSON.]';
+   const previousQuizQuestions=clashActiveQuizForGrading.map(item=>String(item.question||'')).filter(Boolean).slice(0,20);
+   const quizInstruction='\n\n[تعليمات للتطبيق: أنشئ اختبارًا من '+expectedQuizCount+' أسئلة بالضبط باللغة العربية عن موضوع المستخدم وسياق المحادثة والمرفقات. اقرأ محتوى الملف المرفق فعلًا واجعل كل سؤال مستندًا إلى معلوماته، ولا تسأل عن معلومة غير موجودة في الملف إلا إذا طلب المستخدم ذلك. كل سؤال له 4 اختيارات مختلفة وإجابة صحيحة واحدة. اجعل الأسئلة جديدة ومتنوعة ولا تكرر الأسئلة السابقة: '+(previousQuizQuestions.join(' | ')||'لا توجد أسئلة سابقة')+'. أعد JSON فقط بالشكل {"questions":[{"question":"نص السؤال","options":["اختيار 1","اختيار 2","اختيار 3","اختيار 4"],"correctIndex":0,"explanation":"شرح قصير"}]}. لا تضع أي نص خارج JSON.]';
    let questions=null,lastQuizError='';
    for(let attempt=0;attempt<2&&!questions;attempt++){
-    const modelMessages=current.map((item,index)=>index===current.length-1?{...item,content:String(item.content||'')+quizInstruction+(attempt?'\n\n[المحاولة السابقة لم تُرجع JSON صالحًا. أخرج الآن كائن JSON فقط، وتأكد من وجود 5 أسئلة و4 اختيارات ومؤشر إجابة من 0 إلى 3 لكل سؤال.]':'')+(attachmentContext?'\n\n[محتوى المرفقات]\n'+attachmentContext:'')}:item);
+    const modelMessages=current.map((item,index)=>index===current.length-1?{...item,content:String(item.content||'')+quizInstruction+(attempt?'\n\n[المحاولة السابقة لم تُرجع JSON صالحًا. أخرج الآن كائن JSON فقط، وتأكد من وجود '+expectedQuizCount+' أسئلة بالضبط و4 اختيارات ومؤشر إجابة من 0 إلى 3 لكل سؤال.]':'')+(attachmentContext?'\n\n[محتوى المرفقات]\n'+attachmentContext:'')}:item);
     try{
-     const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,quizMode:true})});
+     const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,quizMode:true,quizQuestionCount:expectedQuizCount})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok){lastQuizError=String(data.error||'تعذر إنشاء الاختبار.');continue}
-     try{questions=studyQuizExtractJson(data.quiz||data.reply)}catch(parseError){lastQuizError=String(parseError?.message||parseError)}
+     try{questions=studyQuizExtractJson(data.quiz||data.reply,expectedQuizCount)}catch(parseError){lastQuizError=String(parseError?.message||parseError)}
     }catch(fetchError){lastQuizError=String(fetchError?.message||'تعذر الاتصال بمساعد الدراسة.')}
    }
    if(!questions)throw new Error(lastQuizError||'لم يصل اختبار صالح بعد محاولتين.');
@@ -4730,7 +4736,22 @@ function studyQuizOpen(options={}){const opts=options||{};if(studyBusy)return;if
 function studyQuizClose(){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizExitLandscape();studyQuizOverlay.classList.remove('open');studyQuizOverlay.setAttribute('aria-hidden','true');setTimeout(()=>{studyQuizOverlay.hidden=true},220)}
 function studyQuizStopTimer(){if(studyQuizTimer){clearInterval(studyQuizTimer);studyQuizTimer=null}}
 function studyQuizShowResult(title,message,success){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizPlay.hidden=true;studyQuizSetup.hidden=true;studyQuizResult.hidden=false;document.getElementById('studyQuizResultTitle').textContent=title;document.getElementById('studyQuizResultText').textContent=message;document.getElementById('studyQuizResultIcon').textContent=success?'🏆':'📚';document.getElementById('studyQuizRetry').textContent=success?'العب مرة تانية':'حاول من جديد';}
-function studyQuizExtractJson(raw){
+function clashRequestedQuestionCount(value){
+ const raw=String(value||'').toLowerCase().normalize('NFKC')
+  .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+  .replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+  .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+  .replace(/[؟?!،,.;:]/g,' ').replace(/\s+/g,' ').trim();
+ if(!/(اسئله|اساله|سوالات|سؤالين|سوالين|questions?|quiz|اختبار|امتحان)/i.test(raw))return 5;
+ const numeric=raw.match(/(\d{1,2})\s*(?:من\s*)?(?:اسئله|اساله|سوالات|سؤال(?:ين)?|سوال(?:ين)?|questions?)/i);
+ if(numeric)return Math.max(1,Math.min(20,Number(numeric[1])||5));
+ const wordCounts={واحد:1,واحده:1,اول:1,اتنين:2,تنين:2,اثنين:2,سؤالين:2,سوالين:2,ثلاثه:3,تلاته:3,ثلاث:3,اربعه:4,اربع:4,خمسه:5,خمس:5,سته:6,ست:6,سبعه:7,سبع:7,ثمانيه:8,ثمان:8,تسعه:9,تسع:9,عشره:10,عشر:10};
+ const word=raw.match(/(?:^|\s)(واحده?|اول|اتنين|تنين|اثنين|سؤالين|سوالين|ثلاثه|تلاته|ثلاث|اربعه|اربع|خمسه|خمس|سته|ست|سبعه|سبع|ثمانيه|ثمان|تسعه|تسع|عشره|عشر)(?=\s|$)/);
+ return word?Math.max(1,Math.min(20,wordCounts[word[1]]||5)):5;
+}
+function studyQuizExtractJson(raw,expectedCount=5){
+ expectedCount=Math.max(1,Math.min(20,Math.floor(Number(expectedCount)||5)));
  let source=typeof raw==='string'?raw.trim():'';
  let parsed=raw&&typeof raw==='object'?raw:null;
  const fence=String.fromCharCode(96,96,96);
@@ -4757,9 +4778,9 @@ function studyQuizExtractJson(raw){
  if(typeof parsed==='string'){try{parsed=JSON.parse(parsed)}catch(_){}}
  if(!parsed||typeof parsed!=='object')throw new Error('ردّ الأسئلة لم يصل بصيغة JSON صحيحة.');
  const rows=Array.isArray(parsed)?parsed:(parsed.questions||parsed.quiz?.questions||parsed.items||parsed.data?.questions||parsed.result?.questions);
- if(!Array.isArray(rows)||rows.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ. جرّب موضوعًا أوضح.');
+ if(!Array.isArray(rows)||rows.length<expectedCount)throw new Error('الموديل رجّع عدد أسئلة أقل من المطلوب ('+expectedCount+').');
  const normalize=value=>String(value??'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
- const clean=rows.slice(0,5).map((item,index)=>{
+ const clean=rows.slice(0,expectedCount).map((item,index)=>{
   const question=String(item?.question||item?.prompt||item?.text||item?.q||'').trim();
   const rawOptions=Array.isArray(item?.options)?item.options:Array.isArray(item?.choices)?item.choices:Array.isArray(item?.answers)?item.answers:[];
   const options=rawOptions.map(value=>String(value?.text??value?.label??value?.value??value??'').trim()).filter(Boolean).slice(0,4);
@@ -4775,7 +4796,7 @@ function studyQuizExtractJson(raw){
   if(!question||options.length!==4||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3)throw new Error('السؤال رقم '+(index+1)+' ناقص أو إجابته غير محددة.');
   return {question,options,correctIndex,explanation:String(item?.explanation||item?.reason||'')};
  });
- if(clean.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ.');
+ if(clean.length!==expectedCount)throw new Error('عدد الأسئلة غير مطابق للعدد المطلوب ('+expectedCount+').');
  return clean;
 }
 let studyQuizSelectedAnswers=[],studyQuizLastScore=0,studyQuizLastTotal=0,studyQuizLastTopic='';
@@ -5060,16 +5081,15 @@ function studyRequestInlineQuiz(topic=''){
  if(studyBusy)return;
  toggleStudyDrawer(false);
  if(studyQuizOverlay&&!studyQuizOverlay.hidden)studyQuizClose();
- const selectedTopic=String(topic||'').trim();
+ const selectedTopic=String(topic||'').trim(),requestedCount=clashRequestedQuestionCount(selectedTopic);
  const hasStudyContext=studyHistory.some(item=>String(item.content||'').trim());
  const basePrompt=selectedTopic
-  ? 'اعمل لي اختبارًا من 5 أسئلة في موضوع '+selectedTopic+'.'
+  ? 'اعمل لي اختبارًا من '+requestedCount+' أسئلة في موضوع '+selectedTopic+'.'
   : hasStudyContext
-   ? 'اعمل لي اختبارًا من 5 أسئلة عن الدرس الموجود في محادثة الدراسة الحالية وسياق الشرح السابق.'
-   : 'اعمل لي اختبار معلومات عامة من 5 أسئلة.';
- studyInput.value=basePrompt+' اجعل كل سؤال بأربع اختيارات كأزرار داخل محادثة الدراسة، وأضف زر تأكيد الإجابات في نهاية الأسئلة. لا تفتح لعبة ولا تنشئ أي مشهد 3D؛ أريد الأسئلة داخل الشات فقط.';
- update();
- return studyAsk();
+   ? 'اعمل لي اختبارًا من '+requestedCount+' أسئلة عن الدرس الموجود في محادثة الدراسة الحالية وسياق الشرح السابق.'
+   : 'اعمل لي اختبار معلومات عامة من '+requestedCount+' أسئلة.';
+ studyInput.value=basePrompt+' اجعل كل سؤال بأربع اختيارات كأزرار داخل محادثة الدراسة، وأضف زر تأكيد الإجابات في نهاية الأسئلة. الأسئلة تكون جديدة ومتنوعة ومستندة إلى الملف أو الدرس المرفق. لا تفتح لعبة ولا تنشئ أي مشهد 3D؛ أريد الأسئلة داخل الشات فقط.';
+ update();return studyAsk();
 }
 const studyQuizOpenButton=document.getElementById('studyGameOpenButton'),studyQuizStartButton=document.getElementById('studyQuizStart'),studyQuizCloseButton=document.getElementById('studyQuizClose');
 studyQuizOpenButton?.addEventListener('click',()=>studyRequestInlineQuiz());
