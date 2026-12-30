@@ -2891,7 +2891,7 @@ function extractProjectCode(value){
 }
 function appendClashArtifactCard(target,item,options={}){
  if(!item||!String(item.content||'').trim()){const warning=document.createElement('div');warning.className='clash-artifact-card';warning.textContent='المحتوى لم يصل من النموذج، لذلك لم يتم إنشاء ملف فارغ.';target.append(warning);return}
- const type=String(item.type||'').toLowerCase(),isPDF=type==='pdf',isAudio=type==='audio',isOfficeEditor=['docx','xlsx','pptx'].includes(type),isEditor=isPDF||isAudio||isOfficeEditor;
+ const type=String(item.type||'').toLowerCase(),isPDF=type==='pdf',isAudio=type==='audio',isOfficeEditor=['docx','xlsx','pptx'].includes(type),isEditableSource=['html','css','js','mjs','json','csv','txt','md','py','xml','yaml','yml','log','sql','java','c','cpp','h','sh'].includes(type),isEditor=isPDF||isAudio||isOfficeEditor||isEditableSource;
  const card=document.createElement('div');card.className='clash-artifact-card'+(isEditor?' file-editor':'');card.dataset.clashArtifactId=String(item.id||clashMakeArtifactId());
  const row=document.createElement('div');row.className='clash-artifact-row';
  const icon=document.createElement('span');icon.className='clash-artifact-icon';icon.textContent=({pdf:'PDF',pptx:'PPT',docx:'DOC',xlsx:'XLS',audio:'♫',svg:'SVG',html:'HTML',csv:'CSV',json:'JSON',md:'MD',txt:'TXT'})[type]||'FILE';
@@ -2903,7 +2903,7 @@ function appendClashArtifactCard(target,item,options={}){
  const button=document.createElement('button');button.type='button';button.className='clash-artifact-download';button.dataset.clashArtifactDownload='1';button.dataset.artifactType=type;button.dataset.artifactName=item.name;
  button.textContent=isPDF?'فتح PDF':type==='pptx'?'إنشاء وتنزيل العرض':isAudio?'تحويل لملف صوتي':type==='svg'?'تنزيل الشعار SVG':isOfficeEditor?'مراجعة وتعديل ثم تحميل':'تحميل الملف';
  if(isEditor){
-  const title=document.createElement('input');title.type='text';title.className='clash-artifact-title-input';title.value=String(item.name||'المستند').replace(/\.(pdf|docx|xlsx|pptx|mp3|mpeg|wav)$/i,'');title.placeholder=isPDF?'عنوان المستند':'اسم الملف الصوتي';title.setAttribute('aria-label',title.placeholder);
+  const title=document.createElement('input');title.type='text';title.className='clash-artifact-title-input';title.value=String(item.name||'المستند').replace(/\.(pdf|docx|xlsx|pptx|mp3|mpeg|wav|html|htm|css|js|mjs|json|csv|txt|md|py|xml|yaml|yml|log|sql|java|c|cpp|h|sh)$/i,'');title.placeholder=isPDF?'عنوان المستند':'اسم الملف الصوتي';title.setAttribute('aria-label',title.placeholder);
   const editor=document.createElement('textarea');editor.className='clash-artifact-editor';editor.value=String(item.content||'');editor.rows=isAudio?9:14;editor.spellcheck=true;editor.dir='auto';editor.setAttribute('aria-label',isPDF?'محتوى المستند':'النص الصوتي');
   card.append(row);
   const editorPanel=document.createElement('div');editorPanel.className='clash-artifact-edit-panel';editorPanel.hidden=isPDF||type==='pptx';card.append(editorPanel);editorPanel.append(title);
@@ -2995,14 +2995,16 @@ function appendClashArtifactCard(target,item,options={}){
   }
   const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'افتح الملف لمعاينة PDF حقيقي. استخدم التعديل اليدوي أو اطلب من CLASH تعديل محتواه.':'النص محفوظ مع المحادثة. يمكنك مراجعته وتعديله قبل إنشاء الملف.';
   actions.append(button);
-  if(isPDF||type==='pptx'){
-   const editToggle=document.createElement('button');editToggle.type='button';editToggle.className='clash-artifact-edit-toggle';editToggle.textContent='تعديل';editToggle.setAttribute('aria-expanded','false');
-   editToggle.addEventListener('click',()=>{editorPanel.hidden=!editorPanel.hidden;editToggle.textContent=editorPanel.hidden?'تعديل':'إخفاء التعديل';editToggle.setAttribute('aria-expanded',String(!editorPanel.hidden));});
-   actions.append(editToggle);
+  if(isEditor){
+   if(isPDF||type==='pptx'){
+    const editToggle=document.createElement('button');editToggle.type='button';editToggle.className='clash-artifact-edit-toggle';editToggle.textContent='تعديل';editToggle.setAttribute('aria-expanded','false');
+    editToggle.addEventListener('click',()=>{editorPanel.hidden=!editorPanel.hidden;editToggle.textContent=editorPanel.hidden?'تعديل':'إخفاء التعديل';editToggle.setAttribute('aria-expanded',String(!editorPanel.hidden));});
+    actions.append(editToggle);
+   }
    editorPanel.append(editor,hint);
    const aiEditBox=document.createElement('div');aiEditBox.className='clash-artifact-ai-edit';
    const aiEditLabel=document.createElement('label');aiEditLabel.textContent='اطلب من CLASH تعديل الملف';
-   const aiEditInput=document.createElement('textarea');aiEditInput.className='clash-artifact-ai-edit-input';aiEditInput.rows=3;aiEditInput.placeholder=isPDF?'مثال: اختصر المقدمة وأضف عنوانًا واضحًا...':'مثال: أضف شريحة عن النتائج وغيّر ألوان العرض...';aiEditInput.dir='auto';
+   const aiEditInput=document.createElement('textarea');aiEditInput.className='clash-artifact-ai-edit-input';aiEditInput.rows=3;aiEditInput.placeholder=isPDF?'مثال: اختصر المقدمة وأضف عنوانًا واضحًا...':type==='pptx'?'مثال: أضف شريحة عن النتائج وغيّر ألوان العرض...':'مثال: غيّر الجزء المطلوب مع الحفاظ على باقي الملف...';aiEditInput.dir='auto';
    const aiEditButton=document.createElement('button');aiEditButton.type='button';aiEditButton.className='clash-artifact-ai-edit-button';aiEditButton.textContent='إرسال طلب التعديل';
    aiEditButton.addEventListener('click',()=>{
     const instruction=aiEditInput.value.trim(),currentContent=String(editor.value||'').trim();
@@ -3010,17 +3012,19 @@ function appendClashArtifactCard(target,item,options={}){
     if(!currentContent){alert('محتوى الملف فارغ، لا يمكن تعديله.');return}
     if(busy){alert('انتظر حتى ينتهي الرد الحالي قبل تعديل الملف.');return}
     if(pendingAttachments.length>=3){alert('أزل ملفًا من المرفقات أولًا؛ الحد الأقصى 3 ملفات.');return}
-    const extension=isPDF?'pdf':'pptx',baseName=String(title.value||item.name||'مستند').replace(/\.(pdf|pptx)$/i,'').trim()||'مستند';
+    const extension=type==='htm'?'html':type,baseName=String(title.value||item.name||'مستند').replace(/\.[a-z0-9]{1,8}$/i,'').trim()||'مستند';
     pendingAttachments.push({name:baseName+'.'+extension,content:currentContent,ext:extension,loading:false});
     writing.value='عدّل الملف المرفق وفق التعليمات التالية: '+instruction;
     renderAttachmentChips();update();send();
    });
    aiEditBox.append(aiEditLabel,aiEditInput,aiEditButton);editorPanel.append(aiEditBox);
-   card.append(row,actions,editorPanel);
-  }else{
-   editorPanel.append(editor,hint,actions);card.append(row,editorPanel);
-  }
-  target.append(card);
+   if(['html','htm','css','js','mjs'].includes(type)){
+    const previewCodeButton=document.createElement('button');previewCodeButton.type='button';previewCodeButton.className='clash-artifact-preview';previewCodeButton.textContent='فتح المعاينة';
+    previewCodeButton.addEventListener('click',()=>showPreview(editor.value,type==='htm'?'html':type));actions.append(previewCodeButton);
+   }
+   if(isPDF||type==='pptx')card.append(row,actions,editorPanel);
+   else{editorPanel.append(actions);card.append(row,editorPanel);}
+  }else{  target.append(card);
   if(options.persist!==false)clashSaveArtifactCard(card);
   [title,editor,card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign,pdfAppUrl].filter(Boolean).forEach(field=>field.addEventListener('input',()=>clashSaveArtifactCard(card)));
   [card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign].filter(Boolean).forEach(field=>field.addEventListener('change',()=>clashSaveArtifactCard(card)));
@@ -4383,13 +4387,14 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   const pdfEditorMode=artifacts.some(item=>item.type==='pdf');
   const audioEditorMode=artifacts.some(item=>item.type==='audio');
   const officeEditorMode=artifacts.some(item=>['docx','xlsx','pptx'].includes(item.type));
-  const textEditorMode=pdfEditorMode||audioEditorMode||officeEditorMode;
+  const sourceEditorMode=artifacts.some(item=>['html','css','js','mjs','json','csv','txt','md','py','xml','yaml','yml','log','sql','java','c','cpp','h','sh'].includes(item.type));
+  const textEditorMode=pdfEditorMode||audioEditorMode||officeEditorMode||sourceEditorMode;
   if(artifacts.length){
    const plain=stripClashArtifactBlocks(rawReply).trim();
    if(textEditorMode){
     const editorItem=artifacts.find(item=>['pdf','audio','docx','xlsx','pptx'].includes(item.type));
     displayReply='';
-    historyReply=(pdfEditorMode?'تم إعداد مسودة PDF قابلة للتحرير بعنوان: ':artifacts.some(item=>item.type==='pptx')?'تم إعداد عرض PowerPoint قابل للمراجعة والتعديل بعنوان: ':officeEditorMode?'تم إعداد ملف Office قابل للمراجعة والتعديل بعنوان: ':'تم إعداد نص صوتي قابل للتحرير باسم: ')+String(editorItem?.name||'المستند').replace(/\.(pdf|docx|xlsx|pptx|mp3|mpeg|wav)$/i,'');
+    historyReply=(pdfEditorMode?'تم إعداد مسودة PDF قابلة للتحرير بعنوان: ':audioEditorMode?'تم إعداد نص صوتي قابل للتحرير باسم: ':officeEditorMode?'تم إعداد ملف Office قابل للمراجعة والتعديل بعنوان: ':'تم إعداد نسخة قابلة للتحرير من الملف: ')+String(editorItem?.name||'المستند').replace(/\.[a-z0-9]{1,8}$/i,'');
    }else{
     displayReply=plain||'جهزت لك الملف المطلوب.';
     historyReply=(plain||'تم تجهيز الملف المطلوب.')+'\\n'+artifacts.map(item=>'[ملف جاهز: '+item.name+']').join('\\n');
