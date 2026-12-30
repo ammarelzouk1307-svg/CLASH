@@ -861,21 +861,30 @@ export default {
       // Groq quotas can exhaust every configured model. Try Cloudflare Workers AI
       // using the existing AI binding as a secondary provider.
       if (!data && env.AI && typeof env.AI.run === "function") {
-        try {
-          const cfResult = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-            messages,
-            max_tokens: body.quizMode === true ? 3800 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4000 : 1600),
-            temperature: body.quizMode === true ? 0.15 : 0.65
-          });
-          const cfText = String(cfResult?.response || cfResult?.result?.response || "").trim();
-          if (cfText && (body.quizMode !== true || isValidQuizReply(cfText))) {
-            data = { choices: [{ message: { content: cfText }, finish_reason: "stop" }] };
-            lastChatError = "";
-          } else if (body.quizMode === true) {
-            lastChatError = "Cloudflare AI did not return valid quiz JSON.";
+        // Try multiple available Workers AI chat models: education quizzes must
+        // keep working even when Groq daily quotas are exhausted.
+        const cloudflareModels = [
+          "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "@cf/meta/llama-3.1-8b-instruct",
+          "@cf/qwen/qwen1.5-14b-chat-awq"
+        ];
+        for (const cfModel of cloudflareModels) {
+          try {
+            const cfResult = await env.AI.run(cfModel, {
+              messages,
+              max_tokens: body.quizMode === true ? 3800 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4000 : 1600),
+              temperature: body.quizMode === true ? 0.15 : 0.65
+            });
+            const cfText = String(cfResult?.response || cfResult?.result?.response || cfResult?.output_text || "").trim();
+            if (cfText && (body.quizMode !== true || isValidQuizReply(cfText))) {
+              data = { choices: [{ message: { content: cfText }, finish_reason: "stop" }] };
+              lastChatError = "";
+              break;
+            }
+            lastChatError = body.quizMode === true ? "Cloudflare AI returned a response that was not valid quiz JSON." : "Cloudflare AI returned an empty response.";
+          } catch (cfError) {
+            lastChatError = String(cfError?.message || "Cloudflare Workers AI fallback failed.");
           }
-        } catch (cfError) {
-          lastChatError = String(cfError?.message || "Cloudflare Workers AI fallback failed.");
         }
       }
       if (!data) {
