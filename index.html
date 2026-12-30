@@ -4556,10 +4556,8 @@ function studyQuizUnlockPage(){
  studyQuizScrollSnapshot=null;window.scrollTo(0,snap.y);
 }
 function studyQuizUpdateOrientationHint(){
- const play=document.getElementById('studyQuizPlay'),overlay=document.getElementById('studyQuizOverlay');
- const active=!!(overlay&&!overlay.hidden&&overlay.classList.contains('open')&&play&&!play.hidden);
- const portrait=!!(window.matchMedia&&window.matchMedia('(orientation: portrait)').matches);
- overlay?.classList.toggle('force-landscape',active&&portrait);
+ const overlay=document.getElementById('studyQuizOverlay');
+ overlay?.classList.remove('force-landscape');
  document.body.classList.remove('study-quiz-needs-rotate');
 }
 function studyQuizEnterLandscape(){
