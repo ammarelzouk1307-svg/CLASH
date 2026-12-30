@@ -1956,8 +1956,13 @@ function restoreConversationScrollPosition(chatId,savedTop){
 }
 
 function refreshScrollBottomButton(){
- const distance=conversation.scrollHeight-conversation.clientHeight-conversation.scrollTop;
- document.body.classList.toggle('show-scroll-bottom',conversation.children.length>0&&distance>42);
+ const studySpaceNode=document.getElementById('studySpace');
+ const studyMessagesNode=document.getElementById('studyMessages');
+ const studyIsVisible=!!(studySpaceNode&&studySpaceNode.classList.contains('open')&&!studySpaceNode.hidden&&studyMessagesNode&&!studyMessagesNode.hidden);
+ const target=studyIsVisible?studyMessagesNode:conversation;
+ const distance=target.scrollHeight-target.clientHeight-target.scrollTop;
+ document.body.classList.toggle('show-scroll-bottom',target.children.length>0&&distance>42);
+ if(scrollBottomButton)scrollBottomButton.setAttribute('aria-label',studyIsVisible?'الانتقال لآخر رسالة في دراستك':'الانتقال لآخر رسالة');
 }
 
 const DRAWER_IMAGE_SELECTOR='img.clash-image-art,img.clash-logo-visual-image,img.photo-bubble-image';
@@ -4354,7 +4359,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   let displayReply=rawReply,historyReply=rawReply,inlineQuizQuestions=null;
   if(quizIntent){
    try{
-    inlineQuizQuestions=studyQuizExtractJson(rawReply);
+    inlineQuizQuestions=studyQuizExtractJson(data.quiz||rawReply);
     clashActiveQuizForGrading=inlineQuizQuestions;
     displayReply='جهزت لك اختبار من '+inlineQuizQuestions.length+' أسئلة. اختار إجابة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
     historyReply=displayReply;
@@ -4478,7 +4483,19 @@ clashImageLightbox.addEventListener('click',event=>{if(event.target===clashImage
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&clashImageLightbox.classList.contains('open'))closeClashImageLightbox()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 conversation.addEventListener('scroll',()=>{if(isConversationNearBottom())conversationUserPausedFollow=false;else conversationUserPausedFollow=true;refreshScrollBottomButton()},{passive:true});
-scrollBottomButton.addEventListener('click',()=>{if(clashImageLightbox.classList.contains('open'))closeClashImageLightbox();if(clashPdfPreview.classList.contains('open'))clashClosePDFPreview();conversationUserPausedFollow=false;scrollConversationToBottom(true);refreshScrollBottomButton()});
+document.getElementById('studyMessages')?.addEventListener('scroll',refreshScrollBottomButton,{passive:true});
+scrollBottomButton.addEventListener('click',()=>{
+ if(clashImageLightbox.classList.contains('open'))closeClashImageLightbox();
+ if(clashPdfPreview.classList.contains('open'))clashClosePDFPreview();
+ const studySpaceNode=document.getElementById('studySpace');
+ const studyMessagesNode=document.getElementById('studyMessages');
+ if(studySpaceNode?.classList.contains('open')&&studyMessagesNode&&!studyMessagesNode.hidden){
+  studyMessagesNode.scrollTo({top:studyMessagesNode.scrollHeight,behavior:'smooth'});
+  setTimeout(refreshScrollBottomButton,220);
+  return;
+ }
+ conversationUserPausedFollow=false;scrollConversationToBottom(true);refreshScrollBottomButton();
+});
 window.addEventListener('resize',refreshScrollBottomButton);
 newProjectButton.addEventListener('click',openProjectCreate);
 projectCreateCancel.addEventListener('click',closeProjectCreate);
@@ -4549,8 +4566,8 @@ function clashCreateInlineQuiz(questions,onSubmit,title='اختبار تفاعل
  box.append(heading,note,list,submit,status);return box;
 }
 function studyMessage(role,text){studyMessages.hidden=false;const box=document.createElement('article');box.className='study-msg '+role;const label=document.createElement('small');label.textContent=role==='assistant'?'مساعدك التعليمي':'أنت';const bubble=document.createElement('div');bubble.className='study-bubble';bubble.dir='auto';if(role==='assistant')renderFormattedText(bubble,text);else bubble.textContent=text;box.append(label,bubble);studyMessages.append(box);return bubble}
-function studyRenderMessages(){studyMessages.replaceChildren();const hasMessages=studyHistory.length>0;studyWelcome.hidden=hasMessages;studyMessages.hidden=!hasMessages;studyHistory.forEach(x=>studyMessage(x.role==='assistant'?'assistant':'user',String(x.content||'')));studyMessages.scrollTop=studyMessages.scrollHeight}
-function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();closeChatDrawer();app.classList.remove('media-library-open');app.classList.add('study-mode-hidden');studySpace.hidden=false;studySpaceActive=true;studyComposerSlot.append(composerWrap);app.classList.remove('writing');studySpace.classList.remove('study-drawer-open');studyDrawerBackdrop.classList.remove('open');studySide.setAttribute('aria-hidden','true');studyMenuButton.setAttribute('aria-expanded','false');studySpace.classList.add('open');studyRenderMessages();studyRenderList();update();studyInput.focus()}
+function studyRenderMessages(){studyMessages.replaceChildren();const hasMessages=studyHistory.length>0;studyWelcome.hidden=hasMessages;studyMessages.hidden=!hasMessages;studyHistory.forEach(x=>studyMessage(x.role==='assistant'?'assistant':'user',String(x.content||'')));studyMessages.scrollTop=studyMessages.scrollHeight;requestAnimationFrame(refreshScrollBottomButton)}
+function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();closeChatDrawer();app.classList.remove('media-library-open');app.classList.add('study-mode-hidden');studySpace.hidden=false;studySpaceActive=true;studyComposerSlot.append(composerWrap);app.classList.remove('writing');studySpace.classList.remove('study-drawer-open');studyDrawerBackdrop.classList.remove('open');studySide.setAttribute('aria-hidden','true');studyMenuButton.setAttribute('aria-expanded','false');studySpace.classList.add('open');studyRenderMessages();studyRenderList();update();requestAnimationFrame(refreshScrollBottomButton);studyInput.focus()}
 function closeStudySpace(){studySave();studySpace.classList.remove('open','study-drawer-open');studyMenuButton.setAttribute('aria-expanded','false');studySide.setAttribute('aria-hidden','true');studyInput.blur();setTimeout(()=>{if(!studySpace.classList.contains('open')){studySpace.hidden=true;studySpaceActive=false;composerHome.parentNode.insertBefore(composerWrap,composerHome.nextSibling);app.classList.remove('study-mode-hidden');update()}},230)}
 function toggleStudyDrawer(force){const show=typeof force==='boolean'?force:!studySpace.classList.contains('study-drawer-open');studySpace.classList.toggle('study-drawer-open',show);studyDrawerBackdrop.classList.toggle('open',show);studyMenuButton.setAttribute('aria-expanded',String(show));studySide.setAttribute('aria-hidden',String(!show))}
 function studyNewConversation(){if(studyBusy)return;studySave();studyCurrent=null;studyHistory=[];studyWelcome.hidden=false;studyInput.value='';studyInput.style.height='45px';studyRenderMessages();studyRenderList();try{localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyInput.focus()}
@@ -4589,7 +4606,7 @@ async function studyAsk(){
      const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,quizMode:true})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok){lastQuizError=String(data.error||'تعذر إنشاء الاختبار.');continue}
-     try{questions=studyQuizExtractJson(data.reply)}catch(parseError){lastQuizError=String(parseError?.message||parseError)}
+     try{questions=studyQuizExtractJson(data.quiz||data.reply)}catch(parseError){lastQuizError=String(parseError?.message||parseError)}
     }catch(fetchError){lastQuizError=String(fetchError?.message||'تعذر الاتصال بمساعد الدراسة.')}
    }
    if(!questions)throw new Error(lastQuizError||'لم يصل اختبار صالح بعد محاولتين.');
@@ -4605,7 +4622,7 @@ async function studyAsk(){
    const message='تعذر إعداد الاختبار: '+String(error?.message||error).slice(0,220);
    quizBubble.textContent=message;studyHistory.push({role:'assistant',content:message});studySave();
   }finally{
-   studyBusy=false;studySendButton.disabled=false;update();studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight;
+   studyBusy=false;studySendButton.disabled=false;update();studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight;refreshScrollBottomButton();
   }
   return;
  }
