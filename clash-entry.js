@@ -858,6 +858,26 @@ export default {
         }
         throw new Error(providerMessage.slice(0, 420));
       }
+      // Groq quotas can exhaust every configured model. Try Cloudflare Workers AI
+      // using the existing AI binding as a secondary provider.
+      if (!data && env.AI && typeof env.AI.run === "function") {
+        try {
+          const cfResult = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+            messages,
+            max_tokens: body.quizMode === true ? 3800 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4000 : 1600),
+            temperature: body.quizMode === true ? 0.15 : 0.65
+          });
+          const cfText = String(cfResult?.response || cfResult?.result?.response || "").trim();
+          if (cfText && (body.quizMode !== true || isValidQuizReply(cfText))) {
+            data = { choices: [{ message: { content: cfText }, finish_reason: "stop" }] };
+            lastChatError = "";
+          } else if (body.quizMode === true) {
+            lastChatError = "Cloudflare AI did not return valid quiz JSON.";
+          }
+        } catch (cfError) {
+          lastChatError = String(cfError?.message || "Cloudflare Workers AI fallback failed.");
+        }
+      }
       if (!data) {
         return new Response(JSON.stringify({
           error: body.quizMode === true
