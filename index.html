@@ -2995,8 +2995,7 @@ function appendClashArtifactCard(target,item,options={}){
   }
   const hint=document.createElement('div');hint.className='clash-artifact-editor-hint';hint.textContent=isPDF?'افتح الملف لمعاينة PDF حقيقي. استخدم التعديل اليدوي أو اطلب من CLASH تعديل محتواه.':'النص محفوظ مع المحادثة. يمكنك مراجعته وتعديله قبل إنشاء الملف.';
   actions.append(button);
-  if(isEditor){
-   if(isPDF||type==='pptx'){
+  if(isPDF||type==='pptx'){
     const editToggle=document.createElement('button');editToggle.type='button';editToggle.className='clash-artifact-edit-toggle';editToggle.textContent='تعديل';editToggle.setAttribute('aria-expanded','false');
     editToggle.addEventListener('click',()=>{editorPanel.hidden=!editorPanel.hidden;editToggle.textContent=editorPanel.hidden?'تعديل':'إخفاء التعديل';editToggle.setAttribute('aria-expanded',String(!editorPanel.hidden));});
     actions.append(editToggle);
@@ -3024,7 +3023,7 @@ function appendClashArtifactCard(target,item,options={}){
    }
    if(isPDF||type==='pptx')card.append(row,actions,editorPanel);
    else{editorPanel.append(actions);card.append(row,editorPanel);}
-  }else{  target.append(card);
+  target.append(card);
   if(options.persist!==false)clashSaveArtifactCard(card);
   [title,editor,card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign,pdfAppUrl].filter(Boolean).forEach(field=>field.addEventListener('input',()=>clashSaveArtifactCard(card)));
   [card.querySelector('.clash-artifact-theme'),pdfFontSize,pdfLayout,pdfDesign].filter(Boolean).forEach(field=>field.addEventListener('change',()=>clashSaveArtifactCard(card)));
