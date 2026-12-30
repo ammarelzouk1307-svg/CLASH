@@ -4709,33 +4709,36 @@ function studyQuizExitLandscape(){
  document.removeEventListener('fullscreenchange',studyQuizUpdateOrientationHint);
  studyQuizUnlockPage();
 }
-function studyQuizOpen(options={}){studyQuizOverlay.classList.remove('quiz-playing-fullscreen','game-fullscreen','force-landscape');studyQuizSetStatus('');if(studyBusy)return;const opts=options||{};studyQuizFileData=null;studyQuizPendingSource=String(opts.source||'');studyQuizPendingName=String(opts.sourceName||'');studyQuizFile.value='';studyQuizFileName.textContent=studyQuizPendingName?'تم تجهيز: '+studyQuizPendingName:'من غير ملف؟ عادي جدًا.';studyQuizTopic.value=String(opts.topic||'').slice(0,180);studyQuizSetup.hidden=false;studyQuizPlay.hidden=true;studyQuizResult.hidden=true;studyQuizOverlay.hidden=false;studyQuizOverlay.classList.add('open');studyQuizOverlay.setAttribute('aria-hidden','false');studyQuizTopic.focus()}
+function studyQuizOpen(options={}){const opts=options||{};if(studyBusy)return;if(!studySpace.classList.contains('open'))openStudySpace();return studyRequestInlineQuiz(String(opts.topic||'').trim())}
 function studyQuizClose(){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizExitLandscape();studyQuizOverlay.classList.remove('open');studyQuizOverlay.setAttribute('aria-hidden','true');setTimeout(()=>{studyQuizOverlay.hidden=true},220)}
 function studyQuizStopTimer(){if(studyQuizTimer){clearInterval(studyQuizTimer);studyQuizTimer=null}}
 function studyQuizShowResult(title,message,success){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizPlay.hidden=true;studyQuizSetup.hidden=true;studyQuizResult.hidden=false;document.getElementById('studyQuizResultTitle').textContent=title;document.getElementById('studyQuizResultText').textContent=message;document.getElementById('studyQuizResultIcon').textContent=success?'🏆':'📚';document.getElementById('studyQuizRetry').textContent=success?'العب مرة تانية':'حاول من جديد';}
 function studyQuizExtractJson(raw){
- let source=String(raw||'').trim();
+ let source=typeof raw==='string'?raw.trim():'';
+ let parsed=raw&&typeof raw==='object'?raw:null;
  const fence=String.fromCharCode(96,96,96);
- const fenced=source.match(new RegExp(fence+'(?:json)?\\s*([\\s\\S]*?)\\s*'+fence,'i'));
- if(fenced)source=fenced[1].trim();
- let parsed=null;
- try{parsed=JSON.parse(source)}catch(_){
-  for(let start=0;start<source.length&&!parsed;start++){
-   const opener=source[start];if(opener!=='{'&&opener!=='[')continue;
-   const stack=[];let quoted=false,escaped=false;
-   for(let i=start;i<source.length;i++){
-    const ch=source[i];
-    if(quoted){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')quoted=false;continue}
-    if(ch==='"'){quoted=true;continue}
-    if(ch==='{'||ch==='[')stack.push(ch);
-    else if(ch==='}'||ch===']'){
-     const expected=ch==='}'?'{':'[';if(stack.pop()!==expected)break;
-     if(!stack.length){try{parsed=JSON.parse(source.slice(start,i+1))}catch(_){}break}
+ if(!parsed){
+  const fenced=source.match(new RegExp(fence+'(?:json)?\\s*([\\s\\S]*?)\\s*'+fence,'i'));
+  if(fenced)source=fenced[1].trim();
+  try{parsed=JSON.parse(source)}catch(_){
+   for(let start=0;start<source.length&&!parsed;start++){
+    const opener=source[start];if(opener!=='{'&&opener!=='[')continue;
+    const stack=[];let quoted=false,escaped=false;
+    for(let i=start;i<source.length;i++){
+     const ch=source[i];
+     if(quoted){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')quoted=false;continue}
+     if(ch==='"'){quoted=true;continue}
+     if(ch==='{'||ch==='[')stack.push(ch);
+     else if(ch==='}'||ch===']'){
+      const expected=ch==='}'?'{':'[';if(stack.pop()!==expected)break;
+      if(!stack.length){try{parsed=JSON.parse(source.slice(start,i+1))}catch(_){}break}
+     }
     }
    }
   }
  }
- if(!parsed)throw new Error('ردّ الأسئلة لم يصل بصيغة JSON صحيحة.');
+ if(typeof parsed==='string'){try{parsed=JSON.parse(parsed)}catch(_){}}
+ if(!parsed||typeof parsed!=='object')throw new Error('ردّ الأسئلة لم يصل بصيغة JSON صحيحة.');
  const rows=Array.isArray(parsed)?parsed:(parsed.questions||parsed.quiz?.questions||parsed.items||parsed.data?.questions||parsed.result?.questions);
  if(!Array.isArray(rows)||rows.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ. جرّب موضوعًا أوضح.');
  const normalize=value=>String(value??'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
@@ -4748,7 +4751,7 @@ function studyQuizExtractJson(raw){
   if(typeof answer==='number'||/^[0-3]$/.test(String(answer??'')))correctIndex=Number(answer);
   if(correctIndex<0||correctIndex>3){
    const key=normalize(answer);
-   const letters={'a':0,'b':1,'c':2,'d':3,'ا':0,'ب':1,'ج':2,'د':3};
+   const letters={'a':0,'b':1,'c':2,'d':3,'أ':0,'ا':0,'ب':1,'ج':2,'د':3};
    if(Object.prototype.hasOwnProperty.call(letters,key))correctIndex=letters[key];
    else correctIndex=options.findIndex(option=>normalize(option)===key);
   }
@@ -5017,7 +5020,25 @@ function studyQuizAnswer(selected,timeout){
  setTimeout(resolveAnswer,selected>=0?1320:250);
 }
 async function studyQuizReadFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();if(ext==='pdf')return await clashExtractPdfText(file);if(['docx','pptx','xlsx','xls','rtf'].includes(ext))return await clashExtractOfficeText(file,ext);if(['txt','md','csv'].includes(ext))return (await file.text()).slice(0,45000);throw new Error('صيغة الملف دي مش مدعومة للعبة.')}
-async function studyQuizStart(){studyQuizQuestions=[];studyQuizStopTimer();studyQuizLocked=false;const topic=studyQuizTopic.value.trim(),file=studyQuizFile.files?.[0];let source=studyQuizPendingSource,sourceName=studyQuizPendingName;if(file){studyQuizStartButton.disabled=true;studyQuizStartButton.textContent='بقرأ الملف...';try{source=await studyQuizReadFile(file);sourceName=file.name}catch(error){alert('تعذر قراءة الملف: '+String(error.message||error));studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';return}}const historyContext=studyHistory.slice(-12).map(item=>(item.role==='assistant'?'شرح CLASH: ':'سؤال الطالب: ')+String(item.content||'').slice(0,1800)).join('\n\n').slice(-3500);if(!topic&&!source&&!historyContext){alert('اكتب موضوع اللعبة أو ابدأ محادثة دراسية فيها الدرس، ومش لازم ترفع ملف.');return}studyQuizStartButton.disabled=true;studyQuizStartButton.textContent='بجهز الأسئلة...';studyQuizSetStatus('جاري تجهيز أسئلة اللعبة داخل CLASH…');try{const prompt='أنشئ مسابقة أسئلة تفاعلية. افهم الموضوع الذي كتبه الطالب حتى لو كانت الكلمات قصيرة أو بترتيب عامي.\\nالموضوع المطلوب حرفيًا: '+(topic||'استخرج الموضوع من الملف أو محادثة الدراسة')+'\\nنوع المصدر: '+(source?'ملف مرفق':'موضوع كتبه الطالب أو درس من المحادثة')+'\\nاسم الملف: '+(sourceName||'لا يوجد ملف')+'\\nالمحتوى المرجعي:\\n'+(source?'[بداية المحتوى]\\n'+source.slice(0,9000)+'\\n[نهاية المحتوى]':'لا يوجد ملف مرفق. استخدم الموضوع الذي كتبه الطالب أو آخر درس واضح في سياق المحادثة، ولا تدّعِ قراءة ملف.')+'\\nسياق الدراسة عند الحاجة فقط:\\n'+historyContext+'\\n\\nافهم الأمثلة التالية: "رياضة أسئلة" يعني أسئلة عن الرياضة، و"أسئلة عربي" يعني اللغة العربية، و"كرة قدم أسئلة" يعني كرة القدم، و"علوم كويز" يعني العلوم. كلمة أسئلة تحدد شكل النشاط ولا تلغي الموضوع. ادعم أي موضوع آمن وليس المواد المدرسية فقط.\\nأنشئ 8 أسئلة مناسبة للموضوع باللغة العربية. لكل سؤال 4 اختيارات بالضبط وإجابة صحيحة واحدة مؤكدة. أضف correctIndex رقمًا من 0 إلى 3 وشرحًا قصيرًا. لا تخلط مناهج الأزهر والتعليم العام. لا تخترع تفاصيل من ملف غير موجود. أرسل كائن JSON فقط بالمفتاح questions، وكل عنصر يحتوي question وoptions وcorrectIndex وexplanation.';let response,data,lastQuizError='';for(let attempt=0;attempt<3;attempt++){try{response=await fetch(WORKER_URL.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:prompt}],studyMode:true,quizMode:true})});data=await response.json().catch(()=>({}));if(response.ok){try{studyQuizQuestions=studyQuizExtractJson(data.reply);break}catch(parseError){lastQuizError=String(parseError.message||parseError);data={error:lastQuizError}}}else lastQuizError=String(data.error||'الخدمة مشغولة مؤقتًا.')}catch(fetchError){lastQuizError=String(fetchError.message||'مشكلة اتصال')}if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));}if(!studyQuizQuestions?.length)throw new Error('تعذر تجهيز الأسئلة بعد 3 محاولات. '+lastQuizError);studyQuizIndex=0;studyQuizScore=0;studyQuizSetup.hidden=true;studyQuizResult.hidden=true;studyQuizPlay.hidden=false;studyQuizOverlay.classList.add('quiz-playing-fullscreen');studyQuizUpdateOrientationHint();studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';studyQuizSetStatus('تم تجهيز الأسئلة!','success');studyQuizRenderQuestion()}catch(error){studyQuizSetup.hidden=false;studyQuizPlay.hidden=true;studyQuizResult.hidden=true;studyQuizSetStatus('تعذر إنشاء أسئلة من الموضوع الآن. شغّلت لك لعبة معلومات عامة احتياطية داخل CLASH، وتقدر تعيد المحاولة بعدين.','error');studyQuizQuestions=studyQuizOfflineFallback();studyQuizIndex=0;studyQuizScore=0;studyQuizSetup.hidden=true;studyQuizPlay.hidden=false;studyQuizOverlay.classList.add('quiz-playing-fullscreen');studyQuizUpdateOrientationHint();studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';studyQuizRenderQuestion()}}
+async function studyQuizStart(){
+ if(studyBusy)return;
+ const topic=String(studyQuizTopic.value||'').trim();
+ const file=studyQuizFile?.files?.[0];
+ if(file&&!pendingAttachments.some(item=>item.name===file.name)){
+  try{
+   const content=await studyQuizReadFile(file);
+   const ext=(file.name.split('.').pop()||'txt').toLowerCase();
+   pendingAttachments.push({name:file.name,content:String(content||''),ext,loading:false});
+   renderAttachmentChips();
+  }catch(error){
+   alert('تعذرت قراءة الملف: '+String(error?.message||error));
+   return;
+  }
+ }
+ studyQuizClose();
+ if(!studySpace.classList.contains('open'))openStudySpace();
+ return studyRequestInlineQuiz(topic);
+}
 function studyRequestInlineQuiz(topic=''){
  if(studyBusy)return;
  toggleStudyDrawer(false);
@@ -5038,7 +5059,7 @@ studyQuizOpenButton?.addEventListener('click',()=>studyRequestInlineQuiz());
 document.getElementById('studyGameSideButton')?.addEventListener('click',()=>studyRequestInlineQuiz());
 document.getElementById('studyQuizChooseFile')?.addEventListener('click',()=>studyQuizFile.click());
 studyQuizFile?.addEventListener('change',()=>{const file=studyQuizFile.files?.[0];studyQuizFileName.textContent=file?'الملف المختار: '+file.name:'من غير ملف؟ عادي جدًا.'});
-studyQuizStartButton?.addEventListener('click',()=>studyRequestInlineQuiz(studyQuizTopic.value));
+studyQuizStartButton?.addEventListener('click',()=>studyQuizStart());
 studyQuizCloseButton?.addEventListener('click',studyQuizClose);
 studyQuizOverlay?.addEventListener('click',event=>{if(event.target===studyQuizOverlay)studyQuizClose()});
 document.getElementById('studyQuizRetry')?.addEventListener('click',()=>studyRequestInlineQuiz(studyQuizTopic.value||studyQuizLastTopic));
