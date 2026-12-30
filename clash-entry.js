@@ -811,8 +811,36 @@ export default {
       // If any model is rate-limited, automatically move to the next available model.
       const quizMode = body.quizMode === true;
       const chatModels = quizMode
-        ? [...new Set(["openai/gpt-oss-20b", CHAT_FALLBACK_MODEL])]
+        ? [...new Set(["openai/gpt-oss-20b", VISION_MODEL, CHAT_FALLBACK_MODEL])]
         : [...new Set(["openai/gpt-oss-20b", VISION_MODEL, CHAT_FALLBACK_MODEL])];
+      const quizResponseFormat = {
+        type: "json_schema",
+        json_schema: {
+          name: "clash_study_quiz",
+          strict: true,
+          schema: {
+            type: "object",
+            properties: {
+              questions: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    question: { type: "string" },
+                    options: { type: "array", items: { type: "string" } },
+                    correctIndex: { type: "integer", enum: [0, 1, 2, 3] },
+                    explanation: { type: "string" }
+                  },
+                  required: ["question", "options", "correctIndex", "explanation"],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: ["questions"],
+            additionalProperties: false
+          }
+        }
+      };
       const extractQuizJson = value => {
         let raw = String(value || "").trim();
         const fence = String.fromCharCode(96, 96, 96);
@@ -852,7 +880,7 @@ export default {
         if (!Array.isArray(rows) || rows.length < 5) return null;
         const normalizeText = text => String(text ?? "").toLowerCase().normalize("NFKC")
           .replace(/[إأآ]/g, "ا").replace(/[ىي]/g, "ي").replace(/ة/g, "ه")
-          .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "").replace(/\\s+/g, " ").trim();
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
         const clean = [];
         for (const item of rows.slice(0, 5)) {
           const question = String(item?.question || item?.prompt || item?.text || item?.q || "").trim();
@@ -890,8 +918,9 @@ export default {
             messages,
             temperature: body.quizMode === true ? 0.15 : 0.7,
             reasoning_effort: model === VISION_MODEL ? "none" : "low",
+            ...(body.quizMode === true ? { reasoning_format: "hidden" } : {}),
             max_completion_tokens: body.quizMode === true ? 4200 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4800 : 1800),
-            ...(body.quizMode === true ? { response_format: { type: "json_object" } } : {})
+            ...(body.quizMode === true ? { response_format: quizResponseFormat } : {})
           })
         });
         const payload = await upstream.json().catch(() => ({}));
@@ -933,14 +962,15 @@ export default {
         const cloudflareModels = [
           "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
           "@cf/meta/llama-3.1-8b-instruct",
-          "@cf/qwen/qwen1.5-14b-chat-awq"
+          "@cf/meta/llama-3-8b-instruct"
         ];
         for (const cfModel of cloudflareModels) {
           try {
             const cfResult = await env.AI.run(cfModel, {
               messages,
               max_tokens: body.quizMode === true ? 3800 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4000 : 1600),
-              temperature: body.quizMode === true ? 0.15 : 0.65
+              temperature: body.quizMode === true ? 0.15 : 0.65,
+              ...(body.quizMode === true ? { response_format: { type: "json_object" } } : {})
             });
             const cfText = String(cfResult?.response || cfResult?.result?.response || cfResult?.output_text || "").trim();
             const normalizedCfQuiz = body.quizMode === true ? normalizeQuizReply(cfText) : null;
