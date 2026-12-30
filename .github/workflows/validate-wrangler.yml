@@ -1,0 +1,19 @@
+name: Validate Wrangler build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Worker without deploying
+        run: npx --yes wrangler@4.177.0 deploy --dry-run --config ./wrangler.toml
