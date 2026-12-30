@@ -2859,7 +2859,7 @@ function clashWantsCurriculumSearch(value){
 }
 function clashWantsWebSearch(value){
  const text=String(value||'');
- return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|بحث عن|جوجل|google|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
+ return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|بحث عن|جوجل|google|معلومات حديثة|معلومة عن|معلومات عن|اديني معلومة|هات معلومة|عايز معلومة|عاوز معلومة|عايزة معلومة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score|tell me about)/i.test(text);
 }
 function extractClashArtifacts(value){
  const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
@@ -4320,14 +4320,24 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
   activeRequestController=new AbortController();
   let searchSources=[],searchContext='';
+  let searchNote='';
   if(wantsWebSearch){
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text,curriculumMode:curriculumSearch}),signal:activeRequestController.signal});
-   const searchData=await searchResponse.json().catch(()=>({}));
-   if(!searchResponse.ok)throw new Error(searchData.error||'تعذر إكمال البحث على الإنترنت.');
-   searchSources=Array.isArray(searchData.results)?searchData.results:[];
-   if(!searchSources.length)throw new Error('لم أجد نتائج لهذا البحث. جرّب صياغة مختلفة.');
-   searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
-   reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
+   try{
+    const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text,curriculumMode:curriculumSearch}),signal:activeRequestController.signal});
+    const searchData=await searchResponse.json().catch(()=>({}));
+    if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
+     searchSources=searchData.results.slice(0,8);
+     searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\n'+item.url+'\\n'+(item.snippet||'')).join('\\n\\n').slice(0,6500);
+     reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
+    }else{
+     searchNote='لم تتوفر نتائج بحث قابلة للتحقق الآن؛ أكملت الإجابة دون أن أنسب معلومات إلى مصادر غير متاحة.';
+     reply.textContent='محرك البحث غير متاح مؤقتًا، هكمل الإجابة مع توضيح ذلك...';
+    }
+   }catch(searchError){
+    if(searchError?.name==='AbortError')throw searchError;
+    searchNote='تعذر الاتصال بمصادر البحث الآن؛ هذه الإجابة لا تعتمد على نتائج تصفح مباشرة.';
+    reply.textContent='تعذر الوصول للبحث حاليًا، هكمل الرد اعتمادًا على المعرفة المتاحة...';
+   }
   }
   const quizCorrectionIntent=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(text);
   const quizIntent=/(اختبرني|اختبار|امتحان|كويز|quiz|اسئلة|أسئلة)/i.test(text)&&!quizCorrectionIntent&&!/(اجاباتي)/i.test(text);
@@ -4338,22 +4348,18 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    if(quizCorrectionIntent&&clashActiveQuizForGrading.length)content+='\\n\\n[مرجع الاختبار السري للتصحيح: استخدم هذه الأسئلة والاختيارات والإجابات الصحيحة لتصحيح إجابات المستخدم. لا تعرض نص JSON، بل اكتب الدرجة ثم صحح كل سؤال واشرح باختصار. ]\\n'+JSON.stringify(clashActiveQuizForGrading);
    return {...m,content};
   });
-  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:apiMessages,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
+  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:apiMessages,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,quizMode:quizIntent,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
   let displayReply=rawReply,historyReply=rawReply,inlineQuizQuestions=null;
   if(quizIntent){
-   let quizData=null;
-   try{quizData=JSON.parse(rawReply.replace(/^\x60{3,}(?:json)?\s*/i,'').replace(/\s*\x60{3,}$/,'').trim())}
-   catch(e){const match=rawReply.match(/\{[\s\S]*"questions"[\s\S]*\}/);if(match)try{quizData=JSON.parse(match[0])}catch(err){}}
-   const qs=Array.isArray(quizData?.questions)?quizData.questions:[];
-   if(qs.length>=3&&qs.every(q=>q.question&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(Number(q.correctIndex))&&Number(q.correctIndex)>=0&&Number(q.correctIndex)<q.options.length)){
-    inlineQuizQuestions=qs.slice(0,10).map(q=>({question:String(q.question),options:q.options.map(String).slice(0,4),correctIndex:Number(q.correctIndex),explanation:String(q.explanation||'')}));
+   try{
+    inlineQuizQuestions=studyQuizExtractJson(rawReply);
     clashActiveQuizForGrading=inlineQuizQuestions;
     displayReply='جهزت لك اختبار من '+inlineQuizQuestions.length+' أسئلة. اختار إجابة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
     historyReply=displayReply;
-   }else{
-    displayReply='حاولت أجهز الاختبار لكن الأسئلة ماوصلتش بتنسيق صحيح. اطلب مني إنشاء الاختبار مرة تانية.';
+   }catch(quizParseError){
+    displayReply='لم يصل الاختبار بتنسيق صحيح بعد المحاولة الحالية. اطلب إنشاء الاختبار مرة أخرى.';
     historyReply=displayReply;
    }
   }
@@ -4383,6 +4389,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    const readyProjectSource=projectCode.language==='html'?clashAddGeneratedAppFooter(projectCode.source,'التطبيق'):projectCode.source;setWorkspaceCode(readyProjectSource,projectCode.language,true);setWorkspaceTab('code',true);
    displayReply=projectCode.summary||'تم تحديث الكود في مساحة العمل الجانبية.';historyReply=displayReply;
   }
+  if(searchNote&&!artifacts.length&&!projectCode&&!inlineQuizQuestions){displayReply=(displayReply?displayReply+'\n\n':'')+searchNote;historyReply=displayReply;}
   if(displayReply)await animateAssistantReply(reply,displayReply);else reply.textContent='';
   if(inlineQuizQuestions?.length){
    const quizWidget=clashCreateInlineQuiz(inlineQuizQuestions,details=>{
