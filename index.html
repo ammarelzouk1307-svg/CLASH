@@ -4357,6 +4357,10 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   artifacts.forEach(item=>appendClashArtifactCard(reply,item));
   if(searchSources.length)appendClashWebSources(reply,searchSources);
   if(displayReply)addAssistantCopy(reply.parentElement,displayReply);
+  if(/تم الحل|صحح إجاباتي/.test(text)&&studyQuizLastTotal>0&&studyQuizLastScore<Math.ceil(studyQuizLastTotal/2)){
+   const retry=document.createElement('button');retry.type='button';retry.className='study-quiz-primary';retry.textContent='🔁 أعد الاختبار بأسئلة جديدة';retry.style.cssText='margin:12px 0;padding:12px 18px;border-radius:15px;font-weight:800';
+   retry.addEventListener('click',()=>{writing.value='اعمل اختبار جديد بأسئلة مختلفة عن '+(studyQuizLastTopic||'نفس الدرس')+'، وابدأ الاختبار من جديد.';update();send()});reply.parentElement.append(retry);
+  }
   pushHistory({role:'assistant',content:historyReply});
   if(!textEditorMode&&!artifacts.some(item=>item.type==='audio')&&String(displayReply||'').trim()){if(voiceMode)voiceShouldSpeak=true;speakClashReply(displayReply)}
  }catch(error){const failureMessage=error&&error.name==='AbortError'?'تم إيقاف الرد.':'تعذر الرد: '+String(error?.message||error);reply.textContent=failureMessage;reply.style.color=error&&error.name==='AbortError'?'':'#d99';pushHistory({role:'assistant',content:failureMessage});}
@@ -4578,7 +4582,7 @@ function studyQuizClose(){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQui
 function studyQuizStopTimer(){if(studyQuizTimer){clearInterval(studyQuizTimer);studyQuizTimer=null}}
 function studyQuizShowResult(title,message,success){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizPlay.hidden=true;studyQuizSetup.hidden=true;studyQuizResult.hidden=false;document.getElementById('studyQuizResultTitle').textContent=title;document.getElementById('studyQuizResultText').textContent=message;document.getElementById('studyQuizResultIcon').textContent=success?'🏆':'📚';document.getElementById('studyQuizRetry').textContent=success?'العب مرة تانية':'حاول من جديد';}
 function studyQuizExtractJson(raw){let text=String(raw||'').trim().replace(/^\x60{3,}(?:json)?\s*/i,'').replace(/\s*\x60{3,}$/,'').trim();let parsed;try{parsed=JSON.parse(text)}catch(e){const first=text.indexOf('{'),last=text.lastIndexOf('}');if(first<0||last<=first)throw new Error('الذكاء الاصطناعي لم يرجع أسئلة بصيغة واضحة. جرّب مرة تانية.');parsed=JSON.parse(text.slice(first,last+1))}const rows=Array.isArray(parsed)?parsed:(parsed.questions||parsed.quiz?.questions||parsed.items);if(!Array.isArray(rows)||rows.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ. جرّب موضوعًا أوضح.');const clean=rows.slice(0,10).map((item,index)=>{const question=String(item.question||item.prompt||item.text||'').trim();const options=(Array.isArray(item.options)?item.options:Array.isArray(item.choices)?item.choices:[]).map(value=>String(value?.text||value?.label||value||'').trim()).filter(Boolean).slice(0,4);let answer=item.correctIndex??item.answerIndex??item.correct_option_id??item.correctAnswer??item.answer;let correctIndex=Number(answer);if(!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3){const match=options.findIndex(value=>value===String(answer||'').trim());correctIndex=match}if(!question||options.length!==4||correctIndex<0||correctIndex>3)throw new Error('السؤال رقم '+(index+1)+' ناقص أو إجابته غير محددة. أعد إنشاء اللعبة.');return {question,options,correctIndex,explanation:String(item.explanation||item.reason||'')};});return clean}
-let studyQuizSelectedAnswers=[];
+let studyQuizSelectedAnswers=[],studyQuizLastScore=0,studyQuizLastTotal=0,studyQuizLastTopic='';
 function studyQuizRenderQuestion(){
  studyQuizStopTimer();studyQuizLocked=false;studyQuizSelectedAnswers=Array(studyQuizQuestions.length).fill(-1);
  const item=studyQuizQuestions[studyQuizIndex];if(!item){studyQuizShowResult('خلصت الاختبار!','إجاباتك اتجهزت. اضغط تأكيد الإجابات لإرسالها للمحادثة.',true);return}
@@ -4606,7 +4610,7 @@ function studyQuizConfirmAnswers(){
  if(unanswered){studyQuizLocked=false;document.getElementById('studyQuizFeedback').textContent='لسه فيه '+unanswered+' سؤال من غير إجابة. كمّلهم الأول.';return}
  const score=studyQuizQuestions.reduce((sum,q,i)=>sum+(studyQuizSelectedAnswers[i]===Number(q.correctIndex)?1:0),0);
  const details=studyQuizQuestions.map((q,i)=>'س'+(i+1)+': '+q.question+'\nإجابتي: '+q.options[studyQuizSelectedAnswers[i]]).join('\n\n');
- studyQuizScore=score;studyQuizShowResult(score>=Math.ceil(studyQuizQuestions.length/2)?'أحسنت!':'محتاج تعيد الاختبار',score+' من '+studyQuizQuestions.length+' إجابة مبدئيًا. هبعت إجاباتك لـ CLASH يصححها ويشرح كل سؤال.',score>=Math.ceil(studyQuizQuestions.length/2));
+ studyQuizScore=score;studyQuizLastScore=score;studyQuizLastTotal=studyQuizQuestions.length;studyQuizLastTopic=studyQuizTopic.value||writing.value;studyQuizShowResult(score>=Math.ceil(studyQuizQuestions.length/2)?'أحسنت!':'محتاج تعيد الاختبار',score+' من '+studyQuizQuestions.length+' إجابة مبدئيًا. هبعت إجاباتك لـ CLASH يصححها ويشرح كل سؤال.',score>=Math.ceil(studyQuizQuestions.length/2));
  studyQuizResultText=document.getElementById('studyQuizResultText');
  if(studyQuizResultText)studyQuizResultText.textContent=score+' من '+studyQuizQuestions.length+' — '+(score>=Math.ceil(studyQuizQuestions.length/2)?'نجحت!':'أقل من النص، هتحتاج تعيد بعد التصحيح.');
  studyQuizExitLandscape();studyQuizOverlay.classList.remove('open');studyQuizOverlay.hidden=true;
