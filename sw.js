@@ -1,4 +1,4 @@
-const CACHE_NAME = "clash-shell-v151";
+const CACHE_NAME = "clash-shell-v152";
 const APP_SHELL = ["/", "/manifest.json", "/icon.svg?v=clash-exact-upload-20261227-v3"];
 
 self.addEventListener("install", event => {
