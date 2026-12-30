@@ -1197,11 +1197,12 @@ body.light-theme .send-button,body.light-theme .new-chat-button,body.light-theme
  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
  touch-action:none!important;
 }
-.study-quiz-overlay.quiz-playing-fullscreen .quiz3d-hud,
-.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-progress,
-.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-timer,
-.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-timer-label,
-.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-question-card{display:none!important}
+.study-quiz-overlay.quiz-playing-fullscreen .quiz3d-hud{position:absolute!important;top:12px!important;left:50%!important;right:auto!important;bottom:auto!important;width:min(64vw,620px)!important;transform:translateX(-50%)!important;padding:10px 16px!important;border:1px solid #b28b51!important;border-radius:16px!important;background:#fff8e6ed!important;color:#403248!important;font-size:13px!important;font-weight:800!important;text-align:center!important;white-space:normal!important;pointer-events:none!important;box-shadow:0 5px 22px #0002!important}
+.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-progress{position:absolute!important;left:12px!important;top:12px!important;z-index:8!important;display:flex!important;gap:12px!important;padding:8px 12px!important;border-radius:13px!important;background:#241d31d9!important;color:#fff!important;font-size:11px!important}
+.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-timer{position:absolute!important;left:12px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;width:min(28vw,260px)!important;height:11px!important;display:block!important;z-index:9!important;border:1px solid #786345!important;background:#fff9!important}
+.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-timer-label{position:absolute!important;left:12px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 34px)!important;display:flex!important;gap:9px!important;z-index:9!important;margin:0!important;color:#33283a!important;font-weight:900!important}
+.study-quiz-overlay.quiz-playing-fullscreen .study-quiz-timer-label strong{background:#fff3c8!important;color:#382d43!important;border-color:#9c7840!important}
+
 .study-quiz-overlay.quiz-playing-fullscreen .quiz3d-loading{
  position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
  background:#f1e9db!important;color:#51405f!important;font-weight:800!important;
@@ -4562,7 +4563,7 @@ function studyQuizClose(){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQui
 function studyQuizStopTimer(){if(studyQuizTimer){clearInterval(studyQuizTimer);studyQuizTimer=null}}
 function studyQuizShowResult(title,message,success){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizPlay.hidden=true;studyQuizSetup.hidden=true;studyQuizResult.hidden=false;document.getElementById('studyQuizResultTitle').textContent=title;document.getElementById('studyQuizResultText').textContent=message;document.getElementById('studyQuizResultIcon').textContent=success?'🏆':'📚';document.getElementById('studyQuizRetry').textContent=success?'العب مرة تانية':'حاول من جديد';}
 function studyQuizExtractJson(raw){let text=String(raw||'').trim().replace(/^\x60{3,}(?:json)?\s*/i,'').replace(/\s*\x60{3,}$/,'').trim();let parsed;try{parsed=JSON.parse(text)}catch(e){const first=text.indexOf('{'),last=text.lastIndexOf('}');if(first<0||last<=first)throw new Error('الذكاء الاصطناعي لم يرجع أسئلة بصيغة واضحة. جرّب مرة تانية.');parsed=JSON.parse(text.slice(first,last+1))}const rows=Array.isArray(parsed)?parsed:(parsed.questions||parsed.quiz?.questions||parsed.items);if(!Array.isArray(rows)||rows.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ. جرّب موضوعًا أوضح.');const clean=rows.slice(0,10).map((item,index)=>{const question=String(item.question||item.prompt||item.text||'').trim();const options=(Array.isArray(item.options)?item.options:Array.isArray(item.choices)?item.choices:[]).map(value=>String(value?.text||value?.label||value||'').trim()).filter(Boolean).slice(0,4);let answer=item.correctIndex??item.answerIndex??item.correct_option_id??item.correctAnswer??item.answer;let correctIndex=Number(answer);if(!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3){const match=options.findIndex(value=>value===String(answer||'').trim());correctIndex=match}if(!question||options.length!==4||correctIndex<0||correctIndex>3)throw new Error('السؤال رقم '+(index+1)+' ناقص أو إجابته غير محددة. أعد إنشاء اللعبة.');return {question,options,correctIndex,explanation:String(item.explanation||item.reason||'')};});return clean}
-function studyQuizRenderQuestion(){studyQuizStopTimer();studyQuizLocked=false;const item=studyQuizQuestions[studyQuizIndex];if(!item){studyQuizShowResult('وصلت لنهاية الطريق!','أجبت عن كل الأسئلة بشكل صحيح. مجموعك: '+studyQuizScore+' من '+studyQuizQuestions.length+'.',true);return}document.getElementById('studyQuizProgressText').textContent='الشخصية بتقرب من خط النهاية';document.getElementById('studyQuizProgressCount').textContent=studyQuizScore+' / '+studyQuizQuestions.length+' صحيح';document.getElementById('studyQuizQuestionNumber').textContent='السؤال '+(studyQuizIndex+1)+' من '+studyQuizQuestions.length;document.getElementById('studyQuizQuestion').textContent=item.question;document.getElementById('studyQuizFeedback').textContent='';const options=document.getElementById('studyQuizOptions');options.replaceChildren();item.options.forEach((label,index)=>{const button=document.createElement('button');button.type='button';button.className='study-quiz-option';const letter=document.createElement('span');letter.className='study-quiz-option-letter';letter.textContent=['أ','ب','ج','د'][index];const content=document.createElement('span');content.textContent=label;button.append(letter,content);button.addEventListener('click',()=>studyQuizAnswer(index,false));options.append(button)});studyQuiz3dStart(item);studyQuizStartTimer()}
+function studyQuizRenderQuestion(){studyQuizStopTimer();studyQuizLocked=false;const item=studyQuizQuestions[studyQuizIndex];if(!item){studyQuizShowResult('وصلت لنهاية الطريق!','أجبت عن كل الأسئلة بشكل صحيح. مجموعك: '+studyQuizScore+' من '+studyQuizQuestions.length+'.',true);return}document.getElementById('studyQuizProgressText').textContent='امشِ في الممر واستعد للاختيار';document.getElementById('studyQuizProgressCount').textContent=studyQuizScore+' / '+studyQuizQuestions.length+' صحيح';document.getElementById('studyQuizQuestionNumber').textContent='السؤال '+(studyQuizIndex+1)+' من '+studyQuizQuestions.length;document.getElementById('studyQuizQuestion').textContent=item.question;document.getElementById('studyQuizFeedback').textContent='';const fill=document.getElementById('studyQuizTimerFill'),value=document.getElementById('studyQuizTimerValue');if(fill)fill.style.width='100%';if(value)value.textContent='5';const options=document.getElementById('studyQuizOptions');options.replaceChildren();item.options.forEach((label,index)=>{const button=document.createElement('button');button.type='button';button.className='study-quiz-option';const letter=document.createElement('span');letter.className='study-quiz-option-letter';letter.textContent=['أ','ب','ج','د'][index];const content=document.createElement('span');content.textContent=label;button.append(letter,content);button.addEventListener('click',()=>studyQuizAnswer(index,false));options.append(button)});studyQuiz3dStart(item)}
 let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function studyQuizEnsureThree(){if(window.THREE)return Promise.resolve(window.THREE);if(studyQuiz3dLoadPromise)return studyQuiz3dLoadPromise;const urls=['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js','https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js','https://unpkg.com/three@0.152.2/build/three.min.js'];studyQuiz3dLoadPromise=new Promise((resolve,reject)=>{let index=0;const next=()=>{if(window.THREE){resolve(window.THREE);return}if(index>=urls.length){studyQuiz3dLoadPromise=null;reject(new Error('تعذر الوصول لمحرك 3D من مصادر التحميل المتاحة. تحقق من اتصال الإنترنت.'));return}const script=document.createElement('script');studyQuiz3dScript=script;script.async=true;script.crossOrigin='anonymous';script.src=urls[index++];let settled=false;const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);script.remove();next()};const timer=setTimeout(fail,12000);script.onload=()=>{if(settled)return;clearTimeout(timer);if(window.THREE){settled=true;resolve(window.THREE)}else{settled=true;script.remove();next()}};script.onerror=fail;document.head.append(script)};next()});return studyQuiz3dLoadPromise}function studyQuiz3dStart(item){
  const scene=document.getElementById('studyQuiz3dScene'),canvas=document.getElementById('studyQuiz3dCanvas'),hud=document.getElementById('studyQuiz3dHud'),loading=document.getElementById('studyQuiz3dLoading'),play=document.getElementById('studyQuizPlay');
  if(!scene||!canvas)return;
@@ -4588,12 +4589,32 @@ let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function
    addBox(28,15,.35,0xe9dfd1,0,5,-7.4);
    addBox(30,.42,18,0xf0d99e,0,-1.62,-1.5);
    addBox(30,.12,18,0xffedc7,0,-1.38,-1.5);
+   const runway=new T.Mesh(new T.PlaneGeometry(8.8,34),mat(0xd5bd91,.88,.02));runway.rotation.x=-Math.PI/2;runway.position.set(0,-1.295,-5);runway.receiveShadow=true;world.add(runway);
+   addRod([-4.35,-1.24,11],[-4.35,-1.24,-22],.065,0x9d815e);
+   addRod([4.35,-1.24,11],[4.35,-1.24,-22],.065,0x9d815e);
+   for(let lane=-1;lane<=1;lane++)addRod([lane*2.05,-1.235,10],[lane*2.05,-1.235,-22],.018,0xb69a70);
+   for(let tile=0;tile<13;tile++){const z=8-tile*2.35;addRod([-4.1,-1.23,z],[4.1,-1.23,z],.012,0xc3aa82)}
+
    // Subtle perspective seams on the desk, like a real study table.
    for(let x=-2;x<=2;x++)addRod([x*.95,-1.30,7],[x*2.05,-1.30,-6],.012,0x8c7c79);
    // Stacks of colorful books on both sides.
    const book=(x,y,z,w,d,h,color)=>{addBox(w,h,d,color,x,y,z);addBox(w*.9,.035,d*.98,0xfff0d8,x,y+h/2+.018,z);addBox(.12,h*.88,d+.025,0x7652a8,x-w*.42,y,z)};
    book(-6,-1.08,-2.1,2.1,1.25,.38,0x8ca6d9);book(-5.7,-.72,-2.25,1.8,1.2,.28,0xe98fb7);book(-6.2,-.48,-2.3,1.5,1.1,.22,0x83b9a5);
    book(6.0,-1.08,-2.0,1.9,1.2,.34,0x8ca6d9);book(5.8,-.76,-2.05,1.65,1.1,.25,0xe8b75d);
+   for(let row=0;row<3;row++){
+    const z=-5-row*5.1;
+    book(-6.0,-1.08,z,1.75,1.05,.31,[0x8ca6d9,0xe98fb7,0x83b9a5][row]);
+    book(6.0,-1.08,z-.65,1.72,1.05,.31,[0xe8b75d,0x8ca6d9,0xe98fb7][row]);
+   }
+   const pendant=(x,z)=>{
+    addRod([x,6.2,z],[x,4.95,z],.045,0x62546a);
+    const cap=new T.Mesh(new T.CylinderGeometry(.2,.2,.12,20),mat(0x494050));cap.position.set(x,4.88,z);world.add(cap);
+    const shade=new T.Mesh(new T.CylinderGeometry(.28,.72,.42,28,1,true),mat(0x5b52a2));shade.position.set(x,4.62,z);world.add(shade);
+    const glow=new T.Mesh(new T.SphereGeometry(.16,16,12),new T.MeshBasicMaterial({color:0xffedb8}));glow.position.set(x,4.38,z);world.add(glow);
+    const lamp=new T.PointLight(0xffd995,12,9);lamp.position.set(x,4.2,z);world.add(lamp);
+   };
+   [-2,-8.5,-15].forEach(z=>{pendant(-3.25,z);pendant(3.25,z)});
+
    // Desk lamp at the right: base, articulated arm and shade.
    const lampBase=new T.Mesh(new T.CylinderGeometry(.72,.82,.16,32),mat(0x4d53b0));lampBase.position.set(5.05,-1.18,-3.2);world.add(lampBase);
    addRod([5.05,-1.08,-3.2],[4.25,1.3,-3.5],.075,0x555bb7);
@@ -4617,7 +4638,7 @@ let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function
     lines.forEach((line,i)=>x.fillText(line,c.width/2,first+i*lh));
     const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();return tex;
    };
-   const questionGroup=new T.Group();world.add(questionGroup);
+   const questionGroup=new T.Group();questionGroup.position.z=-8;world.add(questionGroup);
    addBox(8.0,2.45,.34,0x4a3a63,0,3.45,-4.25,questionGroup);
    addBox(7.72,2.18,.10,0x8b62bd,0,3.45,-4.04,questionGroup);
    addBox(7.35,1.82,.055,0xfff8e8,0,3.45,-3.965,questionGroup);
@@ -4627,7 +4648,7 @@ let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function
    const count=Math.max(1,item.options.length),cards=[],hitMeshes=[];
    const spacing=Math.min(3.15,8.3/count),startX=-(count-1)*spacing/2;
    item.options.forEach((answer,index)=>{
-    const xPos=startX+index*spacing,cardGroup=new T.Group();world.add(cardGroup);
+    const xPos=startX+index*spacing,cardGroup=new T.Group();cardGroup.position.z=-9.5;world.add(cardGroup);
     const width=Math.min(2.85,spacing*.9);
     addBox(width,.94,.18,0x292638,xPos,-.03,-3.72,cardGroup);
     addBox(width-.16,.78,.09,0xf7efd9,xPos,-.03,-3.60,cardGroup);
@@ -4643,46 +4664,104 @@ let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function
     cards.push({group:cardGroup,hit,face,tex,baseX:xPos});
    });
    // Small decorative pencil cup and stationery on the desk.
+   const player=new T.Group();world.add(player);player.position.set(0,-.55,5.2);
+   const playerBody=new T.Mesh(new T.CapsuleGeometry(.29,.72,5,10),mat(0x7250a4,.64,.04));playerBody.position.y=-.28;player.add(playerBody);
+   const playerHead=new T.Mesh(new T.SphereGeometry(.25,20,16),mat(0xe7bd91));playerHead.position.set(0,.32,0);player.add(playerHead);
+   const playerPack=new T.Mesh(new T.BoxGeometry(.42,.48,.22),mat(0x4e739b));playerPack.position.set(0,-.25,-.25);player.add(playerPack);
+   const playerArms=[],playerLegs=[];
+   [-1,1].forEach(side=>{const arm=new T.Mesh(new T.CapsuleGeometry(.09,.48,4,8),mat(0xe7bd91));arm.position.set(side*.34,-.24,0);arm.rotation.z=side*.28;player.add(arm);playerArms.push(arm)});
+   [-1,1].forEach(side=>{const leg=new T.Mesh(new T.CapsuleGeometry(.105,.48,4,8),mat(0x30364c));leg.position.set(side*.14,-.78,.02);player.add(leg);playerLegs.push(leg)});
    const cup=new T.Mesh(new T.CylinderGeometry(.32,.27,.72,24,1,true),mat(0x8d72bd));cup.position.set(-4.5,-.95,-3.6);world.add(cup);
    for(let i=0;i<4;i++)addRod([-4.68+i*.12,-.55,-3.6],[-4.68+i*.12,.0+(i%2)*.15,-3.6],.025,[0xd58a58,0x4e6eaa,0x4c997b,0xd6b64e][i]);
-   let alive=true,raf=0,t=0,pointerDown=null;const raycaster=new T.Raycaster(),pointer=new T.Vector2();
-   const answerAt=e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const found=raycaster.intersectObjects(hitMeshes,false);return found.length?hitMeshes.indexOf(found[0].object):-1};
-   const down=e=>{pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture?.(e.pointerId);e.preventDefault()};
-   const up=e=>{if(!pointerDown)return;const moved=Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y);pointerDown=null;if(moved>18)return;const selected=answerAt(e);if(selected>=0&&!studyQuizLocked)studyQuizAnswer(selected,false);e.preventDefault()};
-   const move=e=>{if(!pointerDown)canvas.style.cursor=answerAt(e)>=0?'pointer':'default'};
+   let alive=true,raf=0,t=0,pointerDown=null,phase='walk',selectedLane=-1,timerStarted=false,laneMove=null;
+   const laneCount=item.options.length,laneCenters=cards.map(card=>card.baseX);
+   const chooseLane=index=>{
+    if(phase!=='choose'||studyQuizLocked||index<0||index>=laneCount)return;
+    selectedLane=index;
+    cards.forEach((card,i)=>{const chosen=i===selectedLane;card.group.scale.setScalar(chosen?1.13:1);card.face.material.color.set(chosen?0xffe29a:0xffffff)});
+    hud.textContent='اختيارك: '+['أ','ب','ج','د'][index]+' — اسحب يمين أو شمال لتغيير الطريق';
+   };
+   const laneFromX=clientX=>{const rect=canvas.getBoundingClientRect(),ratio=Math.max(0,Math.min(.999,(clientX-rect.left)/rect.width));return Math.max(0,Math.min(laneCount-1,Math.round(ratio*(laneCount-1))))};
+   const down=e=>{if(phase!=='choose'||studyQuizLocked)return;pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture?.(e.pointerId);chooseLane(laneFromX(e.clientX));e.preventDefault()};
+   const up=e=>{if(!pointerDown)return;if(phase==='choose'&&!studyQuizLocked)chooseLane(laneFromX(e.clientX));pointerDown=null;e.preventDefault()};
+   const move=e=>{if(pointerDown&&phase==='choose'&&!studyQuizLocked){chooseLane(laneFromX(e.clientX));e.preventDefault()}else if(!pointerDown)canvas.style.cursor=phase==='choose'?'grab':'default'};
    const cancel=()=>{pointerDown=null};
-   canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('pointermove',move,{passive:true});
+   canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('pointermove',move,{passive:false});
    const resize=()=>{if(!alive)return;const width=Math.max(1,scene.clientWidth),height=Math.max(1,scene.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix()};
-   const walkStartedAt=performance.now();
+   const walkStartedAt=performance.now(),walkDuration=2.55,brakeDuration=.9,signStart=3.0,signDuration=1.25;
+   let finalCameraZ=9.2;
+   const easeOut=value=>{const v=Math.max(0,Math.min(1,value));return 1-Math.pow(1-v,3)};
    const loop=()=>{
     if(!alive)return;
     raf=requestAnimationFrame(loop);t+=.012;
     const elapsed=(performance.now()-walkStartedAt)/1000;
-    const approach=Math.max(0,Math.min(1,elapsed/2.35));
-    const ease=1-Math.pow(1-approach,3);
-    camera.position.z=11.8-Math.min(1,elapsed/2.8)*1.15;
-    camera.position.y=3.05+Math.sin(t*5.7)*.042;
-    camera.position.x=Math.sin(t*2.15)*.028;
-    camera.lookAt(Math.sin(t*2.15)*.02,.8,-3.1);
-    questionGroup.position.y=Math.sin(t*1.15)*.025;
-    questionGroup.position.z=-1.8*(1-ease);
+    const walkingEase=easeOut(elapsed/walkDuration),brakingEase=easeOut((elapsed-walkDuration)/brakeDuration);
+    camera.position.z=14.2-4.55*walkingEase-.45*brakingEase;
+    camera.position.y=3.05+Math.sin(t*5.4)*(.045*(elapsed<walkDuration?1:.25));
+    camera.position.x=Math.sin(t*1.75)*.025;
+    camera.lookAt(player.position.x*.18,.72,-3.35);
+    player.position.z=5.2-1.0*walkingEase;
+    if(!laneMove)player.position.x=Math.sin(t*5.4)*.035;
+    playerLegs[0].rotation.x=Math.sin(t*8.5)*(elapsed<walkDuration?.38:.055);
+    playerLegs[1].rotation.x=-Math.sin(t*8.5)*(elapsed<walkDuration?.38:.055);
+    playerArms[0].rotation.z=-.28+Math.sin(t*8.5)*.13;
+    playerArms[1].rotation.z=.28-Math.sin(t*8.5)*.13;
+    const boardProgress=easeOut((elapsed-1.85)/1.45);
+    questionGroup.position.z=-8*(1-boardProgress);
+    questionGroup.position.y=Math.sin(t*1.1)*.018;
     cards.forEach((card,index)=>{
-     const reveal=Math.max(0,Math.min(1,(elapsed-index*.19)/1.25));
-     const signEase=1-Math.pow(1-reveal,3);
-     card.group.position.z=-5.1*(1-signEase);
-     card.group.position.y=Math.sin(t*1.7+index)*.018;
-     card.group.scale.setScalar(.72+.28*signEase);
+     const reveal=easeOut((elapsed-signStart-index*.12)/signDuration);
+     card.group.position.z=-9.5*(1-reveal);
+     card.group.position.y=Math.sin(t*1.4+index)*.016;
+     if(!laneMove)card.group.scale.setScalar(selectedLane===index&&phase==='choose'?1.13:.72+.28*reveal);
     });
+    if(!timerStarted&&elapsed>=signStart+signDuration+.08){
+     timerStarted=true;phase='choose';
+     hud.textContent='اسحب يمين أو شمال لاختيار يفطة الإجابة';
+     const progress=document.getElementById('studyQuizProgressText');if(progress)progress.textContent='اختار طريق الإجابة بالسحب';
+     studyQuizStartTimer();
+    }
+    if(laneMove){
+     const moveProgress=easeOut((performance.now()-laneMove.started)/laneMove.duration);
+     player.position.x=laneMove.fromX+(laneMove.toX-laneMove.fromX)*moveProgress;
+     player.position.z=laneMove.fromZ+(laneMove.toZ-laneMove.fromZ)*moveProgress;
+     camera.position.x=player.position.x*.22;camera.position.z=finalCameraZ-(moveProgress*.7);
+     if(moveProgress>=1)laneMove=null;
+    }
     renderer.render(world,camera);
    };
    const showAnswer=(selected,correct,explanation)=>{cards.forEach((card,index)=>{const isCorrect=index===correct,isSelected=index===selected;card.face.material.color.set(isCorrect?0xb8f0c9:isSelected?0xffc2c2:0xffffff);card.group.scale.setScalar(isCorrect?1.06:isSelected?.96:1)});hud.textContent=selected===correct?'إجابة صحيحة! '+(explanation||'أحسنت، أكمل!'):'الإجابة الصحيحة هي اللوحة المضيئة'+(explanation?' • '+explanation:'')};
    setTimeout(resize,0);window.addEventListener('resize',resize);loading.hidden=true;hud.textContent='المس لوحة الإجابة الصحيحة';loop();
-   studyQuiz3d={showAnswer,dispose(){alive=false;cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('pointermove',move);window.removeEventListener('resize',resize);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();world.clear();canvas.style.cursor='default'}};
+   studyQuiz3d={getSelection(){return selectedLane},runLane(index){if(index<0||index>=laneCount)return;phase='walking-lane';laneMove={fromX:player.position.x,toX:laneCenters[index],fromZ:player.position.z,toZ:-2.6,started:performance.now(),duration:1250};hud.textContent='الشخصية دخلت الممر '+['الأول','الثاني','الثالث','الرابع'][index]},showAnswer,dispose(){alive=false;cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('pointermove',move);window.removeEventListener('resize',resize);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();world.clear();canvas.style.cursor='default'}};
   }catch(error){loading.hidden=false;loading.textContent='تعذر تشغيل مشهد 3D: '+(error?.message||'خطأ غير معروف');hud.textContent='استخدم الاختيارات الظاهرة أسفل المشهد';play?.classList.remove('has-3d-question')}
  };
  studyQuizUpdateOrientationHint();loading.hidden=false;loading.textContent='تحميل محرك 3D…';studyQuizEnsureThree().then(()=>{if(!play?.hidden)init()}).catch(error=>{loading.hidden=false;loading.textContent=error?.message||'تعذر تحميل محرك 3D';hud.textContent='تأكد من الاتصال بالإنترنت ثم أعد تشغيل اللعبة';play?.classList.remove('has-3d-question')});
-}function studyQuizStartTimer(){studyQuizStopTimer();studyQuizDeadline=Date.now()+5000;const fill=document.getElementById('studyQuizTimerFill'),value=document.getElementById('studyQuizTimerValue');const tick=()=>{const remaining=Math.max(0,studyQuizDeadline-Date.now()),seconds=Math.ceil(remaining/1000);value.textContent=String(seconds);fill.style.width=(remaining/5000*100)+'%';if(remaining<=0){studyQuizStopTimer();studyQuizAnswer(-1,true)}};tick();studyQuizTimer=setInterval(tick,80)}
-function studyQuizAnswer(selected,timeout){if(studyQuizLocked)return;studyQuizLocked=true;studyQuizStopTimer();const q=studyQuizQuestions[studyQuizIndex],buttons=[...document.querySelectorAll('.study-quiz-option')],correct=selected===q.correctIndex;buttons.forEach((button,index)=>{button.disabled=true;if(index===q.correctIndex)button.classList.add('correct');if(index===selected&&!correct)button.classList.add('wrong')});studyQuiz3d?.showAnswer?.(selected,q.correctIndex,q.explanation);const feedback=document.getElementById('studyQuizFeedback');if(correct){studyQuizScore++;feedback.textContent='إجابة صحيحة! ممتاز، الشخصية بتكمل الطريق.'+(q.explanation?' '+q.explanation:'');document.getElementById('studyQuizWalker').style.left=((studyQuizIndex+1)/studyQuizQuestions.length*88)+'%';document.getElementById('studyQuizProgressCount').textContent=studyQuizScore+' / '+studyQuizQuestions.length+' صحيح';setTimeout(()=>{if(studyQuizOverlay.hidden)return;studyQuizIndex++;studyQuizRenderQuestion()},1050)}else{feedback.textContent=(timeout?'انتهى الوقت! ':'الإجابة مش صحيحة. ')+(q.explanation||'الإجابة الصحيحة: '+q.options[q.correctIndex])+ ' — لازم كل إجابة تكون صحيحة عشان تكمل.';document.getElementById('studyQuizWalker').style.left=((q.correctIndex+.5)/4*100)+'%';setTimeout(()=>{if(studyQuizOverlay.hidden)return;studyQuizShowResult('المغامرة وقفت هنا','أجبت عن '+studyQuizScore+' من '+studyQuizQuestions.length+' بشكل صحيح. اضغط إعادة المحاولة وجرّب تاني.',false)},1550)}}
+}function studyQuizStartTimer(){studyQuizStopTimer();studyQuizDeadline=Date.now()+5000;const fill=document.getElementById('studyQuizTimerFill'),value=document.getElementById('studyQuizTimerValue');const tick=()=>{const remaining=Math.max(0,studyQuizDeadline-Date.now()),seconds=Math.ceil(remaining/1000);if(value)value.textContent=String(seconds);if(fill)fill.style.width=(remaining/5000*100)+'%';if(remaining<=0){studyQuizStopTimer();studyQuizAnswer(studyQuiz3d?.getSelection?.()??-1,true)}};tick();studyQuizTimer=setInterval(tick,80)}
+function studyQuizAnswer(selected,timeout){
+ if(studyQuizLocked)return;
+ if(selected<0)selected=studyQuiz3d?.getSelection?.()??-1;
+ studyQuizLocked=true;studyQuizStopTimer();
+ const q=studyQuizQuestions[studyQuizIndex],buttons=[...document.querySelectorAll('.study-quiz-option')];
+ buttons.forEach(button=>button.disabled=true);
+ const feedback=document.getElementById('studyQuizFeedback');
+ if(selected>=0)studyQuiz3d?.runLane?.(selected);
+ const resolveAnswer=()=>{
+  if(studyQuizOverlay.hidden)return;
+  const correct=selected===q.correctIndex;
+  buttons.forEach((button,index)=>{if(index===q.correctIndex)button.classList.add('correct');if(index===selected&&!correct)button.classList.add('wrong')});
+  studyQuiz3d?.showAnswer?.(selected,q.correctIndex,q.explanation);
+  if(correct){
+   studyQuizScore++;feedback.textContent='إجابة صحيحة! دخلت الممر الصح. '+(q.explanation||'أحسنت!');
+   document.getElementById('studyQuizWalker').style.left=((studyQuizIndex+1)/studyQuizQuestions.length*88)+'%';
+   document.getElementById('studyQuizProgressCount').textContent=studyQuizScore+' / '+studyQuizQuestions.length+' صحيح';
+   setTimeout(()=>{if(studyQuizOverlay.hidden)return;studyQuizIndex++;studyQuizRenderQuestion()},1050);
+  }else{
+   feedback.textContent=(timeout?'انتهى الوقت! ':'الطريق ده مش صحيح. ')+(selected>=0?(q.explanation||'الإجابة الصحيحة: '+q.options[q.correctIndex]):'ما اخترتش طريقًا قبل انتهاء الوقت.')+' — حاول مرة تانية.';
+   setTimeout(()=>{if(studyQuizOverlay.hidden)return;studyQuizShowResult('المغامرة وقفت هنا','أجبت عن '+studyQuizScore+' من '+studyQuizQuestions.length+' بشكل صحيح. اضغط إعادة المحاولة وجرّب تاني.',false)},1550);
+  }
+ };
+ setTimeout(resolveAnswer,selected>=0?1320:250);
+}
 async function studyQuizReadFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();if(ext==='pdf')return await clashExtractPdfText(file);if(['docx','pptx','xlsx','xls','rtf'].includes(ext))return await clashExtractOfficeText(file,ext);if(['txt','md','csv'].includes(ext))return (await file.text()).slice(0,45000);throw new Error('صيغة الملف دي مش مدعومة للعبة.')}
 async function studyQuizStart(){studyQuizQuestions=[];studyQuizStopTimer();studyQuizLocked=false;const topic=studyQuizTopic.value.trim(),file=studyQuizFile.files?.[0];let source=studyQuizPendingSource,sourceName=studyQuizPendingName;if(file){studyQuizStartButton.disabled=true;studyQuizStartButton.textContent='بقرأ الملف...';try{source=await studyQuizReadFile(file);sourceName=file.name}catch(error){alert('تعذر قراءة الملف: '+String(error.message||error));studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';return}}const historyContext=studyHistory.slice(-12).map(item=>(item.role==='assistant'?'شرح CLASH: ':'سؤال الطالب: ')+String(item.content||'').slice(0,1800)).join('\n\n').slice(-3500);if(!topic&&!source&&!historyContext){alert('اكتب موضوع اللعبة أو ابدأ محادثة دراسية فيها الدرس، ومش لازم ترفع ملف.');return}studyQuizStartButton.disabled=true;studyQuizStartButton.textContent='بجهز الأسئلة...';studyQuizSetStatus('جاري تجهيز أسئلة اللعبة داخل CLASH…');try{const prompt='أنشئ مسابقة أسئلة تفاعلية. افهم الموضوع الذي كتبه الطالب حتى لو كانت الكلمات قصيرة أو بترتيب عامي.\\nالموضوع المطلوب حرفيًا: '+(topic||'استخرج الموضوع من الملف أو محادثة الدراسة')+'\\nنوع المصدر: '+(source?'ملف مرفق':'موضوع كتبه الطالب أو درس من المحادثة')+'\\nاسم الملف: '+(sourceName||'لا يوجد ملف')+'\\nالمحتوى المرجعي:\\n'+(source?'[بداية المحتوى]\\n'+source.slice(0,9000)+'\\n[نهاية المحتوى]':'لا يوجد ملف مرفق. استخدم الموضوع الذي كتبه الطالب أو آخر درس واضح في سياق المحادثة، ولا تدّعِ قراءة ملف.')+'\\nسياق الدراسة عند الحاجة فقط:\\n'+historyContext+'\\n\\nافهم الأمثلة التالية: "رياضة أسئلة" يعني أسئلة عن الرياضة، و"أسئلة عربي" يعني اللغة العربية، و"كرة قدم أسئلة" يعني كرة القدم، و"علوم كويز" يعني العلوم. كلمة أسئلة تحدد شكل النشاط ولا تلغي الموضوع. ادعم أي موضوع آمن وليس المواد المدرسية فقط.\\nأنشئ 8 أسئلة مناسبة للموضوع باللغة العربية. لكل سؤال 4 اختيارات بالضبط وإجابة صحيحة واحدة مؤكدة. أضف correctIndex رقمًا من 0 إلى 3 وشرحًا قصيرًا. لا تخلط مناهج الأزهر والتعليم العام. لا تخترع تفاصيل من ملف غير موجود. أرسل كائن JSON فقط بالمفتاح questions، وكل عنصر يحتوي question وoptions وcorrectIndex وexplanation.';let response,data,lastQuizError='';for(let attempt=0;attempt<3;attempt++){try{response=await fetch(WORKER_URL.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:prompt}],studyMode:true,quizMode:true})});data=await response.json().catch(()=>({}));if(response.ok){try{studyQuizQuestions=studyQuizExtractJson(data.reply);break}catch(parseError){lastQuizError=String(parseError.message||parseError);data={error:lastQuizError}}}else lastQuizError=String(data.error||'الخدمة مشغولة مؤقتًا.')}catch(fetchError){lastQuizError=String(fetchError.message||'مشكلة اتصال')}if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));}if(!studyQuizQuestions?.length)throw new Error('تعذر تجهيز الأسئلة بعد 3 محاولات. '+lastQuizError);studyQuizIndex=0;studyQuizScore=0;studyQuizSetup.hidden=true;studyQuizResult.hidden=true;studyQuizPlay.hidden=false;studyQuizOverlay.classList.add('quiz-playing-fullscreen');studyQuizUpdateOrientationHint();studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';studyQuizSetStatus('تم تجهيز الأسئلة!','success');studyQuizRenderQuestion()}catch(error){studyQuizSetup.hidden=false;studyQuizPlay.hidden=true;studyQuizResult.hidden=true;studyQuizSetStatus('تعذر إنشاء أسئلة من الموضوع الآن. شغّلت لك لعبة معلومات عامة احتياطية داخل CLASH، وتقدر تعيد المحاولة بعدين.','error');studyQuizQuestions=studyQuizOfflineFallback();studyQuizIndex=0;studyQuizScore=0;studyQuizSetup.hidden=true;studyQuizPlay.hidden=false;studyQuizOverlay.classList.add('quiz-playing-fullscreen');studyQuizUpdateOrientationHint();studyQuizStartButton.disabled=false;studyQuizStartButton.innerHTML='ابدأ اللعبة <span>←</span>';studyQuizRenderQuestion()}}
 const studyQuizOpenButton=document.getElementById('studyGameOpenButton'),studyQuizStartButton=document.getElementById('studyQuizStart'),studyQuizCloseButton=document.getElementById('studyQuizClose');
