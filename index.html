@@ -4329,8 +4329,15 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
    reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
   }
-  const quizIntent=/(اختبرني|اختبار|امتحان|كويز|quiz|اسئلة|أسئلة)/i.test(text)&&!/(تم الحل|صحح إجاباتي|اجاباتي)/i.test(text);
-  const apiMessages=history.map((m,index)=>index===history.length-1&&quizIntent?{...m,content:String(m.content||'')+'\\n\\n[تعليمات للتطبيق: أنشئ اختبارًا جديدًا من 5 أسئلة مناسبة لموضوع المستخدم وسياق المحادثة، باللغة العربية، كل سؤال 4 اختيارات وإجابة واحدة صحيحة. أخرج JSON فقط بالشكل {"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. لا تعرض الحلول في نص المحادثة. اجعل الأسئلة واضحة ومتنوعة.]'}:m);
+  const quizCorrectionIntent=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(text);
+  const quizIntent=/(اختبرني|اختبار|امتحان|كويز|quiz|اسئلة|أسئلة)/i.test(text)&&!quizCorrectionIntent&&!/(اجاباتي)/i.test(text);
+  const apiMessages=history.map((m,index)=>{
+   if(index!==history.length-1)return m;
+   let content=String(m.content||'');
+   if(quizIntent)content+='\\n\\n[تعليمات للتطبيق: أنشئ اختبارًا جديدًا من 5 أسئلة مناسبة لموضوع المستخدم وسياق المحادثة، باللغة العربية، كل سؤال 4 اختيارات وإجابة واحدة صحيحة. أخرج JSON فقط بالشكل {"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. لا تعرض الحلول في نص المحادثة. اجعل الأسئلة واضحة ومتنوعة.]';
+   if(quizCorrectionIntent&&clashActiveQuizForGrading.length)content+='\\n\\n[مرجع الاختبار السري للتصحيح: استخدم هذه الأسئلة والاختيارات والإجابات الصحيحة لتصحيح إجابات المستخدم. لا تعرض نص JSON، بل اكتب الدرجة ثم صحح كل سؤال واشرح باختصار. ]\\n'+JSON.stringify(clashActiveQuizForGrading);
+   return {...m,content};
+  });
   const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:apiMessages,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
@@ -4342,6 +4349,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    const qs=Array.isArray(quizData?.questions)?quizData.questions:[];
    if(qs.length>=3&&qs.every(q=>q.question&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(Number(q.correctIndex))&&Number(q.correctIndex)>=0&&Number(q.correctIndex)<q.options.length)){
     inlineQuizQuestions=qs.slice(0,10).map(q=>({question:String(q.question),options:q.options.map(String).slice(0,4),correctIndex:Number(q.correctIndex),explanation:String(q.explanation||'')}));
+    clashActiveQuizForGrading=inlineQuizQuestions;
     displayReply='جهزت لك اختبار من '+inlineQuizQuestions.length+' أسئلة. اختار إجابة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
     historyReply=displayReply;
    }else{
@@ -4390,7 +4398,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    const retry=document.createElement('button');retry.type='button';retry.className='study-quiz-primary';retry.textContent='🔁 أعد الاختبار بأسئلة جديدة';retry.style.cssText='margin:12px 0;padding:12px 18px;border-radius:15px;font-weight:800';
    retry.addEventListener('click',()=>{writing.value='اعمل اختبار جديد بأسئلة مختلفة عن '+(studyQuizLastTopic||'نفس الدرس')+'، وابدأ الاختبار من جديد.';update();send()});reply.parentElement.append(retry);
   }
-  pushHistory({role:'assistant',content:historyReply});
+  pushHistory({role:'assistant',content:historyReply});if(quizCorrectionIntent)clashActiveQuizForGrading=[];
   if(!textEditorMode&&!artifacts.some(item=>item.type==='audio')&&String(displayReply||'').trim()){if(voiceMode)voiceShouldSpeak=true;speakClashReply(displayReply)}
  }catch(error){const failureMessage=error&&error.name==='AbortError'?'تم إيقاف الرد.':'تعذر الرد: '+String(error?.message||error);reply.textContent=failureMessage;reply.style.color=error&&error.name==='AbortError'?'':'#d99';pushHistory({role:'assistant',content:failureMessage});}
  finally{activeRequestController=null;busy=false;update();if(!voiceMode)writing.focus();conversation.scrollTop=conversation.scrollHeight;}
@@ -4495,6 +4503,7 @@ function studySave(){if(!studyHistory.length)return;if(!studyCurrent)studyCurren
 function studyRenameConversation(id){if(studyBusy)return;const item=studyChats.find(x=>x.id===id);if(!item)return;const value=window.prompt('اكتب الاسم الجديد للمحادثة الدراسية:',item.title||'مذاكرة جديدة');if(value===null)return;const title=String(value).trim().slice(0,60);if(!title){window.alert('اكتب اسمًا صالحًا للمحادثة.');return}item.title=title;item.updatedAt=Date.now();try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats))}catch(e){}studyRenderList()}
 function studyDeleteConversation(id){if(studyBusy)return;const item=studyChats.find(x=>x.id===id);if(!item)return;if(!window.confirm('هل أنت متأكد من حذف المحادثة الدراسية «'+(item.title||'مذاكرة جديدة')+'»؟'))return;studyChats=studyChats.filter(x=>x.id!==id);if(studyCurrent===id){const next=studyChats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];studyCurrent=next?.id||null;studyHistory=next?.history?.slice()||[];try{if(studyCurrent)localStorage.setItem(STUDY_CURRENT,studyCurrent);else localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyRenderMessages()}try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats))}catch(e){}studyRenderList()}
 function studyRenderList(){studyList.replaceChildren();if(!studyChats.length){const t=document.createElement('small');t.className='study-list-empty';t.textContent='ابدأ أول سؤال، وسجل المذاكرة هيظهر هنا.';studyList.append(t);return}studyChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(item=>{const row=document.createElement('div');row.className='study-list-row';const open=document.createElement('button');open.type='button';open.className='study-list-item'+(item.id===studyCurrent?' active':'');open.textContent=item.title||'مذاكرة جديدة';open.title=open.textContent;open.addEventListener('click',()=>{if(studyBusy)return;studySave();const found=studyChats.find(x=>x.id===item.id);if(!found)return;studyCurrent=found.id;studyHistory=found.history.slice();studyRenderMessages();studyRenderList()});const rename=document.createElement('button');rename.type='button';rename.className='study-list-action';rename.textContent='✎';rename.title='تعديل الاسم';rename.setAttribute('aria-label','تعديل اسم '+(item.title||'المحادثة'));rename.addEventListener('click',()=>studyRenameConversation(item.id));const del=document.createElement('button');del.type='button';del.className='study-list-action delete';del.textContent='×';del.title='حذف المحادثة';del.setAttribute('aria-label','حذف '+(item.title||'المحادثة'));del.addEventListener('click',()=>studyDeleteConversation(item.id));row.append(open,rename,del);studyList.append(row)})}
+let clashActiveQuizForGrading=[];
 function clashCreateInlineQuiz(questions,onSubmit,title='اختبار تفاعلي'){
  const box=document.createElement('section');box.className='clash-inline-quiz';box.dir='rtl';
  const heading=document.createElement('header');heading.className='clash-inline-quiz-head';
@@ -4569,6 +4578,7 @@ async function studyAsk(){
    const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,quizMode:true})});
    const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر إنشاء الاختبار.');
    const questions=studyQuizExtractJson(data.reply);
+   clashActiveQuizForGrading=questions;
    quizBubble.textContent='جهزت لك اختبارًا من '+questions.length+' أسئلة. اختار إجابة واحدة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
    const widget=clashCreateInlineQuiz(questions,details=>{
     studyInput.value='تم الحل. صحح إجاباتي، واكتب كل سؤال وإجابتي والإجابة الصحيحة والشرح باختصار.\n'+details;
@@ -4628,7 +4638,8 @@ async function studyAsk(){
   }else{
    b.textContent='بصحح إجاباتك وبجهز لك النتيجة والشرح...';
   }
-  const modelMessages=studyHistory.slice(-24).map((item,index,all)=>index===all.length-1?{...item,content:q+(attachmentContext?'\n\nاقرأ محتوى المرفقات التالية واستخدمه في الشرح:\n'+attachmentContext:'')}:item);
+  const gradingQuizContext=isQuizCorrection&&clashActiveQuizForGrading.length?'\\n\\n[مرجع الاختبار السري للتصحيح: هذه الأسئلة والاختيارات والإجابات الصحيحة. صحح إجابات المستخدم بناءً عليها، واكتب الدرجة ثم التصحيح والشرح المختصر. ]\\n'+JSON.stringify(clashActiveQuizForGrading):'';
+  const modelMessages=studyHistory.slice(-24).map((item,index,all)=>index===all.length-1?{...item,content:q+(attachmentContext?'\\n\\nاقرأ محتوى المرفقات التالية واستخدمه في الشرح:\\n'+attachmentContext:'')+gradingQuizContext}:item);
   const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,searchContext})});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر الاتصال بمساعد الدراسة.');
   const reply=String(data.reply||'لم يصل رد واضح.');b.replaceChildren();renderFormattedText(b,reply+(searchNote?'\n\n'+searchNote:''));
@@ -4636,7 +4647,7 @@ async function studyAsk(){
    const sourceBox=document.createElement('div');sourceBox.className='study-source-list';const title=document.createElement('strong');title.textContent='مصادر البحث'+(searchSources.some(item=>item.engine==='Google')?' · Google':'');sourceBox.append(title);
    searchSources.forEach(item=>{const a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title+' · '+item.domain+(item.engine==='Google'?' · Google':'');sourceBox.append(a)});b.append(sourceBox);
   }
-  studyHistory.push({role:'assistant',content:reply+(searchNote?'\n\n'+searchNote:'')});studySave();
+  studyHistory.push({role:'assistant',content:reply+(searchNote?'\n\n'+searchNote:'')});studySave();if(isQuizCorrection)clashActiveQuizForGrading=[];
   if(voiceMode){voiceShouldSpeak=true;speakClashReply(reply)}
  }catch(e){const error='تعذر الرد: '+String(e.message||e).slice(0,250);b.textContent=error;studyHistory.push({role:'assistant',content:error});studySave()}
  finally{studyBusy=false;studySendButton.disabled=false;update();studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight}
