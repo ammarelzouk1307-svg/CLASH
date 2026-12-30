@@ -4569,7 +4569,42 @@ function clashCreateInlineQuiz(questions,onSubmit,title='اختبار تفاعل
  });
  box.append(heading,note,list,submit,status);return box;
 }
-function studyMessage(role,text){studyMessages.hidden=false;const box=document.createElement('article');box.className='study-msg '+role;const label=document.createElement('small');label.textContent=role==='assistant'?'مساعدك التعليمي':'أنت';const bubble=document.createElement('div');bubble.className='study-bubble';bubble.dir='auto';if(role==='assistant')renderFormattedText(bubble,text);else bubble.textContent=text;box.append(label,bubble);studyMessages.append(box);return bubble}
+function studyRenderAssistantContent(container,value){
+ const raw=String(value||''),openTag='[[CLASH_STUDY_MAP]]',closeTag='[[/CLASH_STUDY_MAP]]';let cursor=0,found=false;
+ const renderText=(target,part)=>{if(!String(part||'').trim())return;const region=document.createElement('div');region.className='study-map-explanation';target.append(region);renderFormattedText(region,part)};
+ while(true){
+  const start=raw.indexOf(openTag,cursor);if(start<0)break;
+  const end=raw.indexOf(closeTag,start+openTag.length);if(end<0)break;
+  let mapData=null;try{mapData=JSON.parse(raw.slice(start+openTag.length,end).trim())}catch(_){}
+  if(!mapData||!Array.isArray(mapData.points)||mapData.points.length<2||mapData.points.length>8){cursor=end+closeTag.length;continue}
+  if(!found){renderText(container,raw.slice(0,start));found=true}else renderText(container,raw.slice(cursor,start));
+  const points=mapData.points.map(point=>({label:String(point?.label||point?.name||'موقع').slice(0,70),x:Math.max(0,Math.min(100,Number(point?.x)||0)),y:Math.max(0,Math.min(100,Number(point?.y)||0))}));
+  const card=document.createElement('section');card.className='study-map-card';card.dir='rtl';
+  const heading=document.createElement('div');heading.className='study-map-heading';const headingText=document.createElement('div');headingText.className='study-map-heading-copy';
+  const title=document.createElement('strong');title.textContent=String(mapData.title||'خريطة توضيحية').slice(0,120);
+  const regionName=document.createElement('small');regionName.textContent=String(mapData.region||mapData.subtitle||'المواقع والاتجاه العام').slice(0,150);
+  headingText.append(title,regionName);heading.append(headingText);card.append(heading);
+  const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 720 360');svg.setAttribute('role','img');svg.setAttribute('aria-label',String(mapData.title||'خريطة توضيحية'));
+  const defs=document.createElementNS(svgNS,'defs'),marker=document.createElementNS(svgNS,'marker'),arrowId='study-map-arrow-'+(++studyMapSequence);
+  marker.setAttribute('id',arrowId);marker.setAttribute('markerWidth','9');marker.setAttribute('markerHeight','9');marker.setAttribute('refX','7');marker.setAttribute('refY','4');marker.setAttribute('orient','auto');
+  const arrowHead=document.createElementNS(svgNS,'path');arrowHead.setAttribute('d','M0 0 L8 4 L0 8 Z');arrowHead.setAttribute('fill','#66d5c1');marker.append(arrowHead);defs.append(marker);svg.append(defs);
+  for(let x=90;x<720;x+=90){const line=document.createElementNS(svgNS,'path');line.setAttribute('d','M'+x+' 20 V340');line.setAttribute('class','study-map-gridline');svg.append(line)}
+  for(let y=80;y<360;y+=80){const line=document.createElementNS(svgNS,'path');line.setAttribute('d','M20 '+y+' H700');line.setAttribute('class','study-map-gridline');svg.append(line)}
+  const locations=points.map(point=>({...point,px:54+point.x*6.12,py:36+point.y*2.86}));
+  const route=Array.isArray(mapData.route)?mapData.route.map(Number).filter(index=>Number.isInteger(index)&&index>=0&&index<locations.length).slice(0,8):[];
+  if(route.length>1){const path=document.createElementNS(svgNS,'polyline');path.setAttribute('points',route.map(index=>locations[index].px+','+locations[index].py).join(' '));path.setAttribute('class','study-map-route');path.setAttribute('marker-end','url(#'+arrowId+')');svg.append(path)}
+  locations.forEach((point,index)=>{
+   const group=document.createElementNS(svgNS,'g'),circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',point.px);circle.setAttribute('cy',point.py);circle.setAttribute('r',index===0||index===locations.length-1?'10':'7');circle.setAttribute('class','study-map-point '+(index===0?'start':index===locations.length-1?'end':''));
+   const label=document.createElementNS(svgNS,'text');label.setAttribute('x',point.px);label.setAttribute('y',Math.min(348,point.py+25));label.setAttribute('class','study-map-place');label.setAttribute('text-anchor','middle');label.setAttribute('direction','rtl');label.setAttribute('unicode-bidi','plaintext');label.textContent=point.label;group.append(circle,label);svg.append(group);
+  });
+  card.append(svg);const legend=document.createElement('div');legend.className='study-map-legend';
+  locations.forEach((point,index)=>{const chip=document.createElement('span');chip.textContent=(index+1)+'. '+point.label;legend.append(chip)});card.append(legend);
+  const caption=document.createElement('p');caption.className='study-map-caption';caption.textContent=String(mapData.caption||'الخريطة تعليمية توضيحية للمواقع والاتجاه العام، وليست مقياسًا جغرافيًا دقيقًا.');card.append(caption);container.append(card);cursor=end+closeTag.length;
+ }
+ if(found)renderText(container,raw.slice(cursor));else renderFormattedText(container,raw);
+}
+let studyMapSequence=0;
+function studyMessage(role,text){studyMessages.hidden=false;const box=document.createElement('article');box.className='study-msg '+role;const label=document.createElement('small');label.textContent=role==='assistant'?'مساعدك التعليمي':'أنت';const bubble=document.createElement('div');bubble.className='study-bubble';bubble.dir='auto';if(role==='assistant')studyRenderAssistantContent(bubble,text);else bubble.textContent=text;box.append(label,bubble);studyMessages.append(box);requestAnimationFrame(refreshScrollBottomButton);return bubble}
 function studyRenderMessages(){studyMessages.replaceChildren();const hasMessages=studyHistory.length>0;studyWelcome.hidden=hasMessages;studyMessages.hidden=!hasMessages;studyHistory.forEach(x=>studyMessage(x.role==='assistant'?'assistant':'user',String(x.content||'')));studyMessages.scrollTop=studyMessages.scrollHeight;requestAnimationFrame(refreshScrollBottomButton)}
 function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();closeChatDrawer();app.classList.remove('media-library-open');app.classList.add('study-mode-hidden');studySpace.hidden=false;studySpaceActive=true;studyComposerSlot.append(composerWrap);app.classList.remove('writing');studySpace.classList.remove('study-drawer-open');studyDrawerBackdrop.classList.remove('open');studySide.setAttribute('aria-hidden','true');studyMenuButton.setAttribute('aria-expanded','false');studySpace.classList.add('open');studyRenderMessages();studyRenderList();update();requestAnimationFrame(refreshScrollBottomButton);studyInput.focus()}
 function closeStudySpace(){studySave();studySpace.classList.remove('open','study-drawer-open');studyMenuButton.setAttribute('aria-expanded','false');studySide.setAttribute('aria-hidden','true');studyInput.blur();setTimeout(()=>{if(!studySpace.classList.contains('open')){studySpace.hidden=true;studySpaceActive=false;composerHome.parentNode.insertBefore(composerWrap,composerHome.nextSibling);app.classList.remove('study-mode-hidden');update()}},230)}
@@ -4683,7 +4718,7 @@ async function studyAsk(){
   const modelMessages=studyHistory.slice(-24).map((item,index,all)=>index===all.length-1?{...item,content:q+(attachmentContext?'\\n\\nاقرأ محتوى المرفقات التالية واستخدمه في الشرح:\\n'+attachmentContext:'')+gradingQuizContext}:item);
   const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,searchContext})});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر الاتصال بمساعد الدراسة.');
-  const reply=String(data.reply||'لم يصل رد واضح.');b.replaceChildren();renderFormattedText(b,reply+(searchNote?'\n\n'+searchNote:''));
+  const reply=String(data.reply||'لم يصل رد واضح.');b.replaceChildren();studyRenderAssistantContent(b,reply+(searchNote?'\n\n'+searchNote:''));
   if(searchSources.length){
    const sourceBox=document.createElement('div');sourceBox.className='study-source-list';const title=document.createElement('strong');title.textContent='مصادر البحث'+(searchSources.some(item=>item.engine==='Google')?' · Google':'');sourceBox.append(title);
    searchSources.forEach(item=>{const a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title+' · '+item.domain+(item.engine==='Google'?' · Google':'');sourceBox.append(a)});b.append(sourceBox);
@@ -5293,4 +5328,9 @@ body.clash-study-locked{overscroll-behavior:none!important}
 .study-quiz-play.has-3d-question .study-quiz-timer-label{font-size:13px!important}
 .study-quiz-play.has-3d-question .study-quiz-3d{min-height:390px!important;height:clamp(390px,68vh,620px)!important}
 @media(max-width:600px){.study-quiz-play.has-3d-question .study-quiz-3d{min-height:350px!important;height:clamp(350px,60vh,520px)!important}}
-</style>
+.study-map-card{margin:14px 0;padding:13px;border:1px solid #6a9e9a55;border-radius:16px;background:linear-gradient(155deg,#162a2c,#101820 70%,#111827);overflow:hidden;box-shadow:0 10px 28px #0003}
+.study-map-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.study-map-heading-copy{display:flex;flex-direction:column;gap:3px}.study-map-heading strong{font-size:14px;color:#baf3e6}.study-map-heading small{font-size:10px;color:#aab9c6}
+.study-map-card svg{display:block;width:100%;height:auto;max-height:390px;border:1px solid #ffffff12;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#243b4655,transparent 65%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 30px),#0b141c}
+.study-map-gridline{fill:none;stroke:#d3e6e91a;stroke-width:1;stroke-dasharray:3 6}.study-map-route{fill:none;stroke:#66d5c1;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 7;filter:drop-shadow(0 0 5px #55ddc666)}
+.study-map-point{fill:#f3d77b;stroke:#10222a;stroke-width:3}.study-map-point.start{fill:#6fe0b0}.study-map-point.end{fill:#f08d80}.study-map-place{fill:#f5f4eb;font-size:14px;font-weight:700;paint-order:stroke;stroke:#101820;stroke-width:4px;stroke-linejoin:round}
+.study-map-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.study-map-legend span{padding:5px 8px;border:1px solid #d9e9e21e;border-radius:20px;background:#ffffff08;color:#dbe8e5;font-size:10px}.study-map-caption{margin:9px 2px 0!important;color:#91a4ad;font-size:10px;line-height:1.7}.study-map-explanation{margin-bottom:6px}</style>
