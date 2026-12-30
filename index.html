@@ -4688,9 +4688,9 @@ let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function
       const model=gltf.scene;
       model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
       const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3());
-      model.scale.setScalar(1.62/Math.max(.01,size.y));
+      model.scale.setScalar(1.95/Math.max(.01,size.y));
       const fittedBounds=new T.Box3().setFromObject(model);
-      model.position.y-=fittedBounds.min.y;
+      model.position.y-=fittedBounds.min.y+1.09;
       model.rotation.y=Math.PI;
       player.children.slice().forEach(child=>{player.remove(child);child.traverse?.(node=>{node.geometry?.dispose?.();if(node.material){const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(material=>material.dispose?.())}})});
       player.add(model);
