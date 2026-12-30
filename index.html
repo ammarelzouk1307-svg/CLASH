@@ -2859,7 +2859,7 @@ function clashWantsCurriculumSearch(value){
 }
 function clashWantsWebSearch(value){
  const text=String(value||'');
- return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|بحث عن|جوجل|google|معلومات حديثة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score)/i.test(text);
+ return /(ابحث|ابحثلي|ابحث لي|اعمل بحث|اعمللي بحث|دورلي|دور لي|دور على|شوف على النت|هات مصادر|على النت|على الويب|في الويب|على الانترنت|على الإنترنت|في الانترنت|في الإنترنت|بحث ويب|بحث على النت|بحث عن|جوجل|google|معلومات حديثة|معلومة عن|معلومات عن|اديني معلومة|هات معلومة|عايز معلومة|عاوز معلومة|عايزة معلومة|اخر اخبار|آخر أخبار|احدث اخبار|أحدث أخبار|اخر تحديث|آخر تحديث|الحالي|الحالية|حاليا|حالياً|دلوقتي|النهارده|اليوم|السعر الحالي|سعر الذهب|سعر الدولار|سعر الصرف|حالة الطقس|الطقس اليوم|نتيجة المباراة|نتائج المباريات|مواعيد المباريات|مين الرئيس|من هو الرئيس|رئيس الوزراء الحالي|latest|current|today|right now|search (the )?web|search online|look up|latest news|current price|recent updates|sources for|weather|exchange rate|gold price|current president|prime minister|CEO|match result|sports score|tell me about)/i.test(text);
 }
 function extractClashArtifacts(value){
  const list=[],pattern=/\[\[CLASH_FILE\s+type="([a-z0-9_-]+)"\s+name="([^"]+)"\]\]([\s\S]*?)\[\[\/CLASH_FILE\]\]/gi;
@@ -4320,14 +4320,24 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
   activeRequestController=new AbortController();
   let searchSources=[],searchContext='';
+  let searchNote='';
   if(wantsWebSearch){
-   const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text,curriculumMode:curriculumSearch}),signal:activeRequestController.signal});
-   const searchData=await searchResponse.json().catch(()=>({}));
-   if(!searchResponse.ok)throw new Error(searchData.error||'تعذر إكمال البحث على الإنترنت.');
-   searchSources=Array.isArray(searchData.results)?searchData.results:[];
-   if(!searchSources.length)throw new Error('لم أجد نتائج لهذا البحث. جرّب صياغة مختلفة.');
-   searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\n'+item.url+'\n'+(item.snippet||'')).join('\n\n').slice(0,6500);
-   reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
+   try{
+    const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:text,curriculumMode:curriculumSearch}),signal:activeRequestController.signal});
+    const searchData=await searchResponse.json().catch(()=>({}));
+    if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
+     searchSources=searchData.results.slice(0,8);
+     searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\n'+item.url+'\\n'+(item.snippet||'')).join('\\n\\n').slice(0,6500);
+     reply.textContent='وجدت مصادر، جاري مراجعتها وكتابة الإجابة...';
+    }else{
+     searchNote='لم تتوفر نتائج بحث قابلة للتحقق الآن؛ أكملت الإجابة دون أن أنسب معلومات إلى مصادر غير متاحة.';
+     reply.textContent='محرك البحث غير متاح مؤقتًا، هكمل الإجابة مع توضيح ذلك...';
+    }
+   }catch(searchError){
+    if(searchError?.name==='AbortError')throw searchError;
+    searchNote='تعذر الاتصال بمصادر البحث الآن؛ هذه الإجابة لا تعتمد على نتائج تصفح مباشرة.';
+    reply.textContent='تعذر الوصول للبحث حاليًا، هكمل الرد اعتمادًا على المعرفة المتاحة...';
+   }
   }
   const quizCorrectionIntent=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(text);
   const quizIntent=/(اختبرني|اختبار|امتحان|كويز|quiz|اسئلة|أسئلة)/i.test(text)&&!quizCorrectionIntent&&!/(اجاباتي)/i.test(text);
@@ -4338,22 +4348,18 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    if(quizCorrectionIntent&&clashActiveQuizForGrading.length)content+='\\n\\n[مرجع الاختبار السري للتصحيح: استخدم هذه الأسئلة والاختيارات والإجابات الصحيحة لتصحيح إجابات المستخدم. لا تعرض نص JSON، بل اكتب الدرجة ثم صحح كل سؤال واشرح باختصار. ]\\n'+JSON.stringify(clashActiveQuizForGrading);
    return {...m,content};
   });
-  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:apiMessages,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
+  const response=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:apiMessages,crossChatContext:buildCrossChatContext(text),searchContext,projectMode:!!currentProjectId,quizMode:quizIntent,artifactChoice,artifactStyle}),signal:activeRequestController.signal});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'فشل الاتصال');
   const rawReply=String(data.reply||'لم يصل رد'),artifacts=extractClashArtifacts(rawReply);
   let displayReply=rawReply,historyReply=rawReply,inlineQuizQuestions=null;
   if(quizIntent){
-   let quizData=null;
-   try{quizData=JSON.parse(rawReply.replace(/^\x60{3,}(?:json)?\s*/i,'').replace(/\s*\x60{3,}$/,'').trim())}
-   catch(e){const match=rawReply.match(/\{[\s\S]*"questions"[\s\S]*\}/);if(match)try{quizData=JSON.parse(match[0])}catch(err){}}
-   const qs=Array.isArray(quizData?.questions)?quizData.questions:[];
-   if(qs.length>=3&&qs.every(q=>q.question&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(Number(q.correctIndex))&&Number(q.correctIndex)>=0&&Number(q.correctIndex)<q.options.length)){
-    inlineQuizQuestions=qs.slice(0,10).map(q=>({question:String(q.question),options:q.options.map(String).slice(0,4),correctIndex:Number(q.correctIndex),explanation:String(q.explanation||'')}));
+   try{
+    inlineQuizQuestions=studyQuizExtractJson(rawReply);
     clashActiveQuizForGrading=inlineQuizQuestions;
     displayReply='جهزت لك اختبار من '+inlineQuizQuestions.length+' أسئلة. اختار إجابة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
     historyReply=displayReply;
-   }else{
-    displayReply='حاولت أجهز الاختبار لكن الأسئلة ماوصلتش بتنسيق صحيح. اطلب مني إنشاء الاختبار مرة تانية.';
+   }catch(quizParseError){
+    displayReply='لم يصل الاختبار بتنسيق صحيح بعد المحاولة الحالية. اطلب إنشاء الاختبار مرة أخرى.';
     historyReply=displayReply;
    }
   }
@@ -4383,6 +4389,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    const readyProjectSource=projectCode.language==='html'?clashAddGeneratedAppFooter(projectCode.source,'التطبيق'):projectCode.source;setWorkspaceCode(readyProjectSource,projectCode.language,true);setWorkspaceTab('code',true);
    displayReply=projectCode.summary||'تم تحديث الكود في مساحة العمل الجانبية.';historyReply=displayReply;
   }
+  if(searchNote&&!artifacts.length&&!projectCode&&!inlineQuizQuestions){displayReply=(displayReply?displayReply+'\n\n':'')+searchNote;historyReply=displayReply;}
   if(displayReply)await animateAssistantReply(reply,displayReply);else reply.textContent='';
   if(inlineQuizQuestions?.length){
    const quizWidget=clashCreateInlineQuiz(inlineQuizQuestions,details=>{
@@ -4574,10 +4581,18 @@ async function studyAsk(){
     const videoData=await videoRes.json().catch(()=>({}));if(!videoRes.ok)throw new Error(videoData.error||'تعذر قراءة الفيديو المرفق.');attachmentContext+='\n\n[محتوى الفيديو]\n'+String(videoData.reply||'');
    }
    const current=studyHistory.slice(-24);
-   const modelMessages=current.map((item,index)=>index===current.length-1?{...item,content:String(item.content||'')+'\n\n[تعليمات للتطبيق: أنشئ اختبارًا من 5 أسئلة باللغة العربية عن موضوع المستخدم وسياق المحادثة والمرفقات. كل سؤال له 4 اختيارات وإجابة صحيحة واحدة. أعد JSON فقط بالشكل {"questions":[{"question":"نص السؤال","options":["اختيار 1","اختيار 2","اختيار 3","اختيار 4"],"correctIndex":0,"explanation":"شرح قصير"}]}. correctIndex يبدأ من صفر. لا تضع أي نص خارج JSON.]'+(attachmentContext?'\n\n[محتوى المرفقات]\n'+attachmentContext:'')}:item);
-   const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,quizMode:true})});
-   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر إنشاء الاختبار.');
-   const questions=studyQuizExtractJson(data.reply);
+   const quizInstruction='\n\n[تعليمات للتطبيق: أنشئ اختبارًا من 5 أسئلة باللغة العربية عن موضوع المستخدم وسياق المحادثة والمرفقات. كل سؤال له 4 اختيارات وإجابة صحيحة واحدة. أعد JSON فقط بالشكل {"questions":[{"question":"نص السؤال","options":["اختيار 1","اختيار 2","اختيار 3","اختيار 4"],"correctIndex":0,"explanation":"شرح قصير"}]}. correctIndex يبدأ من صفر. لا تضع أي نص خارج JSON.]';
+   let questions=null,lastQuizError='';
+   for(let attempt=0;attempt<2&&!questions;attempt++){
+    const modelMessages=current.map((item,index)=>index===current.length-1?{...item,content:String(item.content||'')+quizInstruction+(attempt?'\n\n[المحاولة السابقة لم تُرجع JSON صالحًا. أخرج الآن كائن JSON فقط، وتأكد من وجود 5 أسئلة و4 اختيارات ومؤشر إجابة من 0 إلى 3 لكل سؤال.]':'')+(attachmentContext?'\n\n[محتوى المرفقات]\n'+attachmentContext:'')}:item);
+    try{
+     const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,quizMode:true})});
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok){lastQuizError=String(data.error||'تعذر إنشاء الاختبار.');continue}
+     try{questions=studyQuizExtractJson(data.reply)}catch(parseError){lastQuizError=String(parseError?.message||parseError)}
+    }catch(fetchError){lastQuizError=String(fetchError?.message||'تعذر الاتصال بمساعد الدراسة.')}
+   }
+   if(!questions)throw new Error(lastQuizError||'لم يصل اختبار صالح بعد محاولتين.');
    clashActiveQuizForGrading=questions;
    quizBubble.textContent='جهزت لك اختبارًا من '+questions.length+' أسئلة. اختار إجابة واحدة لكل سؤال، وبعدها اضغط تأكيد الإجابات.';
    const widget=clashCreateInlineQuiz(questions,details=>{
@@ -4624,17 +4639,20 @@ async function studyAsk(){
   }
   const isQuizCorrection=/(تم الحل|صحح إجاباتي|صحح اجاباتي)/i.test(typed);
   if(!isQuizCorrection){
-   const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
+    const searchQuery=typed||String(files[0]?.content||'').slice(0,260)||'معلومات تعليمية عن الموضوع المرفق';
+   const curriculumOnly=clashWantsCurriculumSearch(searchQuery);
    try{
-    const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:false,curriculumMode:true})});
+    const searchResponse=await fetch(base+'/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:searchQuery,googleOnly:false,curriculumMode:curriculumOnly})});
     const searchData=await searchResponse.json().catch(()=>({}));
     if(searchResponse.ok&&Array.isArray(searchData.results)&&searchData.results.length){
      searchSources=searchData.results.slice(0,6);
-     searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\n'+item.url+'\\n'+(item.snippet||'')).join('\\n\\n').slice(0,6500);
-    }else searchNote='لم أتمكن من جلب نتائج Google الآن؛ سأوضح أي معلومة غير مؤكدة بدل التخمين.';
-   }catch(searchError){searchNote='تعذر الاتصال ببحث Google الآن؛ قد لا تشمل الإجابة أحدث المعلومات.'}
-   if(!searchSources.length)throw new Error(searchNote||'لم يرجع بحث Google نتائج قابلة للتحقق.');
-   b.textContent='لقيت نتائج من البحث، براجع المصادر وبجهز الشرح...';
+     searchContext=searchSources.map((item,index)=>'['+(index+1)+'] '+item.title+'\\\\n'+item.url+'\\\\n'+(item.snippet||'')).join('\\\\n\\\\n').slice(0,6500);
+    }else searchNote='لم تتوفر نتائج بحث موثوقة الآن؛ سأجيب بما أعرفه وأوضح أي نقطة تحتاج إلى تحقق.';
+   }catch(searchError){
+    if(searchError?.name==='AbortError')throw searchError;
+    searchNote='تعذر الاتصال بمصادر البحث الآن؛ سأكمل الشرح دون اختلاق مصادر أو معلومات حديثة.';
+   }
+   b.textContent=searchSources.length?'وصلت لمصادر، براجعها وبجهز الشرح...':'البحث غير متاح مؤقتًا، هكمل الإجابة مع توضيح ذلك...';
   }else{
    b.textContent='بصحح إجاباتك وبجهز لك النتيجة والشرح...';
   }
@@ -4695,7 +4713,51 @@ function studyQuizOpen(options={}){studyQuizOverlay.classList.remove('quiz-playi
 function studyQuizClose(){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizExitLandscape();studyQuizOverlay.classList.remove('open');studyQuizOverlay.setAttribute('aria-hidden','true');setTimeout(()=>{studyQuizOverlay.hidden=true},220)}
 function studyQuizStopTimer(){if(studyQuizTimer){clearInterval(studyQuizTimer);studyQuizTimer=null}}
 function studyQuizShowResult(title,message,success){studyQuizStopTimer();studyQuiz3d?.dispose?.();studyQuizPlay.hidden=true;studyQuizSetup.hidden=true;studyQuizResult.hidden=false;document.getElementById('studyQuizResultTitle').textContent=title;document.getElementById('studyQuizResultText').textContent=message;document.getElementById('studyQuizResultIcon').textContent=success?'🏆':'📚';document.getElementById('studyQuizRetry').textContent=success?'العب مرة تانية':'حاول من جديد';}
-function studyQuizExtractJson(raw){let text=String(raw||'').trim().replace(/^\x60{3,}(?:json)?\s*/i,'').replace(/\s*\x60{3,}$/,'').trim();let parsed;try{parsed=JSON.parse(text)}catch(e){const first=text.indexOf('{'),last=text.lastIndexOf('}');if(first<0||last<=first)throw new Error('الذكاء الاصطناعي لم يرجع أسئلة بصيغة واضحة. جرّب مرة تانية.');parsed=JSON.parse(text.slice(first,last+1))}const rows=Array.isArray(parsed)?parsed:(parsed.questions||parsed.quiz?.questions||parsed.items);if(!Array.isArray(rows)||rows.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ. جرّب موضوعًا أوضح.');const clean=rows.slice(0,10).map((item,index)=>{const question=String(item.question||item.prompt||item.text||'').trim();const options=(Array.isArray(item.options)?item.options:Array.isArray(item.choices)?item.choices:[]).map(value=>String(value?.text||value?.label||value||'').trim()).filter(Boolean).slice(0,4);let answer=item.correctIndex??item.answerIndex??item.correct_option_id??item.correctAnswer??item.answer;let correctIndex=Number(answer);if(!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3){const match=options.findIndex(value=>value===String(answer||'').trim());correctIndex=match}if(!question||options.length!==4||correctIndex<0||correctIndex>3)throw new Error('السؤال رقم '+(index+1)+' ناقص أو إجابته غير محددة. أعد إنشاء اللعبة.');return {question,options,correctIndex,explanation:String(item.explanation||item.reason||'')};});return clean}
+function studyQuizExtractJson(raw){
+ let source=String(raw||'').trim();
+ const fence=String.fromCharCode(96,96,96);
+ const fenced=source.match(new RegExp(fence+'(?:json)?\\s*([\\s\\S]*?)\\s*'+fence,'i'));
+ if(fenced)source=fenced[1].trim();
+ let parsed=null;
+ try{parsed=JSON.parse(source)}catch(_){
+  for(let start=0;start<source.length&&!parsed;start++){
+   const opener=source[start];if(opener!=='{'&&opener!=='[')continue;
+   const stack=[];let quoted=false,escaped=false;
+   for(let i=start;i<source.length;i++){
+    const ch=source[i];
+    if(quoted){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')quoted=false;continue}
+    if(ch==='"'){quoted=true;continue}
+    if(ch==='{'||ch==='[')stack.push(ch);
+    else if(ch==='}'||ch===']'){
+     const expected=ch==='}'?'{':'[';if(stack.pop()!==expected)break;
+     if(!stack.length){try{parsed=JSON.parse(source.slice(start,i+1))}catch(_){}break}
+    }
+   }
+  }
+ }
+ if(!parsed)throw new Error('ردّ الأسئلة لم يصل بصيغة JSON صحيحة.');
+ const rows=Array.isArray(parsed)?parsed:(parsed.questions||parsed.quiz?.questions||parsed.items||parsed.data?.questions||parsed.result?.questions);
+ if(!Array.isArray(rows)||rows.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ. جرّب موضوعًا أوضح.');
+ const normalize=value=>String(value??'').toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
+ const clean=rows.slice(0,5).map((item,index)=>{
+  const question=String(item?.question||item?.prompt||item?.text||item?.q||'').trim();
+  const rawOptions=Array.isArray(item?.options)?item.options:Array.isArray(item?.choices)?item.choices:Array.isArray(item?.answers)?item.answers:[];
+  const options=rawOptions.map(value=>String(value?.text??value?.label??value?.value??value??'').trim()).filter(Boolean).slice(0,4);
+  const answer=item?.correctIndex??item?.correct_index??item?.answerIndex??item?.answer_index??item?.correct_option_id??item?.correctAnswer??item?.correct_answer??item?.correctOption??item?.correct_option??item?.answer??item?.correct;
+  let correctIndex=-1;
+  if(typeof answer==='number'||/^[0-3]$/.test(String(answer??'')))correctIndex=Number(answer);
+  if(correctIndex<0||correctIndex>3){
+   const key=normalize(answer);
+   const letters={'a':0,'b':1,'c':2,'d':3,'ا':0,'ب':1,'ج':2,'د':3};
+   if(Object.prototype.hasOwnProperty.call(letters,key))correctIndex=letters[key];
+   else correctIndex=options.findIndex(option=>normalize(option)===key);
+  }
+  if(!question||options.length!==4||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>3)throw new Error('السؤال رقم '+(index+1)+' ناقص أو إجابته غير محددة.');
+  return {question,options,correctIndex,explanation:String(item?.explanation||item?.reason||'')};
+ });
+ if(clean.length<4)throw new Error('عدد الأسئلة اللي اتجهزت غير كافٍ.');
+ return clean;
+}
 let studyQuizSelectedAnswers=[],studyQuizLastScore=0,studyQuizLastTotal=0,studyQuizLastTopic='';
 function studyQuizRenderQuestion(){
  studyQuizStopTimer();studyQuizLocked=false;studyQuizSelectedAnswers=Array(studyQuizQuestions.length).fill(-1);
