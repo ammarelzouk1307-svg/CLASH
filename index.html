@@ -4461,7 +4461,7 @@ let studyQuiz3d=null,studyQuiz3dScript=null;function studyQuiz3dStart(item){
  const scene=document.getElementById('studyQuiz3dScene'),canvas=document.getElementById('studyQuiz3dCanvas'),hud=document.getElementById('studyQuiz3dHud'),loading=document.getElementById('studyQuiz3dLoading'),play=document.getElementById('studyQuizPlay');
  if(!scene||!canvas)return;
  studyQuiz3d?.dispose?.();
- play?.classList.remove('has-3d-question');
+ play?.classList.add('has-3d-question');
  const init=()=>{
   try{
    const T=window.THREE;
@@ -4557,8 +4557,9 @@ let studyQuiz3d=null,studyQuiz3dScript=null;function studyQuiz3dStart(item){
     x.fillStyle='#ffffff';x.textAlign='center';x.direction='rtl';
     x.shadowColor='#0009';x.shadowBlur=12;x.shadowOffsetY=8;
     x.font='900 80px Arial';x.fillText(['أ','ب','ج','د'][index],600,112);
-    let font=58,lines=wrapText(x,answer,1040,2,font,76);
-    while(lines.length>2&&font>40){font-=3;lines=wrapText(x,answer,1040,2,font,76)}
+    let font=58,lines=wrapText(x,answer,1040,8,font,76);
+    while(lines.length>2&&font>34){font-=3;lines=wrapText(x,answer,1040,8,font,76)}
+    if(lines.length>2){lines=lines.slice(0,2);lines[1]=lines[1].replace(/[.…]*$/,'')+'…'}
     x.font='800 '+font+'px Arial';
     const startY=250-(lines.length-1)*82/2;
     lines.forEach((line,i)=>x.fillText(line,600,startY+i*82));
@@ -4671,10 +4672,8 @@ let studyQuiz3d=null,studyQuiz3dScript=null;function studyQuiz3dStart(item){
      canvas.removeEventListener('pointercancel',cancel);
      canvas.removeEventListener('pointermove',move);
      window.removeEventListener('resize',resize);
-     question.texture.dispose();question.mesh.geometry.dispose();question.panel.geometry.dispose();question.panel.material.dispose();
-     cards.forEach(card=>{card.texture.dispose();card.mesh.geometry.dispose();card.mesh.material.forEach(m=>m.dispose());card.panel.geometry.dispose();card.panel.material.dispose()});
+     world.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.material){const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material.map)material.map.dispose();material.dispose()})}});
      renderer.dispose();world.clear();canvas.style.cursor='default';
-     play?.classList.remove('has-3d-question');
     }
    };
   }catch(error){
