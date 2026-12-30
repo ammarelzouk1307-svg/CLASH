@@ -3012,7 +3012,7 @@ function appendClashArtifactCard(target,item,options={}){
     if(!currentContent){alert('محتوى الملف فارغ، لا يمكن تعديله.');return}
     if(busy){alert('انتظر حتى ينتهي الرد الحالي قبل تعديل الملف.');return}
     if(pendingAttachments.length>=3){alert('أزل ملفًا من المرفقات أولًا؛ الحد الأقصى 3 ملفات.');return}
-    const extension=type==='htm'?'html':type,baseName=String(title.value||item.name||'مستند').replace(/\.[a-z0-9]{1,8}$/i,'').trim()||'مستند';
+    const extension=type==='audio'?'txt':type==='htm'?'html':type,baseName=String(title.value||item.name||'مستند').replace(/\.[a-z0-9]{1,8}$/i,'').trim()||'مستند';
     pendingAttachments.push({name:baseName+'.'+extension,content:currentContent,ext:extension,loading:false});
     writing.value='عدّل الملف المرفق وفق التعليمات التالية: '+instruction;
     renderAttachmentChips();update();send();
