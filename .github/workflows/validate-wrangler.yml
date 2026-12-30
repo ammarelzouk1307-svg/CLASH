@@ -15,5 +15,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate JavaScript entry points
+        run: npm run build
       - name: Build Worker without deploying
         run: npx --yes wrangler@4.177.0 deploy --dry-run --config ./wrangler.toml
