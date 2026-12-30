@@ -4610,6 +4610,7 @@ let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function
      const bush2=new T.Mesh(new T.SphereGeometry(.58,10,8),mat(0x2d8050,.96,0));bush2.position.set(side*5.15,-.98,z-.55);bush2.castShadow=true;world.add(bush2);
     }
    });
+   const fireflies=[],swayTrees=[],swayFlowers=[],lanternGlows=[];
    const trunkMat=mat(0x68432e,.9,0),leafMats=[mat(0x174d35,.94,0),mat(0x216642,.94,0),mat(0x2d7650,.94,0)];
    const tree=(x,z,size=1)=>{
     const treeGroup=new T.Group();treeGroup.position.set(x,0,z);world.add(treeGroup);swayTrees.push(treeGroup);
@@ -4617,7 +4618,6 @@ let studyQuiz3d=null,studyQuiz3dScript=null,studyQuiz3dLoadPromise=null;function
     [[0,2.15,0,1.15],[.62,2.65,.12,.83],[-.58,2.72,-.15,.9],[.08,3.25,-.32,.72]].forEach((p,i)=>{const crown=new T.Mesh(new T.SphereGeometry(p[3]*size,12,10),leafMats[i%leafMats.length]);crown.scale.set(1,.88,.92);crown.position.set(p[0]*size,p[1]*size-.8,p[2]*size);crown.castShadow=true;treeGroup.add(crown)});
    };
    [-18,-10,-2,6].forEach((z,i)=>{tree(-7.25,z,1+(i%2)*.12);tree(7.25,z-1,.94+(i%2)*.12)});
-   const fireflies=[],swayTrees=[],swayFlowers=[],lanternGlows=[];
    for(let i=0;i<18;i++){const x=(i%2?1:-1)*(4.9+(i%4)*.42),z=-18+((i*7)%27),y=.25+(i%5)*.32;const glow=new T.Mesh(new T.SphereGeometry(.045,8,6),new T.MeshBasicMaterial({color:i%3===0?0xffd77a:0x67e9ff}));glow.position.set(x,y,z);world.add(glow);fireflies.push({mesh:glow,baseX:x,baseY:y,phase:i*.9})}
    for(let i=0;i<22;i++){const side=i%2?1:-1,x=side*(5.0+(i%3)*.33),z=-17+Math.floor(i/2)*2.15;const stem=new T.Mesh(new T.CylinderGeometry(.018,.025,.32,6),mat(0x3c8050,.9,0));stem.position.set(x,-1.13,z);world.add(stem);const flower=new T.Mesh(new T.SphereGeometry(.105,10,8),new T.MeshStandardMaterial({color:[0xff83c8,0xffd56a,0x9c8aff,0xffffff][i%4],emissive:[0x7a244e,0x7c5918,0x38256e,0x333333][i%4],emissiveIntensity:.5,roughness:.4}));flower.position.set(x,-.94,z);world.add(flower);swayFlowers.push({mesh:flower,phase:i*.72,baseY:-.94})}
    const gardenLantern=(x,z,color)=>{
