@@ -4503,7 +4503,7 @@ async function studyAsk(){
  const typed=studyInput.value.trim(),files=pendingAttachments.slice(),selectedImage=imageAttachment,selectedVideo=videoAttachment;
  if((!typed&&!files.length&&!selectedImage&&!selectedVideo)||studyBusy)return;
  const quizIntentText=String(typed).toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[؟?!،,.;:]/g,' ').replace(/\s+/g,' ').trim();
- const quizHasQuestionWord=/(?:اسئله|اساله|سؤال|اختبار|امتحان|كويز|اختبرني|امتحني|اسالني|quiz|questions|test me)/i.test(quizIntentText);
+ const quizHasQuestionWord=/(?:اسئله|اساله|اختبار|امتحان|كويز|اختبرني|امتحني|اسالني|quiz|questions|test me)/i.test(quizIntentText);
  const quizHasAction=/(?:اعمل|اعملي|اعمللي|اكتبلي|اكتب|جهز|حضر|عاوز|عايزة|عايز|هات|ابدأ|شغل|اختبرني|امتحني|اسالني|make|create|start|quiz me|test me)/i.test(quizIntentText);
  const quizHasGameWord=/(?:لعبه|كويز|اختبار تفاعلي|quiz)/i.test(quizIntentText);
  if((quizHasQuestionWord&&(quizHasAction||quizIntentText.length<=220))||(quizHasAction&&quizHasGameWord)){
