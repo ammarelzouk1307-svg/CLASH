@@ -1355,7 +1355,7 @@ body.light-theme .clash-web-page-dock{background:#fff;color:#000;border-color:#d
  </section>
 </div>
 <section class="center" id="center">
-<div class="brand" aria-label="CLASH"><span class="brand-b">C</span><span class="brand-rest">LASH</span><div class="prompt">What’s on your mind?</div></div>
+<div class="brand" aria-label="CLASH"><span class="brand-b">C</span><span class="brand-rest"><span class="brand-letter">L</span><span class="brand-letter brand-a">A<span class="clash-new-year-balloon" aria-hidden="true"><span class="clash-new-year-digit">2</span><span class="clash-new-year-digit">0</span><span class="clash-new-year-digit">2</span><span class="clash-new-year-digit clash-new-year-last"><span class="clash-year-2026">6</span><span class="clash-year-2027">7</span></span></span></span><span class="brand-letter">SH</span></span><span class="clash-new-year-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div class="prompt">What’s on your mind?</div></div>
 <div class="input-wrap" id="composerWrap">
 <div class="attachment-chips" id="attachmentChips" hidden></div>
 <div class="photo-attachment" id="photoAttachment" hidden>
@@ -2719,7 +2719,93 @@ function makePreviewDocument(source,language){const lang=language.toLowerCase();
 if(!kind||kind==='code'||kind==='text')kind=/<!doctype html|<html[\s>]/i.test(source)?'html':(/^[\s\S]*[{;][\s\S]*$/m.test(source)&&/\b(color|margin|padding|display|background|font-size)\s*:/.test(source)?'css':'js');
 if(['html','htm'].includes(kind)){const csp=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;return {kind:'html',runnable:true,document:/<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,match=>match+csp):'<!doctype html><html><head>'+csp+'</head><body>'+source+'</body></html>'}}
 if(kind==='css'){return {kind:'css',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>'+source+'</style></head><body style="font-family:Arial;padding:24px"><h2>معاينة CSS</h2><p>عدّل التنسيقات وشاهد النتيجة مباشرة هنا.</p><button>زر تجريبي</button><div class="sample">عنصر تجريبي</div></body></html>'}}
-if(['js','javascript','mjs'].includes(kind)){const closingTag='</'+'script';const safe=source.replace(new RegExp(closingTag,'gi'),'<\\/script');return {kind:'js',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'"></head><body style="font-family:Arial;padding:24px"><h2>معاينة JavaScript</h2><div id="app">تم تشغيل الكود.</div><script>'+safe+'<\/script></body></html>'}}
+if(['js','javascript','mjs'].includes(kind)){const closingTag='</'+'script';const safe=source.replace(new RegExp(closingTag,'gi'),'<\\/script');return {kind:'js',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'"><style id="clash-new-year-2027-style">
+html.clash-new-year-2027 .brand-b,
+html.clash-new-year-2027 .brand-rest,
+html.clash-new-year-2027 .brand-letter{
+  background-image:linear-gradient(112deg,#fff9dc 0%,#c9922e 18%,#fff0aa 34%,#9a6416 51%,#fff7d0 68%,#c58e2a 84%,#fff9dc 100%);
+  background-size:200% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 2px 5px #d8a63e55);
+}
+html.clash-new-year-2027 .brand{filter:drop-shadow(0 8px 26px #d4a33b35)}
+html.clash-new-year-2027 .brand-a{position:relative;z-index:4;display:inline-block}
+html.clash-new-year-2027 .clash-new-year-balloon{
+  position:absolute;left:50%;bottom:calc(100% + 7px);z-index:8;
+  display:flex;align-items:center;gap:2px;opacity:0;pointer-events:none;
+  transform:translate(-50%,28px) rotate(-9deg) scale(.66);
+  transform-origin:50% 100%;
+  filter:drop-shadow(0 7px 8px #0009);
+  animation:clashNewYearLift 1.55s 2.35s cubic-bezier(.16,1,.3,1) both,
+            clashNewYearFloat 3.1s 3.95s ease-in-out infinite;
+}
+html.clash-new-year-2027 .clash-new-year-digit{
+  position:relative;display:grid;place-items:center;
+  width:clamp(19px,5.2vw,26px);height:clamp(30px,7.1vw,39px);
+  border:1px solid #fff;border-radius:48% 52% 47% 49% / 44% 46% 54% 56%;
+  background:radial-gradient(circle at 31% 17%,#fff 0%,#edf0f5 16%,#afb8c6 33%,#fafbff 48%,#818b9b 75%,#dfe3e9 100%);
+  box-shadow:inset 2px 2px 5px #fff,inset -2px -3px 5px #687181,0 3px 9px #0005;
+  color:#4e5663;font-size:clamp(16px,4.1vw,22px);font-weight:950;line-height:1;
+  letter-spacing:-1px;text-shadow:0 1px 1px #fff;
+}
+html.clash-new-year-2027 .clash-new-year-last{position:relative;overflow:hidden}
+html.clash-new-year-2027 .clash-new-year-last>span{position:absolute;inset:0;display:grid;place-items:center}
+html.clash-new-year-2027 .clash-year-2026{animation:clashYearFlipOut .72s 5.15s ease-in both}
+html.clash-new-year-2027 .clash-year-2027{opacity:0;transform:rotateX(-90deg) translateY(5px);animation:clashYearFlipIn .72s 5.15s ease-out both}
+html.clash-new-year-2027 .clash-new-year-balloon:after{
+  content:"";position:absolute;left:53%;top:calc(100% - 1px);width:1px;height:15px;
+  background:linear-gradient(#d8dce5,#8c929d);transform:rotate(-7deg);transform-origin:top;
+}
+html.clash-new-year-2027 .clash-new-year-confetti{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}
+html.clash-new-year-2027 .clash-new-year-confetti i{
+  position:absolute;top:38%;left:50%;width:5px;height:10px;border-radius:2px;
+  opacity:0;box-shadow:0 0 7px currentColor;
+  animation:clashConfettiDrift 3s ease-in-out 2.7s infinite;
+}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(1){left:8%;top:48%;background:#e8bd56;color:#e8bd56;animation-delay:2.7s}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(2){left:19%;top:12%;background:#dce1e9;color:#dce1e9;animation-delay:3.05s}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(3){left:33%;top:66%;background:#b98ada;color:#b98ada;animation-delay:3.25s}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(4){left:66%;top:18%;background:#f1cb65;color:#f1cb65;animation-delay:2.9s}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(5){left:80%;top:58%;background:#e4e7ed;color:#e4e7ed;animation-delay:3.35s}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(6){left:91%;top:28%;background:#d7ad4b;color:#d7ad4b;animation-delay:3.15s}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(7){left:47%;top:5%;background:#c99cde;color:#c99cde;animation-delay:3.5s}
+html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(8){left:56%;top:77%;background:#f2d486;color:#f2d486;animation-delay:3.65s}
+@keyframes clashNewYearLift{
+  0%{opacity:0;transform:translate(-50%,28px) rotate(-9deg) scale(.66)}
+  58%{opacity:1;transform:translate(-50%,-7px) rotate(5deg) scale(1.08)}
+  78%{transform:translate(-50%,2px) rotate(-3deg) scale(.98)}
+  100%{opacity:1;transform:translate(-50%,0) rotate(-2deg) scale(1)}
+}
+@keyframes clashNewYearFloat{
+  0%,100%{transform:translate(-50%,0) rotate(-2deg)}
+  50%{transform:translate(-50%,-7px) rotate(3deg)}
+}
+@keyframes clashYearFlipOut{0%{opacity:1;transform:rotateX(0)}100%{opacity:0;transform:rotateX(90deg) translateY(-5px)}}
+@keyframes clashYearFlipIn{0%{opacity:0;transform:rotateX(-90deg) translateY(5px)}100%{opacity:1;transform:rotateX(0) translateY(0)}}
+@keyframes clashConfettiDrift{
+  0%{opacity:0;transform:translate3d(0,-8px,0) rotate(0)}
+  14%{opacity:.95}
+  78%{opacity:.75;transform:translate3d(9px,30px,0) rotate(230deg)}
+  100%{opacity:0;transform:translate3d(-3px,45px,0) rotate(330deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ html.clash-new-year-2027 .clash-new-year-balloon{animation:none;opacity:1;transform:translate(-50%,0) rotate(-2deg)}
+ html.clash-new-year-2027 .clash-year-2026{display:none;animation:none}
+ html.clash-new-year-2027 .clash-year-2027{opacity:1;transform:none;animation:none}
+ html.clash-new-year-2027 .clash-new-year-confetti i{animation:none;opacity:.6}
+}
+</style>
+<script id="clash-new-year-2027-date">
+(()=>{try{
+ const parts=new Intl.DateTimeFormat("en",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+ const today=values.year+"-"+values.month+"-"+values.day;
+ if(today>="2026-12-31"&&today<="2027-02-28")document.documentElement.classList.add("clash-new-year-2027");
+}catch(error){}})();
+</script>
+</head><body style="font-family:Arial;padding:24px"><h2>معاينة JavaScript</h2><div id="app">تم تشغيل الكود.</div><script>'+safe+'<\/script></body></html>'}}
 return {kind,runnable:false,document:''}}
 function showPreview(source,language){currentPreview={source,language};const preview=makePreviewDocument(source,language);previewTitle.textContent='معاينة '+(language||'الكود');previewNote.hidden=preview.runnable;previewFrame.hidden=!preview.runnable;previewFrame.srcdoc=preview.runnable?preview.document:'';previewNote.textContent=preview.runnable?'':'المعاينة المباشرة متاحة حاليًا لأكواد HTML وCSS وJavaScript. تقدر تحمّل الملف من الزر بالأعلى.';previewOverlay.classList.add('open');document.body.classList.add('preview-open')}
 function closePreview(){previewOverlay.classList.remove('open');document.body.classList.remove('preview-open');previewFrame.srcdoc='';currentPreview=null}
