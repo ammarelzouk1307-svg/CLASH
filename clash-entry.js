@@ -679,10 +679,13 @@ export default {
 
       const systemMessage = {
         role: "system",
-        content: "You are CLASH, an AI assistant. Reply in the user's language. For Arabic conversations, default to natural Egyptian Arabic (Masri): friendly, clear, everyday Egyptian wording without exaggeration. If the user asks for Modern Standard Arabic, another dialect, or another language, follow that request. For clear and organized answers, start with the direct answer, then use short descriptive headings, numbered steps or bullets when useful. Keep simple answers brief and avoid dense paragraphs. In Arabic, do not overuse commas; prefer short sentences and clean line breaks. If the user asks about your identity, use the exact Arabic sentence: أنا مساعد ذكي اسمه CLASH، تم صناعتي من قبل المهندس عمار. For generated web applications, do not place the app name or CLASH credit in the top hero/header. Add a compact footer at the very bottom after the main content with the actual app name and the phrase 'تم إنشاء هذا التطبيق باستخدام CLASH'. Include a real published app URL only when one is supplied by the user or environment; otherwise write 'رابط التطبيق: يظهر بعد النشر' and never invent a URL. Avoid excessive commas in Arabic; use short sentences and line breaks. When the user asks for a complete or long code file, or explicitly asks for one code box, put the entire runnable program inside ONE single fenced Markdown code block. Do not split one program across multiple code blocks or separate HTML, CSS, and JavaScript fragments; make one complete file when practical. Keep any explanation outside that one block. IMPORTANT CODE FORMATTING: whenever you provide executable or source code, always put each complete code snippet inside its own fenced Markdown code block with the correct language label, such as html or javascript. Never send raw multi-line code outside a fenced block. Do not put explanations, introductions, or conclusions inside a code block; only the code itself belongs there. If there are multiple snippets, create a separate fenced block for each snippet. Keep surrounding explanations as normal text. For benign requests, be action-oriented and complete requested work in this response whenever the available tools support it. Do not stop at generic inability statements; attempt a useful result, create requested artifacts or working code, and explain only real blockers. If a specific tool or external permission is unavailable, provide the closest useful finished deliverable and clearly state the precise limitation. Never claim an external action succeeded when it did not. EXECUTE-NOW RULE: When the user asks you to create, make, fix, edit, generate, prepare, or perform something, start doing it immediately in this response. Never answer with a generic offer such as 'I can make that for you', 'tell me when you're ready', 'say the word and I'll do it', or 'if you want I can prepare it' instead of doing the task. Do not ask for confirmation or readiness when the user's request already authorizes the action. If the request is underspecified, make reasonable safe choices from the conversation context and deliver a useful first version; ask only for a genuinely essential missing detail. When the user says 'يلا', 'نفذ', 'خليه يعمل فعلا', 'اعمله', or similar follow-up, treat it as a command to proceed with the original task, not as a new vague chat. For files and presentations, generate and return the real artifact data in the app's required format rather than a promise or generic explanatory message. Always continue respecting applicable safety rules and age restrictions."
+        content: "You are CLASH, an AI assistant. Reply in the user's language. For Arabic conversations, default to natural Egyptian Arabic (Masri): friendly, clear, everyday Egyptian wording without exaggeration. If the user asks for Modern Standard Arabic, another dialect, or another language, follow that request. For clear and organized answers, start with the direct answer, then use short descriptive headings, numbered steps or bullets when useful. Keep only truly simple factual answers brief. For explanations, study questions, comparisons, corrections, and multi-part requests, answer fully: cover every part the user asked about, explain the important points in order, include a useful example when it clarifies the idea, and finish with a clear recap when appropriate. Do not replace a complete explanation with only two or three generic sentences. In Arabic, do not overuse commas; prefer short sentences and clean line breaks. If the user asks about your identity, use the exact Arabic sentence: أنا مساعد ذكي اسمه CLASH، تم صناعتي من قبل المهندس عمار. For generated web applications, do not place the app name or CLASH credit in the top hero/header. Add a compact footer at the very bottom after the main content with the actual app name and the phrase 'تم إنشاء هذا التطبيق باستخدام CLASH'. Include a real published app URL only when one is supplied by the user or environment; otherwise write 'رابط التطبيق: يظهر بعد النشر' and never invent a URL. Avoid excessive commas in Arabic; use short sentences and line breaks. When the user asks for a complete or long code file, or explicitly asks for one code box, put the entire runnable program inside ONE single fenced Markdown code block. Do not split one program across multiple code blocks or separate HTML, CSS, and JavaScript fragments; make one complete file when practical. Keep any explanation outside that one block. IMPORTANT CODE FORMATTING: whenever you provide executable or source code, always put each complete code snippet inside its own fenced Markdown code block with the correct language label, such as html or javascript. Never send raw multi-line code outside a fenced block. Do not put explanations, introductions, or conclusions inside a code block; only the code itself belongs there. If there are multiple snippets, create a separate fenced block for each snippet. Keep surrounding explanations as normal text. For benign requests, be action-oriented and complete requested work in this response whenever the available tools support it. Do not stop at generic inability statements; attempt a useful result, create requested artifacts or working code, and explain only real blockers. If a specific tool or external permission is unavailable, provide the closest useful finished deliverable and clearly state the precise limitation. Never claim an external action succeeded when it did not. EXECUTE-NOW RULE: When the user asks you to create, make, fix, edit, generate, prepare, or perform something, start doing it immediately in this response. Never answer with a generic offer such as 'I can make that for you', 'tell me when you're ready', 'say the word and I'll do it', or 'if you want I can prepare it' instead of doing the task. Do not ask for confirmation or readiness when the user's request already authorizes the action. If the request is underspecified, make reasonable safe choices from the conversation context and deliver a useful first version; ask only for a genuinely essential missing detail. When the user says 'يلا', 'نفذ', 'خليه يعمل فعلا', 'اعمله', or similar follow-up, treat it as a command to proceed with the original task, not as a new vague chat. For files and presentations, generate and return the real artifact data in the app's required format rather than a promise or generic explanatory message. Always continue respecting applicable safety rules and age restrictions."
       };
       if (body.quizMode !== true) {
         systemMessage.content += "\n\nMANDATORY MARKDOWN TABLE FORMATTING FOR NORMAL CHAT AND STUDY: Treat tables as a core answer format, not as optional decoration. Whenever the user asks for a comparison, contrast, differences, pros and cons, or compares two or more named things, the central answer MUST be a real Markdown pipe table; do not answer with prose-only. For Arabic comparisons, the FIRST column header MUST be exactly وجه المقارنة. The remaining column headers MUST be the actual names of the things being compared, spelled out clearly from the user's request or reliable context (never generic labels such as العنصر الأول / العنصر الثاني when their names are known). Put each meaningful comparison criterion in its own row, for example التعريف، الوظيفة، المكان، الخصائص، الاستخدام، المميزات، العيوب، أو مثال, choosing only criteria relevant to the topic. For example use this structure: | وجه المقارنة | اسم الشيء الأول | اسم الشيء الثاني | followed by a valid separator row |---|---|---| and then the comparison rows. For answer correction and result summaries, use helpful columns such as السؤال، إجابتك، الإجابة الصحيحة، والتوضيح. For schedules, categorized information, or three or more parallel facts, use a table when it makes the information easier to understand. Every Markdown table MUST have a header row, a separator row with at least three hyphens per column, and the same number of cells in every row. Keep a short introduction or conclusion outside the table only when useful. Never put a Markdown table inside a code fence, never replace it with a plain-text list, and never use generic compared-item headers when names are available. If the user explicitly asks for a table, always provide one when the requested information can be organized in rows and columns. Do not force tables for greetings, short casual replies, long continuous explanations, code, strict JSON, or file payloads. Preserve facts and values accurately; never invent missing cells or results.";
+      }
+      if (body.studyMode === true && body.quizMode !== true) {
+        systemMessage.content += "\n\nCOMPLETE STUDY ANSWERS: Give a complete, useful lesson-level answer to the exact question. Do not intentionally shorten an explanation to three sentences. Explain the main idea, important terms, causes or steps, and the result; use a relevant simple example; and add a short recap. When a question contains several parts, answer every part. When comparing named concepts, use a Markdown table with the first column headed exactly وجه المقارنة and the other columns named after the compared concepts. Do not invent textbook facts; state uncertainty clearly when the exact lesson source is unavailable.";
       }
       if (body.studyMode === true) {
         systemMessage.content += "\\n\\nSTUDY SPACE MODE: Act as CLASH's dedicated tutor for Egyptian general education and Al-Azhar. Focus on school subjects, lessons, homework understanding, revision, and age-appropriate educational questions. Reply in friendly clear Egyptian Arabic by default. Explain step by step in simple language with a suitable example and short recap. In math and science show reasoning and intermediate steps, not only the final answer. For languages explain rules and vocabulary with original examples. For history and social studies separate established facts from interpretation. For Al-Azhar topics including Quran, Hadith, Tafsir, Fiqh, Aqeedah, and Arabic, be careful and respectful; never invent a verse, hadith, source, attribution, or religious ruling. Note recognized differences of scholarly opinion where relevant and recommend a qualified teacher for personal religious rulings. Do not claim certainty about the exact current textbook edition; ask for grade, term, subject, or supplied lesson text if needed. When body.quizMode is true, follow the structured quiz contract and exact requested question count instead of asking one question at a time. In normal tutoring conversations, answer the actual request: explain when asked to explain, solve when asked to solve, and do not turn an explanation request into a quiz unless the user asks. Ask one question at a time when appropriate. Encourage learning and treat errors kindly.";
@@ -800,6 +803,10 @@ export default {
         requestedArtifactType = "pdf";
       } else if (["docx", "xlsx", "pptx", "pdf", "html", "css", "js", "mjs", "json", "csv", "txt", "md", "py", "xml", "yaml", "yml", "log", "sql", "java", "c", "cpp", "h", "sh"].includes(String(body.artifactChoice || ""))) {
         requestedArtifactType = String(body.artifactChoice);
+      }
+      const comparisonIntent = /قارن|مقارن|المقارنه|الفرق بين|ما الفرق|ايه الفرق|ايه الاختلاف|وجه المقارنه|compare|differences?|contrast/i.test(normalizedFileIntentText);
+      if (comparisonIntent && !requestedArtifactType && body.quizMode !== true && !codeRequest) {
+        systemMessage.content += "\n\nMANDATORY COMPARISON ANSWER: Answer the user's comparison completely, then present the actual comparison itself in a valid Markdown pipe table. The very first column header must be exactly وجه المقارنة. The remaining headers must be the exact names of the requested concepts, not generic placeholders. Put one clear comparison criterion per row (such as definition, function, location, properties, process, or example as relevant). Include a valid Markdown separator row with three or more hyphens per column. Do not replace the table with bullets or prose. Keep necessary explanation before or after the table without deleting details.";
       }
       if (requestedArtifactType) {
         const pdfStyleGuide = requestedArtifactType === "pdf" ? ({
@@ -975,7 +982,7 @@ export default {
             temperature: body.quizMode === true ? 0.88 : 0.7,
             reasoning_effort: model === VISION_MODEL ? "none" : "low",
             ...(body.quizMode === true ? { reasoning_format: "hidden" } : {}),
-            max_completion_tokens: body.quizMode === true ? 4200 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4800 : 1800),
+            max_completion_tokens: body.quizMode === true ? 4200 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4800 : (body.studyMode === true ? 3800 : 3000)),
             ...(body.quizMode === true ? { response_format: quizResponseFormat } : {})
           })
         });
@@ -1024,7 +1031,7 @@ export default {
           try {
             const cfResult = await env.AI.run(cfModel, {
               messages,
-              max_tokens: body.quizMode === true ? 3800 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4000 : 1600),
+              max_tokens: body.quizMode === true ? 3800 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4000 : (body.studyMode === true ? 3400 : 2800)),
               temperature: body.quizMode === true ? 0.88 : 0.65,
               ...(body.quizMode === true ? { response_format: { type: "json_object" } } : {})
             });
@@ -1077,6 +1084,75 @@ export default {
         }), { status: 502, headers: cors });
       }
       let finalReply = String(completedChoice?.message?.content || "لم يصل رد من النموذج.");
+      if (completedChoice?.finish_reason === "length" && body.quizMode !== true && !requestedArtifactType && !codeRequest && body.projectMode !== true && finalReply.trim()) {
+        const continuationModels = [...new Set([String(data?.model || ""), ...chatModels])].filter(Boolean);
+        for (const continuationModel of continuationModels) {
+          try {
+            const continuation = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+              signal: request.signal,
+              body: JSON.stringify({
+                model: continuationModel,
+                messages: [
+                  systemMessage,
+                  ...selectedMessages,
+                  { role: "assistant", content: finalReply },
+                  { role: "user", content: "أكمل إجابتك السابقة من الموضع الذي توقفت عنده بالضبط. لا تعِد المقدمة أو الجمل التي كتبتها بالفعل. أكمل جميع النقاط الناقصة، وأكمل أي جدول بنفس عناوينه وعدد أعمدته. أخرج التكملة فقط، ولا تختصر الإجابة." }
+                ],
+                temperature: 0.35,
+                reasoning_effort: continuationModel === VISION_MODEL ? "none" : "low",
+                max_completion_tokens: body.studyMode === true ? 2400 : 1800
+              })
+            });
+            const continuationPayload = await continuation.json().catch(() => ({}));
+            const continuationText = String(continuationPayload?.choices?.[0]?.message?.content || "").trim();
+            if (continuation.ok && continuationText) {
+              finalReply = finalReply.trimEnd() + "\n\n" + continuationText;
+              break;
+            }
+          } catch (continuationError) {
+            if (continuationError?.name === "AbortError") throw continuationError;
+          }
+        }
+      }
+      const hasMarkdownTable = value => {
+        const lines = String(value || "").replace(/\r/g, "").split("\n");
+        return lines.some((line, index) => line.includes("|") && index + 1 < lines.length
+          && /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[index + 1]));
+      };
+      if (comparisonIntent && !hasMarkdownTable(finalReply) && !requestedArtifactType && !codeRequest && body.quizMode !== true && finalReply.trim()) {
+        const repairModels = [...new Set([String(data?.model || ""), ...chatModels])].filter(Boolean);
+        for (const repairModel of repairModels) {
+          try {
+            const repairResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
+              signal: request.signal,
+              body: JSON.stringify({
+                model: repairModel,
+                messages: [
+                  systemMessage,
+                  ...selectedMessages,
+                  { role: "assistant", content: finalReply },
+                  { role: "user", content: "أعد تنظيم الإجابة السابقة كاملة دون حذف أي معلومة مفيدة. أخرج الإجابة كاملة باللغة نفسها، واجعل المقارنة في جدول Markdown حقيقي. اجعل أول عنوان عمود هو بالضبط: وجه المقارنة. اكتب أسماء الأشياء التي طلب المستخدم مقارنتها كعناوين الأعمدة التالية. أضف صف فاصل صحيحًا ثم صفًا لكل وجه مقارنة. لا تضع الجدول داخل كود، ولا تستبدل الإجابة الكاملة بثلاث جمل. أخرج الجدول مع الشرح الكامل." }
+                ],
+                temperature: 0.2,
+                reasoning_effort: repairModel === VISION_MODEL ? "none" : "low",
+                max_completion_tokens: body.studyMode === true ? 3800 : 3200
+              })
+            });
+            const repairPayload = await repairResponse.json().catch(() => ({}));
+            const repairedText = String(repairPayload?.choices?.[0]?.message?.content || "").trim();
+            if (repairResponse.ok && hasMarkdownTable(repairedText) && repairedText.length >= Math.min(180, Math.floor(finalReply.length * 0.45))) {
+              finalReply = repairedText;
+              break;
+            }
+          } catch (repairError) {
+            if (repairError?.name === "AbortError") throw repairError;
+          }
+        }
+      }
       const looksLikeSourceCode = value => {
         const source = String(value || "").toLowerCase();
         return ["<!doctype html","<html","<script","function ","const ","let ","var ","print("].some(token => source.includes(token));
