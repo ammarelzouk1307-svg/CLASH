@@ -667,6 +667,9 @@ export default {
     try {
       const body = await request.json();
       const quizQuestionCount = Math.max(1, Math.min(20, Math.floor(Number(body.quizQuestionCount) || 5)));
+      const quizRecentQuestions = Array.isArray(body.quizRecentQuestions)
+        ? body.quizRecentQuestions.map(value => String(value ?? "").trim()).filter(Boolean).slice(0, 40)
+        : [];
       if (!Array.isArray(body.messages) || body.messages.length === 0) {
         return new Response(JSON.stringify({ error: "Messages are required." }), {
           status: 400,
@@ -906,6 +909,26 @@ export default {
         const normalizeText = text => String(text ?? "").toLowerCase().normalize("NFKC")
           .replace(/[إأآ]/g, "ا").replace(/[ىي]/g, "ي").replace(/ة/g, "ه")
           .replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
+        const quizStopWords = new Set(["ما","ماذا","هل","هو","هي","في","من","على","الى","عن","مع","هذا","هذه","ذلك","التي","الذي","كان","كانت","يكون","تكون","بعد","قبل","عند","اذكر","وضح","اختر","اكتب","كيف","متى","اين","لماذا","اي","اذا","ثم","او","وما","وهو","وهي"]);
+        const quizTokens = value => new Set(normalizeText(value).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(token => token.length >= 3 && !quizStopWords.has(token)));
+        const isRepeatedQuizQuestion = (candidate, previous) => {
+          const normalizedCandidate = normalizeText(candidate);
+          const candidateTokens = quizTokens(candidate);
+          for (const oldQuestion of previous) {
+            const normalizedOld = normalizeText(oldQuestion);
+            if (normalizedCandidate && normalizedCandidate === normalizedOld) return true;
+            const oldTokens = quizTokens(oldQuestion);
+            if (candidateTokens.size < 3 || oldTokens.size < 3) continue;
+            let overlap = 0;
+            for (const token of candidateTokens) if (oldTokens.has(token)) overlap++;
+            const union = candidateTokens.size + oldTokens.size - overlap;
+            const jaccard = union ? overlap / union : 0;
+            const coverage = overlap / Math.min(candidateTokens.size, oldTokens.size);
+            if (overlap >= 3 && jaccard >= 0.78 && coverage >= 0.88) return true;
+          }
+          return false;
+        };
+        const seenQuizQuestions = quizRecentQuestions.slice();
         const clean = [];
         for (const item of rows.slice(0, quizQuestionCount)) {
           const question = String(item?.question || item?.prompt || item?.text || item?.q || "").trim();
@@ -923,6 +946,8 @@ export default {
             else correctIndex = options.findIndex(option => normalizeText(option) === answerText);
           }
           if (!question || options.length !== 4 || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) return null;
+          if (isRepeatedQuizQuestion(question, seenQuizQuestions)) return null;
+          seenQuizQuestions.push(question);
           clean.push({ question, options, correctIndex, explanation: String(item?.explanation || item?.reason || "") });
         }
         return clean.length === quizQuestionCount ? { questions: clean } : null;
@@ -941,7 +966,7 @@ export default {
           body: JSON.stringify({
             model,
             messages,
-            temperature: body.quizMode === true ? 0.4 : 0.7,
+            temperature: body.quizMode === true ? 0.88 : 0.7,
             reasoning_effort: model === VISION_MODEL ? "none" : "low",
             ...(body.quizMode === true ? { reasoning_format: "hidden" } : {}),
             max_completion_tokens: body.quizMode === true ? 4200 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4800 : 1800),
@@ -954,7 +979,7 @@ export default {
             const quizText = String(payload?.choices?.[0]?.message?.content || "");
             const normalizedQuiz = normalizeQuizReply(quizText);
             if (payload?.choices?.[0]?.finish_reason === "length" || !normalizedQuiz) {
-              lastChatError = "The model did not return a complete structured quiz.";
+              lastChatError = "The model returned an incomplete, invalid, or repeated quiz question set.";
               continue;
             }
             payload.choices[0].message.content = JSON.stringify(normalizedQuiz);
@@ -994,7 +1019,7 @@ export default {
             const cfResult = await env.AI.run(cfModel, {
               messages,
               max_tokens: body.quizMode === true ? 3800 : ((requestedArtifactType || body.projectMode === true || codeRequest) ? 4000 : 1600),
-              temperature: body.quizMode === true ? 0.15 : 0.65,
+              temperature: body.quizMode === true ? 0.88 : 0.65,
               ...(body.quizMode === true ? { response_format: { type: "json_object" } } : {})
             });
             const cfText = String(cfResult?.response || cfResult?.result?.response || cfResult?.output_text || "").trim();
