@@ -1710,6 +1710,7 @@ function renderSavedHistoryFallback(items){
   const bubble=document.createElement('div');bubble.className='bubble';
   if(item.role==='assistant')renderAssistantReply(bubble,String(item.content||''));else bubble.textContent=String(item.content||'');
   line.append(tag,bubble);conversation.append(line);
+  if(item.role==='assistant')addAssistantCopy(line,String(item.content||''));
  });
 }
 function migrateSavedProjectCodeCards(){
@@ -2786,14 +2787,71 @@ function sanitizeReplyMarkup(value){
  const parts=String(value??'').split('```');
  return parts.map((part,index)=>index%2?part:part.replace(/<br[^>]*>/gi,'').replace(/&lt;br[^&]*&gt;/gi,'').replace(/•/g,'-')).join('```');
 }
+function clashParsePipeRow(line){
+ let raw=String(line||'').trim();
+ if(raw.startsWith('|'))raw=raw.slice(1);
+ if(raw.endsWith('|')&&!raw.endsWith('\\|'))raw=raw.slice(0,-1);
+ const cells=[];let cell='',escaped=false;
+ for(const char of raw){
+  if(char==='|'&&!escaped){cells.push(cell);cell='';escaped=false;continue;}
+  cell+=char;
+  if(char==='\\'&&!escaped)escaped=true;else escaped=false;
+ }
+ cells.push(cell);
+ return cells.map(value=>value.trim().replace(/\\\|/g,'|').replace(/\\\\/g,'\\'));
+}
+function clashIsPipeSeparator(line){
+ const cells=clashParsePipeRow(line);
+ return cells.length>=2&&cells.every(cell=>/^:?-{3,}:?$/.test(cell.replace(/\s/g,'')));
+}
+function clashParsePipeTableAt(lines,index){
+ if(index<0||index+1>=lines.length||!String(lines[index]||'').includes('|')||!clashIsPipeSeparator(lines[index+1]))return null;
+ const headers=clashParsePipeRow(lines[index]);
+ if(headers.length<2)return null;
+ const width=headers.length,rows=[];let cursor=index+2;
+ while(cursor<lines.length){
+  const line=String(lines[cursor]||'').trim();
+  if(!line||!line.includes('|'))break;
+  const cells=clashParsePipeRow(line);
+  if(cells.length<2)break;
+  rows.push(Array.from({length:width},(_,i)=>cells[i]??''));
+  cursor++;
+ }
+ return {headers,rows,next:cursor};
+}
+function clashExtractMarkdownTables(value){
+ const lines=String(value||'').replace(/\r/g,'').split('\n'),tables=[];
+ for(let i=0;i<lines.length;){
+  const table=clashParsePipeTableAt(lines,i);
+  if(table){tables.push({headers:table.headers,rows:table.rows});i=table.next;}
+  else i++;
+ }
+ return tables;
+}
 function renderFormattedText(target,text){
  text=sanitizeReplyMarkup(text);
- const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
- const fmt=v=>{let x=esc(v);x=x.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');return x;};
+ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ const fmt=v=>{let x=esc(v);x=x.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');return x.replace(/&lt;br\s*\/?&gt;/gi,'<br>');};
  const lines=String(text??'').replace(/\r/g,'').split('\n');let out='',p=[],items=[],kind='';
- const fp=()=>{if(p.length){out+='<p class=\"reply-paragraph\">'+p.map(fmt).join('<br>')+'</p>';p=[];}};
- const fl=()=>{if(items.length){let t=kind==='ol'?'ol':'ul';out+='<'+t+' class=\"reply-list\">'+items.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</'+t+'>';items=[];kind='';}};
- for(const raw of lines){let l=raw.trim();if(!l){fp();fl();continue;}let h=l.match(/^(#{1,3})\s+(.+)$/),b=l.match(/^[-*+]\s+(.+)$/),n=l.match(/^\\d+[.)]\s+(.+)$/);if(h){fp();fl();let z=Math.min(5,h[1].length+2);out+='<h'+z+'>'+fmt(h[2])+'</h'+z+'>';continue;}if(b||n){fp();let t=n?'ol':'ul';if(kind&&kind!==t)fl();kind=t;items.push((b||n)[1]);continue;}fl();p.push(raw);}fp();fl();target.innerHTML=out||fmt(text);
+ const fp=()=>{if(p.length){out+='<p class="reply-paragraph">'+p.map(fmt).join('<br>')+'</p>';p=[];}};
+ const fl=()=>{if(items.length){let t=kind==='ol'?'ol':'ul';out+='<'+t+' class="reply-list">'+items.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</'+t+'>';items=[];kind='';}};
+ for(let i=0;i<lines.length;){
+  const table=clashParsePipeTableAt(lines,i);
+  if(table){
+   fp();fl();
+   out+='<div class="reply-table-wrap" dir="rtl"><table class="reply-table"><thead><tr>'+table.headers.map(cell=>'<th scope="col">'+fmt(cell)+'</th>').join('')+'</tr></thead><tbody>';
+   table.rows.forEach(row=>{out+='<tr>'+row.map(cell=>'<td>'+fmt(cell)+'</td>').join('')+'</tr>'});
+   out+='</tbody></table></div>';
+   i=table.next;continue;
+  }
+  const raw=lines[i++],l=raw.trim();
+  if(!l){fp();fl();continue;}
+  let h=l.match(/^(#{1,3})\s+(.+)$/),b=l.match(/^[-*+]\s+(.+)$/),n=l.match(/^\d+[.)]\s+(.+)$/);
+  if(h){fp();fl();let z=Math.min(5,h[1].length+2);out+='<h'+z+'>'+fmt(h[2])+'</h'+z+'>';continue;}
+  if(b||n){fp();let t=n?'ol':'ul';if(kind&&kind!==t)fl();kind=t;items.push((b||n)[1]);continue;}
+  fl();p.push(raw);
+ }
+ fp();fl();target.innerHTML=out||fmt(text);
 }
 function appendCodeCard(target,source,language){
  const codeText=String(source??'').replace(/\r/g,'');
@@ -3440,9 +3498,96 @@ function createCopyButton(text,kind,label){
   });
   return button;
 }
+function clashExcelColumnName(index){
+ let name='',n=Math.max(0,Number(index)||0)+1;
+ while(n){const rem=(n-1)%26;name=String.fromCharCode(65+rem)+name;n=Math.floor((n-1)/26)}
+ return name;
+}
+function clashExcelXmlEscape(value){
+ return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function clashExcelCrc32(bytes){
+ if(!clashExcelCrc32.table)clashExcelCrc32.table=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);return c>>>0});
+ let crc=0xffffffff,table=clashExcelCrc32.table;
+ for(let i=0;i<bytes.length;i++)crc=table[(crc^bytes[i])&255]^(crc>>>8);
+ return (crc^0xffffffff)>>>0;
+}
+function clashExcelZipStore(files){
+ const encoder=new TextEncoder(),localParts=[],centralParts=[];let offset=0;
+ const viewOf=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ for(const file of files){
+  const name=encoder.encode(file.name),data=encoder.encode(file.content),crc=clashExcelCrc32(data);
+  const local=new Uint8Array(30),lv=viewOf(local);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+  lv.setUint16(10,0,true);lv.setUint16(12,0x21,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);
+  localParts.push(local,name,data);
+  const central=new Uint8Array(46),cv=viewOf(central);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
+  cv.setUint16(12,0,true);cv.setUint16(14,0x21,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+  cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);
+  centralParts.push(central,name);
+  offset+=local.length+name.length+data.length;
+ }
+ const centralSize=centralParts.reduce((sum,part)=>sum+part.length,0),end=new Uint8Array(22),ev=viewOf(end);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+ ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+ return new Blob([...localParts,...centralParts,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function clashBuildWorksheetXml(table){
+ const matrix=[table.headers,...table.rows],width=Math.max(1,table.headers.length),columnWidths=Array.from({length:width},(_,col)=>{
+  const max=matrix.reduce((value,row)=>Math.max(value,String(row[col]??'').length),10);return Math.max(12,Math.min(42,max+3));
+ });
+ const cols='<cols>'+columnWidths.map((width,index)=>'<col min="'+(index+1)+'" max="'+(index+1)+'" width="'+width+'" customWidth="1"/>').join('')+'</cols>';
+ const rows=matrix.map((row,rowIndex)=>{
+  const cells=Array.from({length:width},(_,col)=>{
+   const value=clashExcelXmlEscape(row[col]??''),ref=clashExcelColumnName(col)+(rowIndex+1),style=rowIndex===0?' s="1"':'';
+   return '<c r="'+ref+'"'+style+' t="inlineStr"><is><t xml:space="preserve">'+value+'</t></is></c>';
+  }).join('');
+  return '<row r="'+(rowIndex+1)+'"'+(rowIndex===0?' ht="27" customHeight="1"':'')+'>'+cells+'</row>';
+ }).join('');
+ const lastCell=clashExcelColumnName(width-1)+(matrix.length||1);
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView showGridLines="1" rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="21"/>'+cols+'<sheetData>'+rows+'</sheetData><autoFilter ref="A1:'+lastCell+'"/></worksheet>';
+}
+function clashDownloadExcel(tables){
+ const clean=(Array.isArray(tables)?tables:[]).filter(table=>table&&Array.isArray(table.headers)&&table.headers.length>=2);
+ if(!clean.length)throw new Error('لا يوجد جدول صالح للتصدير.');
+ const sheetFiles=clean.map((table,index)=>({name:'xl/worksheets/sheet'+(index+1)+'.xml',content:clashBuildWorksheetXml(table)}));
+ const sheets=clean.map((table,index)=>'<sheet name="جدول '+(index+1)+'" sheetId="'+(index+1)+'" r:id="rId'+(index+1)+'"/>').join('');
+ const workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>'+sheets+'</sheets></workbook>';
+ const sheetRels=clean.map((table,index)=>'<Relationship Id="rId'+(index+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(index+1)+'.xml"/>').join('');
+ const stylesRel='<Relationship Id="rId'+(clean.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+ const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheetRels+stylesRel+'</Relationships>';
+ const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FF151515"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4C542"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD9D9D9"/></left><right style="thin"><color rgb="FFD9D9D9"/></right><top style="thin"><color rgb="FFD9D9D9"/></top><bottom style="thin"><color rgb="FFD9D9D9"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+clean.map((table,index)=>'<Override PartName="/xl/worksheets/sheet'+(index+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>';
+ const rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+ const files=[{name:'[Content_Types].xml',content:contentTypes},{name:'_rels/.rels',content:rootRels},{name:'xl/workbook.xml',content:workbook},{name:'xl/_rels/workbook.xml.rels',content:rels},{name:'xl/styles.xml',content:styles},...sheetFiles];
+ const blob=clashExcelZipStore(files),url=URL.createObjectURL(blob),link=document.createElement('a');
+ const stamp=new Date().toISOString().slice(0,10);link.href=url;link.download='CLASH-tables-'+stamp+'.xlsx';link.style.display='none';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function clashCreateTableExportButton(text){
+ const tables=clashExtractMarkdownTables(text);if(!tables.length)return null;
+ const button=document.createElement('button');button.type='button';button.className='assistant-table-export';button.title='تنزيل الجدول Excel';button.setAttribute('aria-label','تنزيل الجدول كملف Excel');button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>';
+ button.addEventListener('click',()=>{
+  try{clashDownloadExcel(tables);button.classList.add('copied');button.title='تم إنشاء ملف Excel';button.setAttribute('aria-label','تم تنزيل ملف Excel');button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';setTimeout(()=>{if(button.isConnected){button.classList.remove('copied');button.title='تنزيل الجدول Excel';button.setAttribute('aria-label','تنزيل الجدول كملف Excel');button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>'}},1500)}
+  catch(error){button.title='تعذر إنشاء ملف Excel';button.setAttribute('aria-label','تعذر إنشاء ملف Excel');}
+ });
+ return button;
+}
+function studyAddAssistantActions(bubble,text){
+ const line=bubble?.closest?.('.study-msg');if(!line||!String(text||'').trim())return;
+ line.querySelector('.study-msg-actions')?.remove();
+ const actions=document.createElement('div');actions.className='assistant-actions study-msg-actions';
+ actions.append(createCopyButton(String(text),'assistant-copy','نسخ الرد'));
+ const exportButton=clashCreateTableExportButton(text);if(exportButton)actions.append(exportButton);
+ line.append(actions);
+}
+
 function addAssistantCopy(line,text){
+  line.querySelector('.assistant-actions')?.remove();
   const actions=document.createElement('div');actions.className='assistant-actions';
-  actions.append(createCopyButton(text,'assistant-copy','نسخ الرد'));line.append(actions);
+  actions.append(createCopyButton(text,'assistant-copy','نسخ الرد'));
+  const exportButton=clashCreateTableExportButton(text);if(exportButton)actions.append(exportButton);
+  line.append(actions);
 }
 
 function clashNormalize(value){
@@ -4629,7 +4774,7 @@ function studyRenderAssistantContent(container,value){
 }
 let studyMapSequence=0;
 function studyMessage(role,text){studyMessages.hidden=false;const box=document.createElement('article');box.className='study-msg '+role;const label=document.createElement('small');label.textContent=role==='assistant'?'مساعدك التعليمي':'أنت';const bubble=document.createElement('div');bubble.className='study-bubble';bubble.dir='auto';if(role==='assistant')studyRenderAssistantContent(bubble,text);else bubble.textContent=text;box.append(label,bubble);studyMessages.append(box);requestAnimationFrame(refreshScrollBottomButton);return bubble}
-function studyRenderMessages(){studyMessages.replaceChildren();const hasMessages=studyHistory.length>0;studyWelcome.hidden=hasMessages;studyMessages.hidden=!hasMessages;studyHistory.forEach(x=>studyMessage(x.role==='assistant'?'assistant':'user',String(x.content||'')));studyMessages.scrollTop=studyMessages.scrollHeight;requestAnimationFrame(refreshScrollBottomButton)}
+function studyRenderMessages(){studyMessages.replaceChildren();const hasMessages=studyHistory.length>0;studyWelcome.hidden=hasMessages;studyMessages.hidden=!hasMessages;studyHistory.forEach(x=>{const role=x.role==='assistant'?'assistant':'user',value=String(x.content||''),bubble=studyMessage(role,value);if(role==='assistant')studyAddAssistantActions(bubble,value)});studyMessages.scrollTop=studyMessages.scrollHeight;requestAnimationFrame(refreshScrollBottomButton)}
 function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();closeChatDrawer();app.classList.remove('media-library-open');app.classList.add('study-mode-hidden');studySpace.hidden=false;studySpaceActive=true;studyComposerSlot.append(composerWrap);app.classList.remove('writing');studySpace.classList.remove('study-drawer-open');studyDrawerBackdrop.classList.remove('open');studySide.setAttribute('aria-hidden','true');studyMenuButton.setAttribute('aria-expanded','false');studySpace.classList.add('open');studyRenderMessages();studyRenderList();update();requestAnimationFrame(refreshScrollBottomButton);studyInput.focus()}
 function closeStudySpace(){studySave();studySpace.classList.remove('open','study-drawer-open');studyMenuButton.setAttribute('aria-expanded','false');studySide.setAttribute('aria-hidden','true');studyInput.blur();setTimeout(()=>{if(!studySpace.classList.contains('open')){studySpace.hidden=true;studySpaceActive=false;composerHome.parentNode.insertBefore(composerWrap,composerHome.nextSibling);app.classList.remove('study-mode-hidden');update()}},230)}
 function toggleStudyDrawer(force){const show=typeof force==='boolean'?force:!studySpace.classList.contains('study-drawer-open');studySpace.classList.toggle('study-drawer-open',show);studyDrawerBackdrop.classList.toggle('open',show);studyMenuButton.setAttribute('aria-expanded',String(show));studySide.setAttribute('aria-hidden',String(!show))}
@@ -4744,12 +4889,13 @@ async function studyAsk(){
   const modelMessages=studyHistory.slice(-24).map((item,index,all)=>index===all.length-1?{...item,content:q+(attachmentContext?'\\n\\nاقرأ محتوى المرفقات التالية واستخدمه في الشرح:\\n'+attachmentContext:'')+gradingQuizContext}:item);
   const res=await fetch(base+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:modelMessages,studyMode:true,searchContext})});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'تعذر الاتصال بمساعد الدراسة.');
-  const reply=String(data.reply||'لم يصل رد واضح.');b.replaceChildren();studyRenderAssistantContent(b,reply+(searchNote?'\n\n'+searchNote:''));
+  const reply=String(data.reply||'لم يصل رد واضح.'),visibleReply=reply+(searchNote?'\n\n'+searchNote:'');b.replaceChildren();studyRenderAssistantContent(b,visibleReply);
   if(searchSources.length){
    const sourceBox=document.createElement('div');sourceBox.className='study-source-list';const title=document.createElement('strong');title.textContent='مصادر البحث'+(searchSources.some(item=>item.engine==='Google')?' · Google':'');sourceBox.append(title);
    searchSources.forEach(item=>{const a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title+' · '+item.domain+(item.engine==='Google'?' · Google':'');sourceBox.append(a)});b.append(sourceBox);
   }
-  studyHistory.push({role:'assistant',content:reply+(searchNote?'\n\n'+searchNote:'')});studySave();if(isQuizCorrection)clashActiveQuizForGrading=[];
+  studyAddAssistantActions(b,visibleReply);
+  studyHistory.push({role:'assistant',content:visibleReply});studySave();if(isQuizCorrection)clashActiveQuizForGrading=[];
   if(voiceMode){voiceShouldSpeak=true;speakClashReply(reply)}
  }catch(e){const error='تعذر الرد: '+String(e.message||e).slice(0,250);b.textContent=error;studyHistory.push({role:'assistant',content:error});studySave()}
  finally{studyBusy=false;studySendButton.disabled=false;update();studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight}
@@ -5359,4 +5505,22 @@ body.clash-study-locked{overscroll-behavior:none!important}
 .study-map-card svg{display:block;width:100%;height:auto;max-height:390px;border:1px solid #ffffff12;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#243b4655,transparent 65%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 30px),#0b141c}
 .study-map-gridline{fill:none;stroke:#d3e6e91a;stroke-width:1;stroke-dasharray:3 6}.study-map-route{fill:none;stroke:#66d5c1;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 7;filter:drop-shadow(0 0 5px #55ddc666)}
 .study-map-point{fill:#f3d77b;stroke:#10222a;stroke-width:3}.study-map-point.start{fill:#6fe0b0}.study-map-point.end{fill:#f08d80}.study-map-place{fill:#f5f4eb;font-size:14px;font-weight:700;paint-order:stroke;stroke:#101820;stroke-width:4px;stroke-linejoin:round}
-.study-map-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.study-map-legend span{padding:5px 8px;border:1px solid #d9e9e21e;border-radius:20px;background:#ffffff08;color:#dbe8e5;font-size:10px}.study-map-caption{margin:9px 2px 0!important;color:#91a4ad;font-size:10px;line-height:1.7}.study-map-explanation{margin-bottom:6px}</style>
+.study-map-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.study-map-legend span{padding:5px 8px;border:1px solid #d9e9e21e;border-radius:20px;background:#ffffff08;color:#dbe8e5;font-size:10px}.study-map-caption{margin:9px 2px 0!important;color:#91a4ad;font-size:10px;line-height:1.7}.study-map-explanation{margin-bottom:6px}
+/* Consistent Markdown tables in regular chat and the study workspace. */
+.reply-table-wrap{width:100%;max-width:100%;margin:13px 0 15px;overflow:auto;overscroll-behavior-x:contain;border:1px solid #ffffff22;border-radius:13px;background:linear-gradient(145deg,#171717,#101010);box-shadow:0 8px 24px #0003;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.reply-table{width:100%;min-width:max-content;border-collapse:separate;border-spacing:0;color:inherit;font-size:13px;line-height:1.75}
+.reply-table th,.reply-table td{min-width:92px;max-width:360px;padding:10px 12px;text-align:right;vertical-align:top;border-bottom:1px solid #ffffff14;border-left:1px solid #ffffff10;white-space:normal;overflow-wrap:anywhere}
+.reply-table th{background:linear-gradient(135deg,#423719,#29210f);color:#ffe18a;font-weight:800;border-bottom:1px solid #f4c54266}
+.reply-table tbody tr:nth-child(even) td{background:#ffffff06}
+.reply-table tbody tr:last-child td{border-bottom:0}
+.reply-table th:last-child,.reply-table td:last-child{border-left:0}
+.study-bubble .reply-table-wrap{background:linear-gradient(145deg,#19232a,#101a20);border-color:#77cbb333}
+.study-bubble .reply-table th{background:linear-gradient(135deg,#284b48,#1b3436);color:#b8f0dd;border-bottom-color:#67cbb377}
+.assistant-table-export{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #303b35;border-radius:9px;background:#151d19;color:#a9d7ba;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.assistant-table-export svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.assistant-table-export:hover{background:#203329;border-color:#557b61;color:#e2ffe9;transform:translateY(-1px)}
+.assistant-table-export.copied{background:#26352c;border-color:#52735c;color:#d8ffe1}
+.study-msg-actions{align-self:flex-start;margin:0 2px 3px;padding-inline-start:3px}
+.study-msg-actions .assistant-copy{border-color:transparent}
+@media(max-width:600px){.reply-table th,.reply-table td{padding:8px 9px;font-size:12px;min-width:84px}.reply-table-wrap{border-radius:10px}}
+</style>
