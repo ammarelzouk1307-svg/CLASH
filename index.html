@@ -1256,12 +1256,14 @@ body.light-theme .send-button,body.light-theme .new-chat-button,body.light-theme
 @keyframes clashQuizAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
 /* CLASH cinematic New Year intro: logo first, year reveals after. */
-.clash-intro{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;animation:clashIntroExit .7s 3.65s ease forwards;pointer-events:none}
-.clash-intro-name{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(54px,13vw,112px);letter-spacing:clamp(2px,1vw,8px);color:#ffca05;text-shadow:5px 7px 0 #742727,0 0 24px #ffca0530;opacity:0;transform:scale(.92);animation:clashNameIn 1.15s .2s cubic-bezier(.16,1,.3,1) forwards}
-.clash-intro-year{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(27px,7vw,52px);letter-spacing:5px;color:#d9a900;text-shadow:3px 4px 0 #4c3511,0 0 18px #ffca0530;opacity:0;transform:translateY(15px);animation:clashYearIn .75s 1.8s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes clashNameIn{to{opacity:1;transform:scale(1)}}@keyframes clashYearIn{to{opacity:1;transform:translateY(0)}}@keyframes clashIntroExit{to{opacity:0;visibility:hidden}}
+.clash-intro{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000;animation:clashIntroExit .7s 3.65s ease forwards;pointer-events:none}
+.clash-intro-logo{display:block;width:clamp(76px,18vw,112px);height:auto;max-height:112px;object-fit:contain;opacity:0;transform:translateY(12px) scale(.84);filter:drop-shadow(0 0 22px #ffca0560);animation:clashLogoIn .9s .12s cubic-bezier(.16,1,.3,1) forwards}
+.clash-intro-name{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(54px,13vw,112px);letter-spacing:clamp(2px,1vw,8px);color:#ffca05;text-shadow:5px 7px 0 #742727,0 0 24px #ffca0530;opacity:0;transform:scale(.92);animation:clashNameIn 1.15s .62s cubic-bezier(.16,1,.3,1) forwards}
+.clash-intro-year{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(27px,7vw,52px);letter-spacing:5px;color:#d9a900;text-shadow:3px 4px 0 #4c3511,0 0 18px #ffca0530;opacity:0;transform:translateY(15px);animation:clashYearIn .75s 1.95s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes clashLogoIn{to{opacity:1;transform:translateY(0) scale(1)}}@keyframes clashNameIn{to{opacity:1;transform:scale(1)}}@keyframes clashYearIn{to{opacity:1;transform:translateY(0)}}@keyframes clashIntroExit{to{opacity:0;visibility:hidden}}
 .brand{display:none!important}
-@media(prefers-reduced-motion:reduce){.clash-intro-name,.clash-intro-year,.clash-intro{animation-duration:.01ms!important;animation-delay:0ms!important}}
+@media(max-width:480px){.clash-intro{gap:8px}.clash-intro-logo{width:82px;max-height:82px}.clash-intro-name{font-size:clamp(48px,14vw,72px)}}
+@media(prefers-reduced-motion:reduce){.clash-intro-logo,.clash-intro-name,.clash-intro-year,.clash-intro{animation-duration:.01ms!important;animation-delay:0ms!important}}
 </style>
 
 <style id="clash-pdf-auto-layout">
@@ -1352,7 +1354,7 @@ html.clash-new-year-2027 .clash-new-year-confetti i:nth-child(8){left:56%;top:77
 \n<style id="clash-logo-2027-image-style">.brand-logo-2027{display:block;width:min(370px,94vw);height:auto;max-height:150px;object-fit:contain;margin:0 auto 2px}.brand{height:150px!important}.brand .prompt{margin-top:0!important}html.clash-new-year-2027 .brand-b,html.clash-new-year-2027 .brand-rest,html.clash-new-year-2027 .brand-letter,html.clash-new-year-2027 .brand-balloon,html.clash-new-year-2027 .clash-new-year-confetti{display:none!important}</style>\n</head>
 <body>
 <div class="app" id="app">
-<div class="clash-intro" id="clashIntro" aria-label="CLASH 2027"><div class="clash-intro-name">CLASH</div><div class="clash-intro-year">2027</div></div>
+<div class="clash-intro" id="clashIntro" aria-label="CLASH 2027"><img class="clash-intro-logo" src="/icon.svg?v=clash-startup-logo-20261231" alt="شعار CLASH" width="112" height="112" decoding="async"><div class="clash-intro-name">CLASH</div><div class="clash-intro-year">2027</div></div>
 
 <button class="menu-trigger" id="menuButton" type="button" aria-label="فتح قائمة المحادثات" aria-expanded="false" title="المحادثات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
