@@ -2828,7 +2828,7 @@ function clashExtractMarkdownTables(value){
  }
  return tables;
 }
-function renderFormattedText(target,text){
+function renderFormattedText(target,text,append=false){
  text=sanitizeReplyMarkup(text);
  const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
  const fmt=v=>{let x=esc(v);x=x.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');return x.replace(/&lt;br\s*\/?&gt;/gi,'<br>');};
@@ -2854,7 +2854,7 @@ function renderFormattedText(target,text){
   if(b||n){fp();let t=n?'ol':'ul';if(kind&&kind!==t)fl();kind=t;items.push((b||n)[1]);continue;}
   fl();p.push(raw);
  }
- fp();fl();target.innerHTML=out||fmt(text);
+ fp();fl();const html=out||fmt(text);if(append)target.insertAdjacentHTML('beforeend',html);else target.innerHTML=html;
 }
 function appendCodeCard(target,source,language){
  const codeText=String(source??'').replace(/\r/g,'');
@@ -2899,13 +2899,13 @@ function renderSmartText(target,text){
   if(wholeCode){appendCodeCard(target,wholeCode.source,wholeCode.language);target.classList.add('code-response');return}
   const lines=text.replace(/\r/g,'').split('\n');
   let normal=[],code=[];
-  const flushNormal=()=>{if(normal.length){renderFormattedText(target,normal.join('\n'));normal=[]}};
+  const flushNormal=()=>{if(normal.length){renderFormattedText(target,normal.join('\n'),true);normal=[]}};
   const flushCode=()=>{
     if(!code.length)return;
     const source=code.join('\n').trim();
     const detected=detectBareCodeBlock(source);
     if(detected)appendCodeCard(target,detected.source,detected.language);
-    else renderFormattedText(target,source);
+    else renderFormattedText(target,source,true);
     code=[];
   };
   for(const line of lines){
