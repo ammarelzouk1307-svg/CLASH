@@ -1510,7 +1510,7 @@ body.light-theme .theme-control .theme-swatch[aria-pressed=true],body.light-them
 body.light-theme .sky-theme-row{background:linear-gradient(145deg,#fff,#f0f2f7)!important;border-color:#dce1e9!important;box-shadow:inset 0 1px 0 #fff,0 9px 24px #0f172a0a!important}
 body.light-theme .sky-theme-copy strong{color:#172033!important}
 body.light-theme .sky-theme-copy small{color:#64748b!important}
-@media(max-width:420px){.sky-theme-row{gap:5px!important;padding:8px!important}.sky-switch{width:100px!important;min-width:100px!important}.sky-switch .orb{width:40px!important;height:40px!important}[data-theme="dark"] .sky-switch .orb{left:54px!important}[data-theme="dark"] .sky-switch .halo{left:74px!important}}
+@media(max-width:420px){.sky-theme-row{gap:8px!important;padding:8px!important}}
 @media(prefers-reduced-motion:reduce){.sky-switch,.sky-switch .halo,.sky-switch .orb,.sky-switch .clouds-layer,.sky-switch .stars-layer,.sky-switch .star{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -4921,7 +4921,7 @@ clashPdfPreviewReturn.addEventListener('click',()=>{clashClosePDFPreview();conve
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(clashPdfPreview.classList.contains('open'))clashClosePDFPreview();else if(clashImageLightbox.classList.contains('open'))closeClashImageLightbox()}});
 clashImageLightbox.addEventListener('click',event=>{if(event.target===clashImageLightbox)closeClashImageLightbox()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&clashImageLightbox.classList.contains('open'))closeClashImageLightbox()});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=clash-theme-v173',{updateViaCache:'none'}).then(registration=>registration.update().catch(()=>{})).catch(()=>{}))}
 conversation.addEventListener('scroll',()=>{if(isConversationNearBottom())conversationUserPausedFollow=false;else conversationUserPausedFollow=true;refreshScrollBottomButton()},{passive:true});
 document.getElementById('studyMessages')?.addEventListener('scroll',refreshScrollBottomButton,{passive:true});
 scrollBottomButton.addEventListener('click',()=>{
