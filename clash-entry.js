@@ -805,8 +805,10 @@ export default {
         requestedArtifactType = String(body.artifactChoice);
       }
       const comparisonIntent = /قارن|مقارن|المقارنه|الفرق بين|ما الفرق|ايه الفرق|ايه الاختلاف|وجه المقارنه|compare|differences?|contrast/i.test(normalizedFileIntentText);
-      if (comparisonIntent && !requestedArtifactType && body.quizMode !== true && !codeRequest) {
-        systemMessage.content += "\n\nMANDATORY COMPARISON ANSWER: Answer the user's comparison completely, then present the actual comparison itself in a valid Markdown pipe table. The very first column header must be exactly وجه المقارنة. The remaining headers must be the exact names of the requested concepts, not generic placeholders. Put one clear comparison criterion per row (such as definition, function, location, properties, process, or example as relevant). Include a valid Markdown separator row with three or more hyphens per column. Do not replace the table with bullets or prose. Keep necessary explanation before or after the table without deleting details.";
+      const tableRequestedIntent = /جدول|جداول|في جدول|داخل جدول|على شكل جدول|حط.*جدول|اعمل.*جدول|رتب.*جدول|put.*table|format.*table/i.test(normalizedFileIntentText);
+      const structuredTableIntent = comparisonIntent || tableRequestedIntent;
+      if (structuredTableIntent && !requestedArtifactType && body.quizMode !== true && !codeRequest) {
+        systemMessage.content += "\n\nMANDATORY STRUCTURED TABLE ANSWER: The user explicitly requested a comparison or a table. Answer all parts fully, then render the structured information as a real Markdown pipe table, never as aligned text, repeated hyphen lines, bullets, or a code block. For comparisons, the first column header must be exactly وجه المقارنة and the following column headers must be the actual names of the compared concepts. For non-comparison tables, choose clear descriptive headers that match the data. Include one valid separator row with three or more hyphens per column and keep the same number of cells in every row. Put each distinct criterion or record in its own row. Keep useful explanations outside the table without replacing or shortening the table.";
       }
       if (requestedArtifactType) {
         const pdfStyleGuide = requestedArtifactType === "pdf" ? ({
@@ -1121,7 +1123,7 @@ export default {
         return lines.some((line, index) => line.includes("|") && index + 1 < lines.length
           && /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[index + 1]));
       };
-      if (comparisonIntent && !hasMarkdownTable(finalReply) && !requestedArtifactType && !codeRequest && body.quizMode !== true && finalReply.trim()) {
+      if (structuredTableIntent && !hasMarkdownTable(finalReply) && !requestedArtifactType && !codeRequest && body.quizMode !== true && finalReply.trim()) {
         const repairModels = [...new Set([String(data?.model || ""), ...chatModels])].filter(Boolean);
         for (const repairModel of repairModels) {
           try {
