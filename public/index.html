@@ -2839,7 +2839,10 @@ function renderFormattedText(target,text){
   const table=clashParsePipeTableAt(lines,i);
   if(table){
    fp();fl();
-   out+='<div class="reply-table-wrap" dir="rtl"><table class="reply-table"><thead><tr>'+table.headers.map(cell=>'<th scope="col">'+fmt(cell)+'</th>').join('')+'</tr></thead><tbody>';
+   const comparisonTable=/^(?:وجه\s+المقارنة|وجه\s+المقارنه|comparison(?:\s+axis)?)$/i.test(String(table.headers[0]??'').trim());
+   const comparisonTableClass=comparisonTable?' reply-table-comparison':'';
+   const comparisonWrapClass=comparisonTable?' comparison-table-wrap':'';
+   out+='<div class="reply-table-wrap'+comparisonWrapClass+'" dir="rtl"><table class="reply-table'+comparisonTableClass+'"><thead><tr>'+table.headers.map(cell=>'<th scope="col">'+fmt(cell)+'</th>').join('')+'</tr></thead><tbody>';
    table.rows.forEach(row=>{out+='<tr>'+row.map(cell=>'<td>'+fmt(cell)+'</td>').join('')+'</tr>'});
    out+='</tbody></table></div>';
    i=table.next;continue;
@@ -5530,4 +5533,18 @@ body.clash-study-locked{overscroll-behavior:none!important}
 .study-msg-actions{align-self:flex-start;margin:0 2px 3px;padding-inline-start:3px}
 .study-msg-actions .assistant-copy{border-color:transparent}
 @media(max-width:600px){.reply-table th,.reply-table td{padding:8px 9px;font-size:12px;min-width:84px}.reply-table-wrap{border-radius:10px}}
+
+/* CLASH-COMPARISON-TABLE-AXIS-V1 */
+.reply-table-wrap.comparison-table-wrap{background:linear-gradient(145deg,#1b1a14,#101010);border-color:#f4c54245}
+.reply-table-comparison th:not(:first-child){text-align:center}
+.reply-table-comparison th:first-child,.reply-table-comparison td:first-child{position:sticky;right:0;z-index:2;width:126px;min-width:126px;background:#292416;border-left:1px solid #f4c54242;box-shadow:-5px 0 12px #0003}
+.reply-table-comparison thead th:first-child{z-index:4;background:linear-gradient(135deg,#5a451b,#352a12);color:#ffe8a6}
+.reply-table-comparison tbody td:first-child{color:#ffe3a0;font-weight:800}
+.reply-table-comparison tbody tr:nth-child(even) td:first-child{background:#332b1b}
+.reply-table-comparison tbody td:not(:first-child){min-width:145px}
+.study-bubble .reply-table-comparison thead th:first-child{background:linear-gradient(135deg,#28544b,#1b3735);color:#c2f4df}
+.study-bubble .reply-table-comparison tbody td:first-child{background:#19332e;color:#c2f4df}
+.study-bubble .reply-table-comparison tbody tr:nth-child(even) td:first-child{background:#21423a}
+@media(max-width:600px){.reply-table-comparison th:first-child,.reply-table-comparison td:first-child{width:112px;min-width:112px}.reply-table-comparison tbody td:not(:first-child){min-width:132px}}
+
 </style>
