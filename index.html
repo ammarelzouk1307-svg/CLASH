@@ -1469,6 +1469,47 @@ body.light-theme .theme-control .theme-swatch[aria-pressed=true],body.light-them
  .settings-actions{margin-top:10px!important;padding:11px 12px 14px!important}
 }
 @media(prefers-reduced-motion:reduce){#settingsSave:before,.voice-wave i,.solar-mode-toggle,.solar-mode-knob{animation:none!important;transition:none!important}}
+
+/* Consolidated theme control bar, placed only inside Settings. */
+.settings-section .controls-bar{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;
+ gap:13px!important;width:100%!important;margin:2px 0 0!important;padding:12px 14px!important;
+ border:1px solid color-mix(in srgb,var(--accent) 25%,#626262)!important;border-radius:20px!important;
+ background:color-mix(in srgb,var(--accent) 7%,#111216)!important;
+ box-shadow:0 14px 30px #0005,inset 0 1px 0 #ffffff16!important;backdrop-filter:blur(16px)!important;
+}
+.controls-bar .magnetic-wrap{padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;margin:0!important;direction:ltr!important}
+.controls-bar .sky-switch{width:110px!important;height:52px!important;min-width:110px!important;min-height:52px!important}
+.controls-bar .color-picker-group{
+ display:flex!important;flex:1 1 255px!important;min-width:230px!important;flex-wrap:wrap!important;
+ align-items:center!important;justify-content:center!important;gap:10px!important;padding:5px 0 5px 12px!important;
+ border-inline-start:1px solid color-mix(in srgb,var(--accent) 23%,#777)!important;direction:ltr!important;
+}
+.controls-bar .hue-swatch{
+ display:block!important;flex:0 0 26px!important;width:26px!important;min-width:26px!important;max-width:26px!important;
+ height:26px!important;min-height:26px!important;padding:0!important;border:2px solid #ffffff70!important;
+ border-radius:50%!important;background:var(--swatch)!important;box-shadow:0 2px 8px #0006!important;
+ cursor:pointer!important;transition:transform .22s cubic-bezier(.34,1.56,.64,1),outline .2s!important;
+}
+.controls-bar .hue-swatch:hover{transform:scale(1.18)!important}
+.controls-bar .hue-swatch[aria-pressed=true]{outline:2px solid var(--accent)!important;outline-offset:3px!important;transform:scale(1.12)!important}
+.controls-bar .hue-slider{
+ -webkit-appearance:none!important;appearance:none!important;flex:1 1 120px!important;width:120px!important;min-width:100px!important;
+ height:10px!important;padding:0!important;border:0!important;border-radius:12px!important;outline:none!important;
+ background:linear-gradient(to left,hsl(0 85% 55%),hsl(60 85% 55%),hsl(120 85% 48%),hsl(180 85% 48%),hsl(240 85% 58%),hsl(300 85% 58%),hsl(360 85% 55%))!important;
+ cursor:pointer!important;direction:ltr!important;
+}
+.controls-bar .hue-slider::-webkit-slider-thumb{-webkit-appearance:none!important;appearance:none!important;width:20px!important;height:20px!important;border:3px solid #fff!important;border-radius:50%!important;background:var(--accent)!important;box-shadow:0 2px 9px #0008!important;cursor:grab!important}
+.controls-bar .hue-slider::-moz-range-thumb{width:15px!important;height:15px!important;border:3px solid #fff!important;border-radius:50%!important;background:var(--accent)!important;box-shadow:0 2px 9px #0008!important;cursor:grab!important}
+.controls-bar .hue-slider:focus-visible{outline:2px solid var(--accent)!important;outline-offset:7px!important}
+body.light-theme .settings-section .controls-bar{background:linear-gradient(145deg,#fff,#f1f3f7)!important;border-color:#d9dde6!important;box-shadow:0 12px 28px #18203312,inset 0 1px 0 #fff!important}
+body.light-theme .controls-bar .color-picker-group{border-inline-start-color:#d9dde6!important}
+@media(max-width:600px){
+ .settings-section .controls-bar{gap:9px!important;padding:10px!important;border-radius:16px!important}
+ .controls-bar .color-picker-group{flex:1 1 100%!important;min-width:0!important;padding:10px 0 2px!important;border-inline-start:0!important;border-top:1px solid color-mix(in srgb,var(--accent) 23%,#777)!important;gap:12px!important}
+ .controls-bar .hue-slider{flex:1 1 100%!important;width:100%!important;margin:7px 4px 3px!important}
+}
+@media(prefers-reduced-motion:reduce){.controls-bar .hue-swatch,.controls-bar .sky-switch{transition:none!important}}
 </style>
 
 <style id="clash-sky-theme-switch-v1">
@@ -1582,7 +1623,7 @@ body.light-theme .sky-theme-copy small{color:#64748b!important}
 <div class="settings-overlay" id="settingsOverlay" hidden>
  <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <header class="settings-head"><div><strong id="settingsTitle">إعدادات CLASH</strong><span>الصوت وطريقة المحادثة</span></div><button id="settingsClose" type="button" aria-label="إغلاق">×</button></header>
-  <div class="settings-section"><h3>لون التطبيق والمظهر</h3><p>اختار اللون الأساسي والمظهر الليلي أو النهاري، وهيتطبقوا على واجهة CLASH والروابط.</p><div class="theme-control"><div class="theme-control-heading"><label>اختار لون CLASH</label><span>لونك هيظهر على الأزرار والعناصر المميزة</span></div><div class="theme-swatches" role="group" aria-label="لوحات الألوان"><button type="button" class="theme-swatch" data-color="#f4c542" style="--swatch:#f4c542" aria-label="ذهبي" aria-pressed="true"><i></i><span>ذهبي</span></button><button type="button" class="theme-swatch" data-color="#42c7f4" style="--swatch:#42c7f4" aria-label="أزرق" aria-pressed="false"><i></i><span>أزرق</span></button><button type="button" class="theme-swatch" data-color="#49d17d" style="--swatch:#49d17d" aria-label="أخضر" aria-pressed="false"><i></i><span>أخضر</span></button><button type="button" class="theme-swatch" data-color="#b47cff" style="--swatch:#b47cff" aria-label="بنفسجي" aria-pressed="false"><i></i><span>بنفسجي</span></button><button type="button" class="theme-swatch" data-color="#ff718b" style="--swatch:#ff718b" aria-label="وردي" aria-pressed="false"><i></i><span>وردي</span></button><button type="button" class="theme-swatch" data-color="#23c6b7" style="--swatch:#23c6b7" aria-label="فيروزي" aria-pressed="false"><i></i><span>فيروزي</span></button></div><div class="custom-color-row"><label for="primaryColorPicker">لون مخصص</label><input id="primaryColorPicker" type="color" value="#f4c542"></div><div class="appearance-heading"><label>مظهر التطبيق</label><span>اختار بين النهار والليل</span></div><div class="sky-theme-row"><div class="sky-theme-copy"><strong id="solarModeTitle">الوضع الليلي</strong><small id="solarModeSubtitle">اضغط للتبديل إلى النهاري</small></div><div class="magnetic-wrap" id="magnetic-area"><button class="sky-switch" id="theme-toggle" type="button" aria-label="تبديل الوضع النهاري والليلي" aria-pressed="true"><span class="halo"></span><span class="orb"><span class="crater crater-1"></span><span class="crater crater-2"></span><span class="crater crater-3"></span></span><span class="clouds-layer"><span class="cloud c1"></span><span class="cloud c2"></span></span><span class="stars-layer"><span class="star s1"></span><span class="star s2"></span><span class="star s3"></span><span class="star s4"></span></span></button></div></div><select id="appAppearance" aria-label="مظهر التطبيق" hidden><option value="dark">ليلي</option><option value="light">نهاري</option></select></div></div>
+  <div class="settings-section"><h3>لون التطبيق والمظهر</h3><p>اختار اللون الأساسي والمظهر الليلي أو النهاري، وهيتطبقوا على واجهة CLASH والروابط.</p><div class="theme-control"><div class="controls-bar" role="group" aria-label="التحكم في اللون والمظهر"><div class="magnetic-wrap" id="magnetic-area"><button class="sky-switch" id="theme-toggle" type="button" aria-label="تبديل الوضع النهاري والليلي" aria-pressed="true"><span class="halo"></span><span class="orb"><span class="crater crater-1"></span><span class="crater crater-2"></span><span class="crater crater-3"></span></span><span class="clouds-layer"><span class="cloud c1"></span><span class="cloud c2"></span></span><span class="stars-layer"><span class="star s1"></span><span class="star s2"></span><span class="star s3"></span><span class="star s4"></span></span></button></div><div class="color-picker-group" role="group" aria-label="اللون الأساسي"><button type="button" class="theme-swatch hue-swatch" data-hue="220" style="--swatch:hsl(220 85% 55%)" title="أزرق ملكي" aria-label="أزرق ملكي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="270" style="--swatch:hsl(270 85% 58%)" title="بنفسجي نيون" aria-label="بنفسجي نيون" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="155" style="--swatch:hsl(155 80% 42%)" title="زمردي" aria-label="زمردي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="345" style="--swatch:hsl(345 85% 55%)" title="وردي ياقوتي" aria-label="وردي ياقوتي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="32" style="--swatch:hsl(32 95% 52%)" title="برتقالي ذهبي" aria-label="برتقالي ذهبي" aria-pressed="false"></button><input type="range" min="0" max="360" value="44" class="hue-slider" id="hue-slider" title="اختيار أي درجة لون في الطيف" aria-label="درجة اللون الأساسية"></div></div><div class="custom-color-row"><label for="primaryColorPicker">لون مخصص</label><input id="primaryColorPicker" type="color" value="#f4c542"></div><select id="appAppearance" aria-label="مظهر التطبيق" hidden><option value="dark">ليلي</option><option value="light">نهاري</option></select></div></div>
   <div class="settings-section"><h3>صوت المساعد</h3><p>اختار الصوت المصري اللي تحب CLASH يرد بيه.</p>
    <div class="voice-studio-head"><span class="voice-studio-mark">♫</span><div><strong>AI Voice Studio</strong><small>اختار شخصية الصوت المناسبة لك</small></div><span class="voice-live-pill">VOICE STUDIO</span></div><div class="voice-choice-grid">
     <label class="voice-choice voice-studio-card"><input type="radio" name="clashVoiceGender" value="male" checked><span class="voice-avatar male-avatar">♂</span><span class="voice-choice-copy"><strong>رجل مصري</strong><small>صوت رجالي · اللهجة المصرية</small></span><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="voice-choice-check">✓</span></label>
@@ -1741,7 +1782,104 @@ body.light-theme .sky-theme-copy small{color:#64748b!important}
   </main>
  </div>
 </div><script>
-const CLASH_THEME_KEY='clash-ui-theme-v1';function clashApplyTheme(settings){const cfg=settings||{};const color=/^#[0-9a-f]{6}$/i.test(cfg.color||'')?cfg.color:'#f4c542';const mode=cfg.mode==='light'?'light':'dark';const hex=color.slice(1),rgb=[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)].join(',');document.documentElement.style.setProperty('--accent',color);document.documentElement.style.setProperty('--accent-rgb',rgb);document.body.classList.toggle('light-theme',mode==='light');document.documentElement.setAttribute('data-theme',mode);document.documentElement.style.colorScheme=mode;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=mode==='light'?'#f4f4f6':'#090909';const picker=document.getElementById('primaryColorPicker'),appearance=document.getElementById('appAppearance');if(picker)picker.value=color;if(appearance)appearance.value=mode;document.querySelectorAll('.theme-swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color.toLowerCase()===color.toLowerCase())))}function clashLoadTheme(){try{clashApplyTheme(JSON.parse(localStorage.getItem(CLASH_THEME_KEY)||'{}'))}catch(e){clashApplyTheme({})}}function clashSaveTheme(){const cfg={color:document.getElementById('primaryColorPicker')?.value||'#f4c542',mode:document.getElementById('appAppearance')?.value||'dark'};try{localStorage.setItem(CLASH_THEME_KEY,JSON.stringify(cfg))}catch(e){}clashApplyTheme(cfg)}function clashUpdateSolarToggle(){const mode=document.getElementById('appAppearance')?.value||'dark',toggle=document.getElementById('theme-toggle');if(!toggle)return;const light=mode==='light';toggle.setAttribute('aria-pressed',String(!light));toggle.setAttribute('aria-label',light?'التحويل إلى الوضع الليلي':'التحويل إلى الوضع النهاري');const title=document.getElementById('solarModeTitle'),subtitle=document.getElementById('solarModeSubtitle');if(title)title.textContent=light?'الوضع النهاري':'الوضع الليلي';if(subtitle)subtitle.textContent=light?'اضغط للتبديل إلى الليلي':'اضغط للتبديل إلى النهاري'}function previewClashTheme(){const color=document.getElementById('primaryColorPicker')?.value||'#f4c542';clashApplyTheme({color,mode:document.getElementById('appAppearance')?.value||'dark'});document.querySelectorAll('.theme-swatch').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color.toLowerCase()===color.toLowerCase())));clashUpdateSolarToggle()}document.getElementById('primaryColorPicker')?.addEventListener('input',previewClashTheme);function playClashSwitchSound(isDark){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;const ctx=new AudioCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(isDark?320:520,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(isDark?120:280,ctx.currentTime+.08);gain.gain.setValueAtTime(.15,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.08);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.08);osc.onended=()=>ctx.close().catch(()=>{})}catch(e){}}function switchClashTheme(clientX,clientY){const appearance=document.getElementById('appAppearance');if(!appearance)return;const current=document.documentElement.getAttribute('data-theme')||appearance.value||'dark';const next=current==='dark'?'light':'dark';playClashSwitchSound(next==='dark');const updateDOM=()=>{appearance.value=next;previewClashTheme()};if(!document.startViewTransition){updateDOM();return}const toggleBtn=document.getElementById('theme-toggle'),rect=toggleBtn?.getBoundingClientRect();if(!rect){updateDOM();return}const x=Number.isFinite(clientX)&&clientX>0?clientX:rect.left+rect.width/2;const y=Number.isFinite(clientY)&&clientY>0?clientY:rect.top+rect.height/2;const endRadius=Math.hypot(Math.max(x,window.innerWidth-x),Math.max(y,window.innerHeight-y));try{const transition=document.startViewTransition(updateDOM);transition.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${endRadius}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});transition.finished.catch(()=>{})}catch(error){updateDOM()}}const themeToggleButton=document.getElementById('theme-toggle'),magneticArea=document.getElementById('magnetic-area');themeToggleButton?.addEventListener('click',event=>switchClashTheme(event.clientX,event.clientY));magneticArea?.addEventListener('mousemove',event=>{if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return;const rect=magneticArea.getBoundingClientRect();const x=(event.clientX-rect.left-rect.width/2)*.35;const y=(event.clientY-rect.top-rect.height/2)*.35;if(themeToggleButton)themeToggleButton.style.transform=`translate(${x}px,${y}px) scale(1.05)`});magneticArea?.addEventListener('mouseleave',()=>{if(themeToggleButton)themeToggleButton.style.transform='translate(0px,0px) scale(1)'});document.getElementById('appAppearance')?.addEventListener('change',previewClashTheme);document.querySelectorAll('.theme-swatch').forEach(b=>b.addEventListener('click',()=>{document.getElementById('primaryColorPicker').value=b.dataset.color;previewClashTheme()}));
+const CLASH_THEME_KEY='clash-ui-theme-v1';
+function clashHexFromHue(hue){
+ const h=((Number(hue)%360)+360)%360/60,s=.85,l=.55,c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h%2-1)),m=l-c/2;
+ let rgb=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];
+ return '#'+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+}
+function clashHueFromHex(hex){
+ const value=String(hex||'#f4c542').replace('#','');
+ const r=parseInt(value.slice(0,2),16)/255,g=parseInt(value.slice(2,4),16)/255,b=parseInt(value.slice(4,6),16)/255;
+ const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+ let h=0;
+ if(delta){if(max===r)h=60*(((g-b)/delta)%6);else if(max===g)h=60*((b-r)/delta+2);else h=60*((r-g)/delta+4);}
+ return Math.round((h+360)%360);
+}
+function clashSyncHueControls(color){
+ const hue=clashHueFromHex(color),slider=document.getElementById('hue-slider');
+ if(slider)slider.value=String(hue);
+ document.querySelectorAll('.hue-swatch').forEach(button=>{
+  const selected=Math.abs(((Number(button.dataset.hue)-hue+540)%360)-180)<=2;
+  button.setAttribute('aria-pressed',String(selected));
+ });
+}
+function clashApplyTheme(settings){
+ const cfg=settings||{},color=/^#[0-9a-f]{6}$/i.test(cfg.color||'')?cfg.color:'#f4c542',mode=cfg.mode==='light'?'light':'dark';
+ const hex=color.slice(1),rgb=[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)].join(',');
+ document.documentElement.style.setProperty('--accent',color);
+ document.documentElement.style.setProperty('--accent-rgb',rgb);
+ document.body.classList.toggle('light-theme',mode==='light');
+ document.documentElement.setAttribute('data-theme',mode);
+ document.documentElement.style.colorScheme=mode;
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=mode==='light'?'#f4f4f6':'#090909';
+ const picker=document.getElementById('primaryColorPicker'),appearance=document.getElementById('appAppearance');
+ if(picker)picker.value=color;if(appearance)appearance.value=mode;
+ clashSyncHueControls(color);
+}
+function clashLoadTheme(){try{clashApplyTheme(JSON.parse(localStorage.getItem(CLASH_THEME_KEY)||'{}'))}catch(e){clashApplyTheme({})}}
+function clashSaveTheme(){
+ const cfg={color:document.getElementById('primaryColorPicker')?.value||'#f4c542',mode:document.getElementById('appAppearance')?.value||'dark'};
+ try{localStorage.setItem(CLASH_THEME_KEY,JSON.stringify(cfg))}catch(e){}
+ clashApplyTheme(cfg);
+}
+function clashUpdateSolarToggle(){
+ const mode=document.getElementById('appAppearance')?.value||'dark',toggle=document.getElementById('theme-toggle');
+ if(!toggle)return;
+ const light=mode==='light';
+ toggle.setAttribute('aria-pressed',String(!light));
+ toggle.setAttribute('aria-label',light?'التحويل إلى الوضع الليلي':'التحويل إلى الوضع النهاري');
+}
+function previewClashTheme(){
+ const color=document.getElementById('primaryColorPicker')?.value||'#f4c542';
+ clashApplyTheme({color,mode:document.getElementById('appAppearance')?.value||'dark'});
+ clashUpdateSolarToggle();
+}
+document.getElementById('primaryColorPicker')?.addEventListener('input',previewClashTheme);
+function playClashSwitchSound(isDark){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+  const ctx=new AudioCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(isDark?320:520,ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(isDark?120:280,ctx.currentTime+.08);
+  gain.gain.setValueAtTime(.15,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.08);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.08);osc.onended=()=>ctx.close().catch(()=>{});
+ }catch(e){}
+}
+function switchClashTheme(clientX,clientY){
+ const appearance=document.getElementById('appAppearance');if(!appearance)return;
+ const current=document.documentElement.getAttribute('data-theme')||appearance.value||'dark',next=current==='dark'?'light':'dark';
+ playClashSwitchSound(next==='dark');
+ const updateDOM=()=>{appearance.value=next;previewClashTheme()};
+ if(!document.startViewTransition){updateDOM();return}
+ const toggleBtn=document.getElementById('theme-toggle'),rect=toggleBtn?.getBoundingClientRect();if(!rect){updateDOM();return}
+ const x=Number.isFinite(clientX)&&clientX>0?clientX:rect.left+rect.width/2,y=Number.isFinite(clientY)&&clientY>0?clientY:rect.top+rect.height/2;
+ const endRadius=Math.hypot(Math.max(x,window.innerWidth-x),Math.max(y,window.innerHeight-y));
+ try{
+  const transition=document.startViewTransition(updateDOM);
+  transition.ready.then(()=>document.documentElement.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+endRadius+'px at '+x+'px '+y+'px)']},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  transition.finished.catch(()=>{});
+ }catch(error){updateDOM()}
+}
+const themeToggleButton=document.getElementById('theme-toggle'),magneticArea=document.getElementById('magnetic-area');
+themeToggleButton?.addEventListener('click',event=>switchClashTheme(event.clientX,event.clientY));
+magneticArea?.addEventListener('mousemove',event=>{
+ if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+ const rect=magneticArea.getBoundingClientRect(),x=(event.clientX-rect.left-rect.width/2)*.35,y=(event.clientY-rect.top-rect.height/2)*.35;
+ if(themeToggleButton)themeToggleButton.style.transform='translate('+x+'px,'+y+'px) scale(1.05)';
+});
+magneticArea?.addEventListener('mouseleave',()=>{if(themeToggleButton)themeToggleButton.style.transform='translate(0px,0px) scale(1)'});
+document.getElementById('appAppearance')?.addEventListener('change',previewClashTheme);
+document.querySelectorAll('.hue-swatch').forEach(button=>button.addEventListener('click',()=>{
+ const picker=document.getElementById('primaryColorPicker'),slider=document.getElementById('hue-slider'),hue=Number(button.dataset.hue);
+ if(slider)slider.value=String(hue);if(picker)picker.value=clashHexFromHue(hue);
+ previewClashTheme();
+}));
+document.getElementById('hue-slider')?.addEventListener('input',event=>{
+ const picker=document.getElementById('primaryColorPicker');
+ if(picker)picker.value=clashHexFromHue(event.target.value);
+ previewClashTheme();
+});
 const WORKER_URL=window.location.origin;
 const app=document.getElementById('app'),writing=document.getElementById('writing'),conversation=document.getElementById('conversation'),sendButton=document.getElementById('sendButton'),attachButton=document.getElementById('attachButton'),fileInput=document.getElementById('fileInput'),attachmentChips=document.getElementById('attachmentChips');
 const attachmentMenu=document.getElementById('attachmentMenu'),videoInput=document.getElementById('videoInput'),imageInput=document.getElementById('imageInput'),cameraInput=document.getElementById('cameraInput');
