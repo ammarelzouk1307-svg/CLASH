@@ -908,7 +908,7 @@ export default {
         if (!Array.isArray(rows) || rows.length < quizQuestionCount) return null;
         const normalizeText = text => String(text ?? "").toLowerCase().normalize("NFKC")
           .replace(/[إأآ]/g, "ا").replace(/[ىي]/g, "ي").replace(/ة/g, "ه")
-          .replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[؟?!.,،؛]/g, " ").replace(/\s+/g, " ").trim();
         const quizStopWords = new Set(["ما","ماذا","هل","هو","هي","في","من","على","الى","عن","مع","هذا","هذه","ذلك","التي","الذي","كان","كانت","يكون","تكون","بعد","قبل","عند","اذكر","وضح","اختر","اكتب","كيف","متى","اين","لماذا","اي","اذا","ثم","او","وما","وهو","وهي"]);
         const quizTokens = value => new Set(normalizeText(value).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(token => token.length >= 3 && !quizStopWords.has(token)));
         const isRepeatedQuizQuestion = (candidate, previous) => {
