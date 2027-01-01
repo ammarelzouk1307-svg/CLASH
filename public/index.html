@@ -1615,6 +1615,12 @@ body.light-theme .study-focus-phone{border-color:#334155}
 body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,body.light-theme .study-focus-foot{color:#526174}
 @media(max-width:620px){.study-hub{padding:26px 13px 24px}.study-hub-grid{gap:9px}.study-hub-card{min-height:145px;padding:13px;border-radius:17px}.study-hub-card strong{font-size:14px}.study-hub-card small{font-size:10px}.study-hub-orbit{width:82px;height:82px;border-radius:27px}.study-focus-center{gap:11px}.study-focus-phone-scene{height:160px}.study-focus-clock{font-size:clamp(53px,15vw,76px)}}
 @media(prefers-reduced-motion:reduce){.study-hub-orbit,.study-hub-orbit i,.study-hub-orbit b,.study-focus-phone{animation:none!important}.study-hub-card{transition:none!important}}
+
+/* Keep the study landing screen clean; reveal the shared composer only inside AI study chats. */
+.study-space:not(.study-ai-active) .study-composer-slot{display:none!important}
+.study-space.study-ai-active .study-composer-slot{display:block!important}
+.study-focus-overlay{touch-action:none!important;overscroll-behavior:none!important}
+.study-focus-overlay *{overscroll-behavior:none!important}
 </style>
 </head>
 <body>
