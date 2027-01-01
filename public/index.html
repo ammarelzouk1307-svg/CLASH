@@ -1902,6 +1902,14 @@ body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,bod
     </div>
     <div class="study-focus-controls">
      <button type="button" id="studyFocusReset">إعادة ضبط</button>
+     <div class="study-focus-reset-confirm" id="studyFocusResetConfirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="studyFocusResetTitle">
+     <div class="study-focus-reset-card">
+      <small>تأكيد الإجراء</small>
+      <strong id="studyFocusResetTitle">إعادة ضبط الوقت؟</strong>
+      <p>هيتم تصفير العداد والبدء من 00:00:00. متأكد؟</p>
+      <div><button type="button" id="studyFocusResetCancel">إلغاء</button><button type="button" id="studyFocusResetYes">نعم، صفّر الوقت</button></div>
+     </div>
+    </div>
      
     </div>
    </div>
@@ -5195,6 +5203,38 @@ fileInput.addEventListener('change',async event=>{
  finally{input.value='';input.accept=defaultFileAccept;input.multiple=defaultFileMultiple;renderAttachmentChips();update()}
  if(fromVoicePhoto&&picked.length&&voiceMode&&imageAttachment&&imageAttachment!==previousImage){stopVoiceRecognition();writing.value='';voiceTranscript.textContent='الصورة وصلت... CLASH بيقرأ النص اللي فيها.';voiceStatus.textContent='CLASH بيقرأ النص الظاهر في الصورة...';send()}
 });
+
+async function clashConsumeSharedFiles(){
+ let db;
+ try{
+  db=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open('clash-share-target',1);
+   request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('inbox'))request.result.createObjectStore('inbox')};
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||new Error('تعذر فتح صندوق المشاركة'));
+  });
+  const payload=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('inbox','readwrite'),store=tx.objectStore('inbox'),request=store.get('latest');let value=null;
+   request.onsuccess=()=>{value=request.result||null;if(value)store.delete('latest')};
+   request.onerror=()=>reject(request.error||new Error('تعذر قراءة الملف المشترك'));
+   tx.oncomplete=()=>resolve(value);
+   tx.onerror=()=>reject(tx.error||new Error('تعذر استلام الملف المشترك'));
+   tx.onabort=()=>reject(tx.error||new Error('تم إلغاء استلام الملف'));
+  });
+  if(!payload)return;
+  const sharedFiles=(Array.isArray(payload.files)?payload.files:[]).slice(0,3).map(item=>{
+   const blob=item.blob instanceof Blob?item.blob:new Blob([item.blob||new Uint8Array()],{type:item.type||'application/octet-stream'});
+   return new File([blob],String(item.name||'ملف مشترك'),{type:item.type||blob.type||'application/octet-stream',lastModified:Number(item.lastModified)||Date.now()});
+  });
+  if(sharedFiles.length)await readPickedFiles(sharedFiles);
+  const sharedText=[String(payload.text||'').trim(),String(payload.url||'').trim()].filter(Boolean).join('\n');
+  if(sharedText&&!writing.value.trim())writing.value=sharedText;
+  renderAttachmentChips();update();
+  if(sharedText)writing.focus();
+ }catch(error){console.warn('CLASH share target:',error)}
+ finally{if(db)db.close()}
+}
+clashConsumeSharedFiles();
 cameraInput.addEventListener('change',async event=>{const file=event.target.files?.[0];cameraInput.value='';if(!file)return;if(!file.type.startsWith('image/')){alert('تعذر التقاط الصورة. حاول مرة أخرى.');return}videoAttachment=null;await readPickedFiles([file]);renderAttachmentChips();update();});
 imageInput.addEventListener('change',async event=>{
  const file=event.target.files?.[0];imageInput.value='';if(!file)return;if(!file.type.startsWith('image/')){alert('اختر ملف صورة صالحًا.');return}
@@ -5505,7 +5545,7 @@ document.getElementById('studyHubQuiz').addEventListener('click',studyHubQuiz);
 document.getElementById('studyDrawerQuiz').addEventListener('click',()=>{studyHubQuiz();toggleStudyDrawer(false)});
 document.getElementById('studyDrawerFocus').addEventListener('click',()=>{toggleStudyDrawer(false);studyFocusOpen()});
 document.getElementById('studyHubFocus').addEventListener('click',studyFocusOpen);
-let studyFocusInterval=null,studyFocusElapsed=0,studyFocusStartedAt=0,studyFocusRunning=false,studyFocusSequence=[];
+let studyFocusInterval=null,studyFocusElapsed=0,studyFocusStartedAt=0,studyFocusRunning=false,studyFocusSequence=[];let studyFocusResumeAfterReset=false;
 function studyFocusElement(id){return document.getElementById(id)}
 function studyFocusFormat(value){const total=Math.max(0,Math.floor(value/1000));return{hours:String(Math.floor(total/3600)).padStart(2,'0'),minutes:String(Math.floor(total%3600/60)).padStart(2,'0'),seconds:String(total%60).padStart(2,'0')}}
 function studyFocusRender(){const t=studyFocusFormat(studyFocusElapsed);[['studyFocusHours',t.hours],['studyFocusMinutes',t.minutes],['studyFocusSeconds',t.seconds]].forEach(([id,value])=>{const el=studyFocusElement(id);if(el)el.textContent=value})}
@@ -5513,10 +5553,10 @@ function studyFocusTick(){if(!studyFocusRunning)return;studyFocusElapsed=Date.no
 function studyFocusStart(){if(studyFocusInterval)clearInterval(studyFocusInterval);studyFocusStartedAt=Date.now()-studyFocusElapsed;studyFocusRunning=true;studyFocusInterval=setInterval(studyFocusTick,200);studyFocusTick()}
 function studyFocusPause(){if(studyFocusRunning)studyFocusElapsed=Date.now()-studyFocusStartedAt;studyFocusRunning=false;if(studyFocusInterval){clearInterval(studyFocusInterval);studyFocusInterval=null}studyFocusRender()}
 function studyFocusClear(){studyFocusPause();studyFocusSequence.forEach(clearTimeout);studyFocusSequence=[]}
-function studyFocusOpen(){if(!studyFocusOverlay)return;studyFocusClear();studyFocusElapsed=0;studyFocusRender();const caption=studyFocusElement('studyFocusCaption');studyFocusOverlay.hidden=false;studyFocusOverlay.classList.remove('intro','frozen','timer-visible');document.body.classList.add('study-focus-locked');document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';if(caption)caption.textContent='استعد… بنجمّد الموبايل ونبعد التشتيت';requestAnimationFrame(()=>{studyFocusOverlay.classList.add('intro');studyFocusSequence.push(setTimeout(()=>{studyFocusOverlay.classList.add('frozen');if(caption)caption.textContent='تم تجميد التشتيت'},1050));studyFocusSequence.push(setTimeout(()=>{studyFocusOverlay.classList.add('timer-visible');if(caption)caption.textContent='';studyFocusSequence=[];studyFocusStart()},2850))});try{const result=studyFocusOverlay.requestFullscreen?.({navigationUI:'hide'});if(result&&typeof result.catch==='function')result.catch(()=>{})}catch(error){}}
-function studyFocusClose(){studyFocusClear();if(studyFocusOverlay){studyFocusOverlay.hidden=true;studyFocusOverlay.classList.remove('intro','frozen','timer-visible')}document.body.classList.remove('study-focus-locked');document.documentElement.style.overflow='';document.body.style.overflow='';if(document.fullscreenElement&&document.exitFullscreen){const result=document.exitFullscreen();if(result&&typeof result.catch==='function')result.catch(()=>{})}}
-document.addEventListener('click',event=>{const button=event.target&&event.target.closest?event.target.closest('#studyFocusExit,#studyFocusReset'):null;if(!button)return;event.preventDefault();event.stopPropagation();if(button.id==='studyFocusExit'){studyFocusClose()}else if(button.id==='studyFocusReset'){studyFocusElapsed=0;if(studyFocusRunning)studyFocusStartedAt=Date.now();studyFocusRender()}},true);
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&studyFocusOverlay&&!studyFocusOverlay.hidden){event.preventDefault();event.stopPropagation();studyFocusClose()}},true);
+function studyFocusOpen(){if(!studyFocusOverlay)return;studyFocusClear();studyFocusResumeAfterReset=false;const resetDialog=studyFocusElement('studyFocusResetConfirm');if(resetDialog)resetDialog.hidden=true;studyFocusElapsed=0;studyFocusRender();const caption=studyFocusElement('studyFocusCaption');studyFocusOverlay.hidden=false;studyFocusOverlay.classList.remove('intro','frozen','timer-visible');document.body.classList.add('study-focus-locked');document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';if(caption)caption.textContent='استعد… بنجمّد الموبايل ونبعد التشتيت';requestAnimationFrame(()=>{studyFocusOverlay.classList.add('intro');studyFocusSequence.push(setTimeout(()=>{studyFocusOverlay.classList.add('frozen');if(caption)caption.textContent='تم تجميد التشتيت'},1050));studyFocusSequence.push(setTimeout(()=>{studyFocusOverlay.classList.add('timer-visible');if(caption)caption.textContent='';studyFocusSequence=[];studyFocusStart()},2850))});try{const result=studyFocusOverlay.requestFullscreen?.({navigationUI:'hide'});if(result&&typeof result.catch==='function')result.catch(()=>{})}catch(error){}}
+function studyFocusClose(){studyFocusClear();studyFocusResumeAfterReset=false;const resetDialog=studyFocusElement('studyFocusResetConfirm');if(resetDialog)resetDialog.hidden=true;if(studyFocusOverlay){studyFocusOverlay.hidden=true;studyFocusOverlay.classList.remove('intro','frozen','timer-visible')}document.body.classList.remove('study-focus-locked');document.documentElement.style.overflow='';document.body.style.overflow='';if(document.fullscreenElement&&document.exitFullscreen){const result=document.exitFullscreen();if(result&&typeof result.catch==='function')result.catch(()=>{})}}
+document.addEventListener('click',event=>{const button=event.target&&event.target.closest?event.target.closest('#studyFocusExit,#studyFocusReset,#studyFocusResetCancel,#studyFocusResetYes'):null;if(!button)return;event.preventDefault();event.stopPropagation();if(button.id==='studyFocusExit'){studyFocusClose()}else if(button.id==='studyFocusReset'){studyFocusResumeAfterReset=studyFocusRunning;studyFocusPause();const dialog=studyFocusElement('studyFocusResetConfirm');if(dialog)dialog.hidden=false}else if(button.id==='studyFocusResetCancel'){const dialog=studyFocusElement('studyFocusResetConfirm');if(dialog)dialog.hidden=true;if(studyFocusResumeAfterReset)studyFocusStart();studyFocusResumeAfterReset=false}else if(button.id==='studyFocusResetYes'){const dialog=studyFocusElement('studyFocusResetConfirm');if(dialog)dialog.hidden=true;studyFocusElapsed=0;studyFocusRender();if(studyFocusResumeAfterReset)studyFocusStart();studyFocusResumeAfterReset=false}},true);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&studyFocusOverlay&&!studyFocusOverlay.hidden){const dialog=studyFocusElement('studyFocusResetConfirm');if(dialog&&!dialog.hidden){event.preventDefault();event.stopPropagation();dialog.hidden=true;if(studyFocusResumeAfterReset)studyFocusStart();studyFocusResumeAfterReset=false}else{event.preventDefault();event.stopPropagation();studyFocusClose()}}},true);
 window.addEventListener('pagehide',studyFocusClear);
 
 
@@ -6742,4 +6782,18 @@ body.light-theme .study-focus-exit span{color:#276f91}
 @media(max-width:390px){.study-focus-phone,.study-focus-overlay.frozen .study-focus-phone{width:146px;height:88px}}
 @media(orientation:landscape) and (max-height:520px){.study-focus-phone,.study-focus-overlay.frozen .study-focus-phone{width:160px;height:88px}}
 @media(prefers-reduced-motion:reduce){.study-focus-overlay.intro .study-focus-phone{animation:none!important}}
+</style><style id="clash-focus-reset-confirm-v187">
+.study-focus-reset-confirm{position:fixed;z-index:45;inset:0;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at center,#0c1925aa,#02060bdc);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.study-focus-reset-confirm[hidden]{display:none!important}
+.study-focus-reset-card{width:min(100%,340px);padding:23px 21px 19px;border:1px solid #c8f2ff55;border-radius:24px;background:linear-gradient(145deg,#172b3bfa,#09121dfa 70%);color:#f1fbff;box-shadow:inset 0 1px #fff2,0 22px 70px #000b,0 0 35px #8be4ff1d;text-align:center}
+.study-focus-reset-card small{display:inline-block;margin-bottom:9px;color:#9eeaff;font-size:10px;font-weight:900;letter-spacing:1.2px}
+.study-focus-reset-card strong{display:block;font-size:19px;font-weight:900}
+.study-focus-reset-card p{margin:9px 0 19px;color:#b8cad9;font-size:12px;line-height:1.8}
+.study-focus-reset-card>div{display:flex;gap:9px}
+.study-focus-reset-card button{flex:1;min-width:0;padding:12px 9px;border:1px solid #d9faff35;border-radius:13px;background:#ffffff10;color:#eaf8ff;font:800 12px "Segoe UI",Arial,sans-serif;cursor:pointer}
+.study-focus-reset-card button:last-child{border-color:var(--accent);background:var(--accent);color:#111923;box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 25%,transparent)}
+.study-focus-reset-card button:active{transform:scale(.97)}
+body.light-theme .study-focus-reset-card{background:linear-gradient(145deg,#fffffffa,#eaf4f9fa);color:#19374b;border-color:#8cc7d8;box-shadow:0 22px 65px #36566b33}
+body.light-theme .study-focus-reset-card p{color:#536f83}
+body.light-theme .study-focus-reset-card button:not(:last-child){background:#e5eff5;color:#26485d;border-color:#b6cbd9}
 </style>
