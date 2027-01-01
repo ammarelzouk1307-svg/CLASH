@@ -5491,6 +5491,7 @@ document.getElementById('studyHubQuiz').addEventListener('click',studyHubQuiz);
 document.getElementById('studyDrawerQuiz').addEventListener('click',()=>{studyHubQuiz();toggleStudyDrawer(false)});
 document.getElementById('studyDrawerFocus').addEventListener('click',()=>{toggleStudyDrawer(false);studyFocusOpen()});
 document.getElementById('studyHubFocus').addEventListener('click',studyFocusOpen);
+const studyFocusOverlay=document.getElementById('studyFocusOverlay');
 let studyFocusInterval=null,studyFocusElapsed=0,studyFocusStartedAt=0,studyFocusRunning=false,studyFocusSequence=[];
 function studyFocusFormat(value){const seconds=Math.max(0,Math.floor(value/1000)),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60),remaining=seconds%60;return{hours:String(hours).padStart(2,'0'),minutes:String(minutes).padStart(2,'0'),seconds:String(remaining).padStart(2,'0')}}
 function studyFocusRender(){const time=studyFocusFormat(studyFocusElapsed);document.getElementById('studyFocusHours').textContent=time.hours;document.getElementById('studyFocusMinutes').textContent=time.minutes;document.getElementById('studyFocusSeconds').textContent=time.seconds}
