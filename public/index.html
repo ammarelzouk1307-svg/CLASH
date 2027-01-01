@@ -1863,6 +1863,7 @@ body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,bod
    </section>
   </div>
   <div class="study-focus-overlay" id="studyFocusOverlay" hidden aria-modal="true" role="dialog" aria-label="وضع التركيز">
+   <button type="button" class="study-focus-exit" id="studyFocusExit" aria-label="الخروج من وضع التركيز" title="الخروج من وضع التركيز"><span aria-hidden="true">↗</span><b>خروج</b></button>
    <div class="study-focus-ice" aria-hidden="true"></div>
    <div class="study-focus-center">
     <div class="study-focus-phone-scene" id="studyFocusPhoneScene" aria-hidden="true">
@@ -5520,7 +5521,7 @@ function studyFocusClear(){studyFocusPause();studyFocusSequence.forEach(clearTim
 function studyFocusOpen(){if(!studyFocusOverlay)return;studyFocusClear();studyFocusElapsed=0;studyFocusRender();const confirm=studyFocusElement('studyFocusConfirm'),caption=studyFocusElement('studyFocusCaption');if(confirm)confirm.hidden=true;studyFocusOverlay.hidden=false;studyFocusOverlay.classList.remove('intro','frozen','timer-visible');document.body.classList.add('study-focus-locked');document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';if(caption)caption.textContent='استعد… بنجمّد الموبايل ونبعد التشتيت';requestAnimationFrame(()=>{studyFocusOverlay.classList.add('intro');studyFocusSequence.push(setTimeout(()=>{studyFocusOverlay.classList.add('frozen');if(caption)caption.textContent='تم تجميد التشتيت'},1050));studyFocusSequence.push(setTimeout(()=>{studyFocusOverlay.classList.add('timer-visible');if(caption)caption.textContent='';studyFocusSequence=[];studyFocusStart()},2850))});try{const result=studyFocusOverlay.requestFullscreen?.({navigationUI:'hide'});if(result&&typeof result.catch==='function')result.catch(()=>{})}catch(error){}}
 function studyFocusClose(){studyFocusClear();if(studyFocusOverlay){studyFocusOverlay.hidden=true;studyFocusOverlay.classList.remove('intro','frozen','timer-visible')}const confirm=studyFocusElement('studyFocusConfirm');if(confirm)confirm.hidden=true;document.body.classList.remove('study-focus-locked');document.documentElement.style.overflow='';document.body.style.overflow='';if(document.fullscreenElement&&document.exitFullscreen){const result=document.exitFullscreen();if(result&&typeof result.catch==='function')result.catch(()=>{})}}
 function studyFocusConfirmOpen(){studyFocusPause();const confirm=studyFocusElement('studyFocusConfirm');if(confirm)confirm.hidden=false}
-document.addEventListener('click',event=>{const button=event.target&&event.target.closest?event.target.closest('#studyFocusReset,#studyFocusConfirmButton,#studyFocusConfirmNo,#studyFocusConfirmYes'):null;if(!button)return;event.preventDefault();event.stopPropagation();if(button.id==='studyFocusReset'){studyFocusElapsed=0;if(studyFocusRunning)studyFocusStartedAt=Date.now();studyFocusRender()}else if(button.id==='studyFocusConfirmButton'){studyFocusConfirmOpen()}else if(button.id==='studyFocusConfirmNo'){const confirm=studyFocusElement('studyFocusConfirm');if(confirm)confirm.hidden=true;studyFocusStart()}else if(button.id==='studyFocusConfirmYes'){studyFocusClose()}},true);
+document.addEventListener('click',event=>{const button=event.target&&event.target.closest?event.target.closest('#studyFocusExit,#studyFocusReset,#studyFocusConfirmNo,#studyFocusConfirmYes'):null;if(!button)return;event.preventDefault();event.stopPropagation();if(button.id==='studyFocusExit'){studyFocusClose()}else if(button.id==='studyFocusReset'){studyFocusElapsed=0;if(studyFocusRunning)studyFocusStartedAt=Date.now();studyFocusRender()}else if(button.id==='studyFocusConfirmButton'){studyFocusConfirmOpen()}else if(button.id==='studyFocusConfirmNo'){const confirm=studyFocusElement('studyFocusConfirm');if(confirm)confirm.hidden=true;studyFocusStart()}else if(button.id==='studyFocusConfirmYes'){studyFocusClose()}},true);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&studyFocusOverlay&&!studyFocusOverlay.hidden){event.preventDefault();event.stopPropagation();const confirm=studyFocusElement('studyFocusConfirm');if(confirm&&confirm.hidden)studyFocusConfirmOpen()}},true);
 window.addEventListener('pagehide',studyFocusClear);
 
@@ -6717,4 +6718,12 @@ body.light-theme .study-drawer-back{background:linear-gradient(120deg,#dce6f1,#c
 @media(prefers-reduced-motion:reduce){
  .study-focus-phone,.study-focus-app-float,.study-hub-card,.study-hub-orbit{animation:none!important;transition:none!important}
 }
+</style><style id="clash-focus-exit-v185">
+.study-focus-exit{position:absolute;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);right:14px;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid #d8f4ff42;border-radius:999px;background:linear-gradient(145deg,#ffffff22,#ffffff0b);color:#eafaff;font:700 11px "Segoe UI",Arial,sans-serif;letter-spacing:.1px;box-shadow:inset 0 1px #ffffff20,0 5px 18px #0004;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
+.study-focus-exit span{font-size:14px;line-height:1;color:#bfefff}
+.study-focus-exit:active{transform:scale(.94);background:#ffffff25}
+.study-focus-exit:focus-visible{outline:2px solid #b8efff;outline-offset:3px}
+body.light-theme .study-focus-exit{background:#ffffffc9;border-color:#8ebdce;color:#28465a;box-shadow:0 5px 18px #55758a25}
+body.light-theme .study-focus-exit span{color:#276f91}
+@media(max-width:430px){.study-focus-exit{top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;min-height:30px;padding:4px 9px;font-size:10px}}
 </style>
