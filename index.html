@@ -1554,6 +1554,68 @@ body.light-theme .sky-theme-copy small{color:#64748b!important}
 @media(max-width:420px){.sky-theme-row{gap:8px!important;padding:8px!important}}
 @media(prefers-reduced-motion:reduce){.sky-switch,.sky-switch .halo,.sky-switch .orb,.sky-switch .clouds-layer,.sky-switch .stars-layer,.sky-switch .star{animation:none!important;transition:none!important}}
 </style>
+<style id="clash-study-hub-focus-v1">
+.study-space{background:var(--study-hub-bg,#080a12)!important;color:var(--study-hub-text,#f7f8fc)!important}
+.study-hub{width:min(100%,900px);margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(22px,5vh,54px) 18px 30px;gap:12px;overflow:auto;max-height:100%;scrollbar-width:thin}
+.study-hub[hidden]{display:none!important}
+.study-hub-orbit{position:relative;width:100px;height:100px;display:grid;place-items:center;margin-bottom:4px;border-radius:32px;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent) 50%,#fff),var(--accent) 40%,color-mix(in srgb,var(--accent) 20%,#111) 100%);box-shadow:0 14px 50px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 1px 0 #fff9;animation:studyHubFloat 4s ease-in-out infinite}
+.study-hub-orbit span{font-size:43px;color:#fff;text-shadow:0 4px 18px #0008}.study-hub-orbit i,.study-hub-orbit b{position:absolute;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:50%;inset:-12px;animation:studyHubOrbit 8s linear infinite}.study-hub-orbit b{inset:-23px;opacity:.35;animation-direction:reverse}
+.study-hub-kicker{font-size:10px;letter-spacing:3px;color:var(--accent)!important;font-weight:900}
+.study-hub h1{font-size:clamp(30px,5vw,48px);margin:0;font-weight:900;letter-spacing:-1px}.study-hub h1 em{font-style:normal;color:var(--accent);text-shadow:0 4px 25px color-mix(in srgb,var(--accent) 20%,transparent)}
+.study-hub>p{margin:0 0 12px;color:var(--study-hub-muted,#9ca3b4)!important;font-size:13px}
+.study-hub-grid{width:min(100%,740px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;text-align:right}
+.study-hub-card{position:relative;min-height:156px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:17px;border:1px solid var(--study-hub-border,#ffffff1c);border-radius:20px;background:linear-gradient(145deg,var(--study-hub-card,#171a25),color-mix(in srgb,var(--study-hub-card,#171a25) 82%,var(--accent)));color:var(--study-hub-text,#f7f8fc);text-align:right;cursor:pointer;overflow:hidden;box-shadow:0 9px 28px #0002;transition:transform .22s,border-color .22s,box-shadow .22s}
+.study-hub-card:before{content:"";position:absolute;inset:auto -30px -55px auto;width:145px;height:145px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 20%,transparent),transparent 70%);pointer-events:none}
+.study-hub-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 13px 34px color-mix(in srgb,var(--accent) 12%,transparent)}
+.study-hub-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--accent) 17%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);font-size:22px}
+.study-hub-card strong{font-size:16px;font-weight:900}.study-hub-card small{color:var(--study-hub-muted,#a7adbd);font-size:11px;line-height:1.7}.study-hub-card>b{margin-top:auto;color:var(--accent);font-size:11px}
+.study-hub-ai{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 23%,var(--study-hub-card,#171a25)),var(--study-hub-card,#171a25) 78%)}
+.study-drawer-ai{border-color:color-mix(in srgb,var(--accent) 45%,transparent)!important;color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 11%,transparent)!important;font-weight:900!important}
+.study-drawer-new{flex:none}
+.study-space.study-ai-active .study-hub{display:none!important}
+.study-space.study-ai-active .study-welcome[hidden],.study-space.study-ai-active .study-messages[hidden]{display:none!important}
+.study-focus-overlay{position:fixed;inset:0;z-index:10080;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--accent) 13%,#111827),transparent 48%),#07090f;color:#f7f9ff;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.study-focus-overlay[hidden]{display:none!important}
+.study-focus-overlay:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 20%,#0008 100%)}
+.study-focus-ice{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(135deg,#dffaff22,#9ae8ff08 38%,#d9f7ff22 62%,transparent);transition:opacity 1s}
+.study-focus-overlay.frozen .study-focus-ice{opacity:1}
+.study-focus-head,.study-focus-center,.study-focus-foot{position:relative;z-index:2}
+.study-focus-head{width:min(100%,620px);display:flex;justify-content:space-between;align-items:center}
+.study-focus-head small{display:block;color:var(--accent);font-size:9px;letter-spacing:3px;font-weight:900}.study-focus-head strong{display:block;font-size:14px;margin-top:4px}
+.study-focus-head button{width:40px;height:40px;border-radius:50%;border:1px solid #ffffff2c;background:#ffffff0c;color:#fff;font-size:25px;cursor:pointer}
+.study-focus-center{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
+.study-focus-phone-scene{position:relative;width:190px;height:190px;display:grid;place-items:center;transition:transform 1.5s cubic-bezier(.2,.8,.2,1),filter 1s}
+.study-focus-phone{width:58px;height:105px;padding:5px;border:3px solid #d7e7f4;border-radius:12px;background:#111827;box-shadow:0 0 25px color-mix(in srgb,var(--accent) 50%,transparent),0 12px 35px #0008;transform:rotate(-12deg);animation:studyPhoneFloat 2s ease-in-out infinite}
+.study-focus-phone-screen{height:100%;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:linear-gradient(145deg,#17273a,#080d17);font-size:8px;letter-spacing:2px;color:#fff}.study-focus-phone-screen i{font-style:normal;font-size:24px;color:var(--accent)}
+.study-focus-phone>b{position:absolute;width:5px;height:5px;left:50%;bottom:9px;border-radius:50%;background:#d7e7f4}
+.study-focus-freeze-ring{position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;opacity:.5;transform:scale(.7);transition:transform 1.5s,opacity 1s}
+.study-focus-snow{position:absolute;inset:-5px;opacity:0;background:radial-gradient(circle at 20% 24%,#e8fbff 0 2px,transparent 3px),radial-gradient(circle at 76% 19%,#e8fbff 0 2px,transparent 3px),radial-gradient(circle at 82% 75%,#e8fbff 0 3px,transparent 4px),radial-gradient(circle at 18% 78%,#e8fbff 0 2px,transparent 3px);transition:opacity .8s}
+.study-focus-overlay.frozen .study-focus-phone-scene{transform:scale(1.35);filter:drop-shadow(0 0 24px #a6edff55)}
+.study-focus-overlay.frozen .study-focus-phone{animation:none;transform:rotate(0) scale(1.04);box-shadow:0 0 34px #a6edff88,0 0 0 9px #bcefff16}
+.study-focus-overlay.frozen .study-focus-freeze-ring{transform:scale(1.18);opacity:.9}
+.study-focus-overlay.frozen .study-focus-snow{opacity:1}
+.study-focus-caption{font-size:12px;color:#b6c5d6;min-height:18px}
+.study-focus-clock{font-variant-numeric:tabular-nums;font-size:clamp(54px,13vw,86px);font-weight:200;letter-spacing:3px;line-height:1.1;text-shadow:0 0 28px color-mix(in srgb,var(--accent) 23%,transparent)}
+.study-focus-progress{width:min(100%,340px);height:5px;border-radius:9px;background:#ffffff19;overflow:hidden}.study-focus-progress span{display:block;height:100%;width:100%;transform-origin:right;background:var(--accent);box-shadow:0 0 14px var(--accent);transition:width .5s linear}
+.study-focus-subtitle{margin:0;color:#9eacbd;font-size:12px}
+.study-focus-presets{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.study-focus-presets button,.study-focus-controls button{border:1px solid #ffffff24;border-radius:12px;background:#ffffff0b;color:#eaf0f7;padding:10px 14px;font:700 12px inherit;cursor:pointer}
+.study-focus-presets button.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.study-focus-controls{display:flex;justify-content:center;gap:9px;width:100%}.study-focus-controls button{min-width:112px}.study-focus-controls .study-focus-start{background:var(--accent);color:#121212;border-color:var(--accent);font-weight:900;min-width:170px;box-shadow:0 7px 25px color-mix(in srgb,var(--accent) 25%,transparent)}
+.study-focus-foot{font-size:10px;color:#9aaabd;display:flex;align-items:center;gap:8px}.study-focus-foot span{color:var(--accent);font-size:17px}
+.study-focus-overlay.intro .study-focus-phone{animation:studyPhoneGrow .95s cubic-bezier(.2,.8,.2,1) forwards}
+.study-focus-overlay.intro .study-focus-snow{animation:studyIceBurst 1.1s ease-out forwards}
+.study-focus-overlay.intro .study-focus-caption{color:#dffaff}
+@keyframes studyHubFloat{50%{transform:translateY(-7px) rotate(2deg)}}@keyframes studyHubOrbit{to{transform:rotate(360deg)}}@keyframes studyPhoneFloat{50%{transform:translateY(-7px) rotate(-5deg)}}@keyframes studyPhoneGrow{0%{transform:rotate(-12deg) scale(1)}65%{transform:rotate(5deg) scale(2.35)}100%{transform:rotate(0) scale(1.5)}}@keyframes studyIceBurst{0%{opacity:0;transform:scale(.2)}45%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
+body.light-theme .study-space{--study-hub-bg:#f0f3f8;--study-hub-text:#172033;--study-hub-muted:#627086;--study-hub-card:#fff;--study-hub-border:#d6deea;background:radial-gradient(ellipse at 50% 0%,#fff,#edf1f7 70%)!important;color:#172033!important}
+body.light-theme .study-hub-card{box-shadow:0 9px 25px rgba(20,35,60,.08)!important}
+body.light-theme .study-hub-card small{color:#637187!important}
+body.light-theme .study-focus-overlay{background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--accent) 12%,#f8fbff),transparent 48%),#e9eef5;color:#172033}
+body.light-theme .study-focus-head button,body.light-theme .study-focus-presets button,body.light-theme .study-focus-controls button:not(.study-focus-start){background:#ffffffa8;color:#172033;border-color:#cbd5e1}
+body.light-theme .study-focus-phone{border-color:#334155}
+body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,body.light-theme .study-focus-foot{color:#526174}
+@media(max-width:620px){.study-hub{padding:26px 13px 24px}.study-hub-grid{gap:9px}.study-hub-card{min-height:145px;padding:13px;border-radius:17px}.study-hub-card strong{font-size:14px}.study-hub-card small{font-size:10px}.study-hub-orbit{width:82px;height:82px;border-radius:27px}.study-focus-center{gap:11px}.study-focus-phone-scene{height:160px}.study-focus-clock{font-size:clamp(53px,15vw,76px)}}
+@media(prefers-reduced-motion:reduce){.study-hub-orbit,.study-hub-orbit i,.study-hub-orbit b,.study-focus-phone{animation:none!important}.study-hub-card{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -1728,14 +1790,29 @@ body.light-theme .sky-theme-copy small{color:#64748b!important}
   <div class="study-drawer-backdrop" id="studyDrawerBackdrop"></div>
   <aside class="study-side" id="studySide" aria-hidden="true">
    <div class="study-side-header"><strong>محادثات الدراسة</strong><button type="button" id="studyDrawerClose" aria-label="إغلاق القائمة">×</button></div>
+   <button type="button" id="studyDrawerAI" class="study-drawer-new study-drawer-ai">✦ الذكاء الاصطناعي</button>
+   <button type="button" id="studyDrawerExplain" class="study-drawer-new">◈ شرح درس</button>
+   <button type="button" id="studyDrawerQuiz" class="study-drawer-new study-drawer-game">◎ إنشاء اختبار</button>
+   <button type="button" id="studyDrawerFocus" class="study-drawer-new">❄ وضع التركيز</button>
    <button type="button" id="studyNewChat" class="study-drawer-new">＋ محادثة جديدة</button>
-   <button type="button" id="studyGameSideButton" class="study-drawer-new study-drawer-game">☑ اختبار داخل المحادثة</button>
-   <small>سجلك الدراسي المحفوظ</small>
+   <small>محادثات الدراسة المحفوظة</small>
    <div id="studyList"></div>
    <p>هنا هتلاقي محادثاتك الدراسية فقط، منفصلة عن محادثات CLASH العادية.</p>
    <button type="button" id="studyBack" class="study-drawer-back">العودة للمحادثات العادية</button>
   </aside>
   <main class="study-main">
+   <section id="studyHub" class="study-hub">
+    <div class="study-hub-orbit" aria-hidden="true"><span>✦</span><i></i><b></b></div>
+    <small class="study-hub-kicker">CLASH · STUDY SPACE</small>
+    <h1>مساحتك <em>للتعلّم</em></h1>
+    <p>افهم الدرس، اختبر نفسك، أو ادخل جلسة تركيز هادئة.</p>
+    <div class="study-hub-grid">
+     <button type="button" class="study-hub-card study-hub-ai" id="studyHubAI"><span class="study-hub-icon">✦</span><strong>الذكاء الاصطناعي</strong><small>افتح محادثاتك الدراسية واسأل بحرية</small><b>ابدأ التعلّم ←</b></button>
+     <button type="button" class="study-hub-card" id="studyHubExplain"><span class="study-hub-icon">◈</span><strong>شرح درس</strong><small>اكتب اسم الدرس وخد شرحًا خطوة بخطوة</small><b>اشرح لي ←</b></button>
+     <button type="button" class="study-hub-card" id="studyHubQuiz"><span class="study-hub-icon">◎</span><strong>إنشاء اختبار</strong><small>حدد الدرس وسيجهز لك أسئلة تفاعلية</small><b>اختبر فهمك ←</b></button>
+     <button type="button" class="study-hub-card study-hub-focus" id="studyHubFocus"><span class="study-hub-icon">❄</span><strong>وضع التركيز</strong><small>جلسة هادئة بعدّاد ثابت وواجهة كاملة</small><b>ابدأ التركيز ←</b></button>
+    </div>
+   </section>
    <section id="studyWelcome" class="study-welcome"><small>مساحة للتعلّم والفهم</small><h1>خلّينا نفهمها <b>خطوة بخطوة</b></h1><p>اسأل عن دروسك، اطلب شرحًا مبسّطًا، حل سؤال، أو اختبر فهمك. للتعليم العام والأزهري.</p>
     <div id="studySubjects" class="study-subjects"><button data-subject="الرياضيات">∑ الرياضيات</button><button data-subject="العلوم">⚗ العلوم</button><button data-subject="اللغة العربية">أ العربي</button><button data-subject="اللغة الإنجليزية">A English</button><button data-subject="الدراسات الاجتماعية">⌖ الدراسات</button><button data-subject="المواد الشرعية الأزهرية">۞ المواد الأزهرية</button></div>
     <div class="study-prompts"><button data-prompt="اشرح لي درسًا من البداية بطريقة سهلة مع مثال.">✦ اشرح لي درس</button><button data-prompt="ساعدني أحل السؤال ده خطوة بخطوة.">⌁ حل سؤال</button><button data-prompt="اختبرني في درس، سؤالًا واحدًا كل مرة.">◎ اختبر فهمي</button><button type="button" data-prompt="اعمل لي اختبارًا من 5 أسئلة في الدرس، وحط الاختيارات كأزرار داخل المحادثة وزر تأكيد الإجابات.">☑ اختبار تفاعلي</button></div>
@@ -1778,6 +1855,20 @@ body.light-theme .sky-theme-copy small{color:#64748b!important}
      <button type="button" id="studyQuizRetry" class="study-quiz-primary">العب من جديد</button>
     </section>
    </section>
+  </div>
+  <div class="study-focus-overlay" id="studyFocusOverlay" hidden aria-modal="true" role="dialog" aria-label="وضع التركيز">
+   <div class="study-focus-ice" aria-hidden="true"></div>
+   <header class="study-focus-head"><div><small>CLASH FOCUS</small><strong>وقت هدوئك وتركيزك</strong></div><button type="button" id="studyFocusClose" aria-label="إنهاء وضع التركيز">×</button></header>
+   <div class="study-focus-center">
+    <div class="study-focus-phone-scene" id="studyFocusPhoneScene" aria-hidden="true"><div class="study-focus-phone"><div class="study-focus-phone-screen"><span>CLASH</span><i>✦</i></div><b></b></div><div class="study-focus-freeze-ring"></div><div class="study-focus-snow"></div></div>
+    <div class="study-focus-caption" id="studyFocusCaption">بنجهّز مساحة هادئة ليك...</div>
+    <div class="study-focus-clock" id="studyFocusClock" aria-live="off">25:00</div>
+    <div class="study-focus-progress"><span id="studyFocusProgress"></span></div>
+    <p class="study-focus-subtitle" id="studyFocusSubtitle">كل دقيقة تركيز بتقرّبك من هدفك.</p>
+    <div class="study-focus-presets" id="studyFocusPresets"><button type="button" data-minutes="15">15 دقيقة</button><button type="button" class="active" data-minutes="25">25 دقيقة</button><button type="button" data-minutes="45">45 دقيقة</button><button type="button" data-minutes="60">60 دقيقة</button></div>
+    <div class="study-focus-controls"><button type="button" class="study-focus-start" id="studyFocusStart">ابدأ التركيز</button><button type="button" id="studyFocusReset">إعادة ضبط</button></div>
+   </div>
+   <div class="study-focus-foot"><span>❄</span> الشاشة ثابتة أثناء جلسة التركيز</div>
   </div>
   </main>
  </div>
@@ -5239,7 +5330,7 @@ function studyRenderAssistantContent(container,value){
 let studyMapSequence=0;
 function studyMessage(role,text){studyMessages.hidden=false;const box=document.createElement('article');box.className='study-msg '+role;const label=document.createElement('small');label.textContent=role==='assistant'?'مساعدك التعليمي':'أنت';const bubble=document.createElement('div');bubble.className='study-bubble';bubble.dir='auto';if(role==='assistant')studyRenderAssistantContent(bubble,text);else bubble.textContent=text;box.append(label,bubble);studyMessages.append(box);requestAnimationFrame(refreshScrollBottomButton);return bubble}
 function studyRenderMessages(){studyMessages.replaceChildren();const hasMessages=studyHistory.length>0;studyWelcome.hidden=hasMessages;studyMessages.hidden=!hasMessages;studyHistory.forEach(x=>{const role=x.role==='assistant'?'assistant':'user',value=String(x.content||''),bubble=studyMessage(role,value);if(role==='assistant')studyAddAssistantActions(bubble,value)});studyMessages.scrollTop=studyMessages.scrollHeight;requestAnimationFrame(refreshScrollBottomButton)}
-function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();closeChatDrawer();app.classList.remove('media-library-open');app.classList.add('study-mode-hidden');studySpace.hidden=false;studySpaceActive=true;studyComposerSlot.append(composerWrap);app.classList.remove('writing');studySpace.classList.remove('study-drawer-open');studyDrawerBackdrop.classList.remove('open');studySide.setAttribute('aria-hidden','true');studyMenuButton.setAttribute('aria-expanded','false');studySpace.classList.add('open');studyRenderMessages();studyRenderList();update();requestAnimationFrame(refreshScrollBottomButton);studyInput.focus()}
+function openStudySpace(){if(history.length&&!busy)persistCurrentConversation();closeChatDrawer();app.classList.remove('media-library-open');app.classList.add('study-mode-hidden');studySpace.hidden=false;studySpaceActive=true;studyComposerSlot.append(composerWrap);app.classList.remove('writing');studySpace.classList.remove('study-drawer-open','study-ai-active');studyDrawerBackdrop.classList.remove('open');studySide.setAttribute('aria-hidden','true');studyMenuButton.setAttribute('aria-expanded','false');studyRenderMessages();studyRenderList();studyHubShow();studySpace.classList.add('open');update();requestAnimationFrame(refreshScrollBottomButton)}
 function closeStudySpace(){studySave();studySpace.classList.remove('open','study-drawer-open');studyMenuButton.setAttribute('aria-expanded','false');studySide.setAttribute('aria-hidden','true');studyInput.blur();setTimeout(()=>{if(!studySpace.classList.contains('open')){studySpace.hidden=true;studySpaceActive=false;composerHome.parentNode.insertBefore(composerWrap,composerHome.nextSibling);app.classList.remove('study-mode-hidden');update()}},230)}
 function toggleStudyDrawer(force){const show=typeof force==='boolean'?force:!studySpace.classList.contains('study-drawer-open');studySpace.classList.toggle('study-drawer-open',show);studyDrawerBackdrop.classList.toggle('open',show);studyMenuButton.setAttribute('aria-expanded',String(show));studySide.setAttribute('aria-hidden',String(!show))}
 function studyNewConversation(){if(studyBusy)return;studySave();studyCurrent=null;studyHistory=[];studyWelcome.hidden=false;studyInput.value='';studyInput.style.height='45px';studyRenderMessages();studyRenderList();try{localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyInput.focus()}
@@ -5364,7 +5455,32 @@ async function studyAsk(){
  }catch(e){const error='تعذر الرد: '+String(e.message||e).slice(0,250);b.textContent=error;studyHistory.push({role:'assistant',content:error});studySave()}
  finally{studyBusy=false;studySendButton.disabled=false;update();studyInput.focus();studyMessages.scrollTop=studyMessages.scrollHeight}
 }
-studyBack.addEventListener('click',closeStudySpace);studyMenuButton.addEventListener('click',()=>toggleStudyDrawer());studyDrawerClose.addEventListener('click',()=>toggleStudyDrawer(false));studyDrawerBackdrop.addEventListener('click',()=>toggleStudyDrawer(false));studyNew.addEventListener('click',()=>{studyNewConversation();toggleStudyDrawer(false)});studySubjects.addEventListener('click',e=>{const b=e.target.closest('[data-subject]');if(b){studyInput.value='ساعدني في مادة '+b.dataset.subject+'. اشرح لي بطريقة مبسطة ومنظمة مع مثال.';studyInput.focus()}});document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{studyInput.value=b.dataset.prompt;studyInput.focus()}));
+studyBack.addEventListener('click',closeStudySpace);studyMenuButton.addEventListener('click',()=>toggleStudyDrawer());studyDrawerClose.addEventListener('click',()=>toggleStudyDrawer(false));studyDrawerBackdrop.addEventListener('click',()=>toggleStudyDrawer(false));studyNew.addEventListener('click',()=>{studyNewConversation();studyHubEnterAI();toggleStudyDrawer(false)});studySubjects.addEventListener('click',e=>{const b=e.target.closest('[data-subject]');if(b){studyInput.value='ساعدني في مادة '+b.dataset.subject+'. اشرح لي بطريقة مبسطة ومنظمة مع مثال.';studyInput.focus()}});document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{studyInput.value=b.dataset.prompt;studyInput.focus()}));
+const studyHub=document.getElementById('studyHub'),studyFocusOverlay=document.getElementById('studyFocusOverlay');
+function studyHubShow(){studySpace.classList.remove('study-ai-active');studyHub.hidden=false;studyWelcome.hidden=true;studyMessages.hidden=true;studyInput.blur();studyRenderList()}
+function studyHubEnterAI(){studySpace.classList.add('study-ai-active');studyHub.hidden=true;studyWelcome.hidden=studyHistory.length>0;studyMessages.hidden=!studyHistory.length;studyRenderMessages();studyRenderList();studyInput.focus()}
+function studyHubExplain(){studyHubEnterAI();studyNewConversation();studyWelcome.hidden=true;studyMessages.hidden=false;studyMessage('assistant','اكتب اسم الدرس أو المادة اللي عايز شرحها، وأنا هشرحها لك خطوة بخطوة مع أمثلة وأسئلة بسيطة للتأكد من الفهم.');studyHistory.push({role:'assistant',content:'اكتب اسم الدرس أو المادة اللي عايز شرحها، وأنا هشرحها لك خطوة بخطوة مع أمثلة وأسئلة بسيطة للتأكد من الفهم.'});studySave();studyInput.value='اشرح لي درس ';studyInput.focus()}
+function studyHubQuiz(){studyHubEnterAI();studyNewConversation();studyWelcome.hidden=true;studyMessages.hidden=false;studyMessage('assistant','اكتب اسم الدرس اللي عايز تختبر نفسك فيه، وحدد عدد الأسئلة لو تحب. هجهز لك اختبارًا تفاعليًا داخل المحادثة.');studyHistory.push({role:'assistant',content:'اكتب اسم الدرس اللي عايز تختبر نفسك فيه، وحدد عدد الأسئلة لو تحب. هجهز لك اختبارًا تفاعليًا داخل المحادثة.'});studySave();studyInput.value='اعمل لي اختبارًا تفاعليًا في درس ';studyInput.focus()}
+document.getElementById('studyHubAI').addEventListener('click',studyHubEnterAI);
+document.getElementById('studyDrawerAI').addEventListener('click',()=>{studyHubEnterAI();toggleStudyDrawer(false)});
+document.getElementById('studyHubExplain').addEventListener('click',studyHubExplain);
+document.getElementById('studyDrawerExplain').addEventListener('click',()=>{studyHubExplain();toggleStudyDrawer(false)});
+document.getElementById('studyHubQuiz').addEventListener('click',studyHubQuiz);
+document.getElementById('studyDrawerQuiz').addEventListener('click',()=>{studyHubQuiz();toggleStudyDrawer(false)});
+document.getElementById('studyDrawerFocus').addEventListener('click',()=>{toggleStudyDrawer(false);studyFocusOpen()});
+document.getElementById('studyHubFocus').addEventListener('click',studyFocusOpen);
+let studyFocusMinutes=25,studyFocusRemaining=1500,studyFocusInterval=null,studyFocusRunning=false,studyFocusStarted=false;
+function studyFocusFormat(seconds){const value=Math.max(0,Math.ceil(seconds));return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0')}
+function studyFocusRender(){document.getElementById('studyFocusClock').textContent=studyFocusFormat(studyFocusRemaining);document.getElementById('studyFocusProgress').style.width=(studyFocusRemaining/(studyFocusMinutes*60)*100)+'%';document.getElementById('studyFocusStart').textContent=studyFocusRunning?'إيقاف مؤقت':studyFocusRemaining===0?'انتهت الجلسة':'ابدأ التركيز';document.getElementById('studyFocusStart').disabled=studyFocusRemaining===0;document.getElementById('studyFocusSubtitle').textContent=studyFocusRunning?'أنت في جلسة تركيز. خليك مع هدفك.':studyFocusRemaining===0?'أحسنت! انتهت جلسة التركيز.':'اختار المدة واضغط ابدأ لما تكون جاهز.'}
+function studyFocusClear(){if(studyFocusInterval){clearInterval(studyFocusInterval);studyFocusInterval=null}studyFocusRunning=false}
+function studyFocusOpen(){studyFocusClear();studyFocusMinutes=25;studyFocusRemaining=1500;studyFocusStarted=false;studyFocusOverlay.hidden=false;studyFocusOverlay.classList.remove('frozen','intro');document.body.classList.add('study-focus-locked');document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';document.querySelectorAll('#studyFocusPresets button').forEach(b=>b.classList.toggle('active',b.dataset.minutes==='25'));document.getElementById('studyFocusCaption').textContent='هاتفك بيكبر… والتركيز بيبدأ';studyFocusRender();requestAnimationFrame(()=>{studyFocusOverlay.classList.add('intro');setTimeout(()=>{studyFocusOverlay.classList.add('frozen');document.getElementById('studyFocusCaption').textContent='اتجمّد التشتيت. دلوقتي وقت التركيز.'},1150)});try{const p=studyFocusOverlay.requestFullscreen?.({navigationUI:'hide'});p?.catch?.(()=>{})}catch(_){}}
+function studyFocusClose(){studyFocusClear();studyFocusOverlay.hidden=true;studyFocusOverlay.classList.remove('frozen','intro');document.body.classList.remove('study-focus-locked');document.documentElement.style.overflow='';document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});studyFocusStarted=false}
+document.getElementById('studyFocusClose').addEventListener('click',studyFocusClose);
+document.getElementById('studyFocusPresets').addEventListener('click',event=>{const button=event.target.closest('[data-minutes]');if(!button||studyFocusRunning)return;studyFocusMinutes=Number(button.dataset.minutes)||25;studyFocusRemaining=studyFocusMinutes*60;document.querySelectorAll('#studyFocusPresets button').forEach(b=>b.classList.toggle('active',b===button));studyFocusRender()});
+document.getElementById('studyFocusStart').addEventListener('click',()=>{if(studyFocusRunning){studyFocusClear();studyFocusRender();return}if(studyFocusRemaining<=0)return;studyFocusRunning=true;studyFocusStarted=true;studyFocusRender();studyFocusInterval=setInterval(()=>{studyFocusRemaining=Math.max(0,studyFocusRemaining-1);studyFocusRender();if(studyFocusRemaining<=0){studyFocusClear();document.getElementById('studyFocusCaption').textContent='جلسة رائعة! خذ استراحة قصيرة.';studyFocusRender()}},1000)});
+document.getElementById('studyFocusReset').addEventListener('click',()=>{studyFocusClear();studyFocusRemaining=studyFocusMinutes*60;studyFocusRender()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!studyFocusOverlay.hidden)studyFocusClose()});
+window.addEventListener('pagehide',studyFocusClear);
 
 const studyQuizOverlay=document.getElementById('studyQuizOverlay'),studyQuizSetup=document.getElementById('studyQuizSetup'),studyQuizPlay=document.getElementById('studyQuizPlay'),studyQuizResult=document.getElementById('studyQuizResult'),studyQuizTopic=document.getElementById('studyQuizTopic'),studyQuizFile=document.getElementById('studyQuizFile'),studyQuizFileName=document.getElementById('studyQuizFileName');
 let studyQuizFileData=null,studyQuizQuestions=[],studyQuizIndex=0,studyQuizScore=0,studyQuizTimer=null,studyQuizDeadline=0,studyQuizLocked=false,studyQuizPendingSource='',studyQuizPendingName='';
