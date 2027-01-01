@@ -1,0 +1,67 @@
+{
+  "id": "/",
+  "name": "CLASH - AI Assistant",
+  "short_name": "CLASH",
+  "description": "مساعدك الذكي CLASH",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#090909",
+  "icons": [
+    {
+      "src": "/icon.svg?v=clash-exact-upload-20261227-v3",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "share_target": {
+    "action": "/share-target/",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "*/*",
+            ".pdf",
+            ".doc",
+            ".docx",
+            ".txt",
+            ".md",
+            ".csv",
+            ".xlsx",
+            ".xls",
+            ".pptx",
+            ".rtf",
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".webp",
+            ".gif",
+            ".bmp",
+            ".html",
+            ".htm",
+            ".css",
+            ".js",
+            ".json",
+            ".xml",
+            ".zip"
+          ]
+        }
+      ]
+    }
+  }
+}
