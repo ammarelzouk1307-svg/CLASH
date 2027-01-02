@@ -1911,6 +1911,28 @@ body.light-theme .clash-artifact-card .clash-artifact-preview{
  background:#fff!important;color:#111!important;border:1px solid #111!important
 }
 </style>
+<style id="clash-floating-composer-clearance-v197">
+/* Let the conversation flow to the edges without a separate framed panel. */
+#conversation.conversation{
+ background:transparent!important;
+ background-color:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ scrollbar-width:none!important;
+ -ms-overflow-style:none!important;
+ bottom:var(--clash-composer-clearance,150px)!important;
+ padding-bottom:20px!important;
+}
+#conversation.conversation::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+body.light-theme #conversation.conversation{background:transparent!important;background-color:transparent!important}
+
+/* Keep the composer in its current position, above messages, with clear space reserved below the feed. */
+#app>.center{background:transparent!important;border:0!important;box-shadow:none!important}
+#composerWrap{position:relative!important;z-index:2147482100!important}
+#app.writing>.center{z-index:2147482101!important}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -6458,6 +6480,37 @@ body.clash-study-locked{overscroll-behavior:none!important}
  .study-quiz-overlay.force-landscape .study-quiz-option-letter{width:18px!important;height:18px!important;font-size:9px!important}
 }
 </style>
+<script id="clash-composer-clearance-runtime-v197">
+(()=> {
+ const app=document.getElementById('app');
+ const composer=app?.querySelector('.center');
+ const conversation=document.getElementById('conversation');
+ if(!app||!composer||!conversation)return;
+ let frame=0;
+ const sync=()=>{
+  if(frame)cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(()=>{
+   frame=0;
+   const appRect=app.getBoundingClientRect();
+   const composerRect=composer.getBoundingClientRect();
+   const clearance=Math.max(100,Math.ceil(appRect.bottom-composerRect.top+18));
+   conversation.style.setProperty('--clash-composer-clearance',clearance+'px');
+  });
+ };
+ if(typeof ResizeObserver==='function'){
+  const resizeObserver=new ResizeObserver(sync);
+  resizeObserver.observe(app);
+  resizeObserver.observe(composer);
+ }
+ const mutationObserver=new MutationObserver(sync);
+ mutationObserver.observe(app,{attributes:true,attributeFilter:['class']});
+ mutationObserver.observe(composer,{attributes:true,childList:true,subtree:true});
+ window.addEventListener('resize',sync,{passive:true});
+ window.addEventListener('orientationchange',sync,{passive:true});
+ if(document.fonts?.ready)document.fonts.ready.then(sync).catch(()=>{});
+ sync();
+})();
+</script>
 </body></html>
 <style id="quiz-3d-strong-fix-v148">
 /* Ensure the real Three.js canvas fills the playfield, not legacy decorative CSS. */
