@@ -2038,6 +2038,65 @@ body.light-theme .settings-overlay .settings-actions button{background:var(--acc
  .chat-drawer .settings-round-btn{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
 }
 </style>
+<style id="clash-sidebar-bottom-actions-v201">
+/* Keep the drawer as a vertical layout so settings sits at the true bottom. */
+.chat-drawer{
+ display:flex!important;flex-direction:column!important;
+ height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+ overflow:hidden!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;
+}
+.chat-drawer .drawer-footer{
+ order:4!important;flex:none!important;width:100%!important;
+ margin-top:10px!important;padding:10px 0 4px!important;
+ border-top:1px solid var(--clash-border,#444)!important;
+}
+.chat-drawer .drawer-bottom-bar{
+ order:5!important;flex:none!important;width:100%!important;
+ margin:auto 0 0!important;padding:13px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;
+ min-height:82px!important;display:flex!important;align-items:center!important;
+ justify-content:flex-end!important;border-top:1px solid var(--clash-border,#444)!important;
+ background:transparent!important;
+}
+.chat-drawer .settings-round-btn{
+ width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;
+ border-radius:50%!important;display:grid!important;place-items:center!important;
+ background:linear-gradient(145deg,#30343c,#171a20)!important;
+ border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+.chat-drawer .settings-round-btn::after{display:none!important;content:none!important}
+.chat-drawer .settings-round-btn svg{width:25px!important;height:25px!important}
+.chat-drawer .settings-round-btn:active{transform:scale(.94)!important}
+body.light-theme .chat-drawer .settings-round-btn{
+ background:linear-gradient(145deg,#fff,#f0f3f8)!important;
+ border-color:#d9dee7!important;color:#202938!important;
+ box-shadow:0 8px 22px rgba(20,35,60,.14),inset 0 1px 0 #fff!important;
+}
+.chat-drawer .new-chat-button{
+ min-height:54px!important;padding:0 16px!important;gap:12px!important;
+ border:1px solid rgba(116,166,255,.36)!important;border-radius:16px!important;
+ background:linear-gradient(110deg,#2563eb 0%,#4f46e5 55%,#7657d8 100%)!important;
+ color:#fff!important;font-size:14px!important;font-weight:850!important;
+ box-shadow:0 8px 22px rgba(37,99,235,.22),inset 0 1px 0 rgba(255,255,255,.2)!important;
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
+}
+.chat-drawer .new-chat-button svg{width:21px!important;height:21px!important;stroke-width:2!important}
+.chat-drawer .new-chat-button:hover{
+ transform:translateY(-2px)!important;filter:brightness(1.08)!important;
+ box-shadow:0 11px 26px rgba(37,99,235,.28)!important;
+}
+.chat-drawer .new-chat-button:active{transform:scale(.98)!important}
+.chat-drawer .new-chat-button:focus-visible,
+.chat-drawer .settings-round-btn:focus-visible{outline:3px solid #60a5fa!important;outline-offset:3px!important}
+body.light-theme .chat-drawer .new-chat-button{
+ background:linear-gradient(110deg,#2563eb,#4f46e5)!important;color:#fff!important;
+ border-color:#315fe0!important;
+}
+@media(max-height:560px){
+ .chat-drawer .drawer-bottom-bar{min-height:68px!important;padding-top:7px!important;padding-bottom:7px!important}
+ .chat-drawer .settings-round-btn{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
+}
+</style>
 </head>
 <body>
 <div class="app" id="app">
