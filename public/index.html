@@ -1780,6 +1780,43 @@ body.light-theme .input-wrap textarea::placeholder{color:#888!important}
 @media(prefers-reduced-motion:reduce){.input-wrap:before{animation:none!important}}
 </style>
 
+<style id="clash-settings-stack-pdf-sidebar-v195">
+/* Settings should cover app content, while the menu trigger and chat drawer stay above it. */
+.settings-overlay{z-index:2147483644!important}
+.menu-trigger{z-index:2147483645!important}
+.chat-drawer{z-index:2147483646!important}
+.drawer-backdrop{z-index:2147483600!important}
+#composerWrap>.attachment-menu{z-index:2147483638!important}
+.clash-web-page-dock{z-index:2147483638!important}
+.study-space,.study-quiz-overlay{z-index:2147483638!important}
+
+/* Light drawer: white panel and white header, with a clear black CLASH title. */
+body.light-theme .chat-drawer{background:#fff!important;color:#111!important;border-left:1px solid #111!important;box-shadow:-18px 0 50px rgba(0,0,0,.18)!important}
+body.light-theme .chat-drawer::before{background:linear-gradient(135deg,#00000004,transparent 40%,#00000002)!important;opacity:1!important}
+body.light-theme .chat-drawer .drawer-header{background:#fff!important;border-bottom:1px solid #111!important}
+body.light-theme .drawer-header strong,body.light-theme .drawer-brand strong,body.light-theme .drawer-brand-copy strong{color:#000!important;text-shadow:none!important}
+body:not(.light-theme) .drawer-header strong,body:not(.light-theme) .drawer-brand strong,body:not(.light-theme) .drawer-brand-copy strong{color:#fff!important}
+body.light-theme .drawer-header span,body.light-theme .drawer-brand-copy span{color:#555!important}
+body.light-theme .drawer-search-toggle,body.light-theme .drawer-close{background:#fff!important;color:#111!important;border:1px solid #111!important}
+body.light-theme .drawer-search-wrap{background:#fff!important;color:#111!important;border:1px solid #111!important}
+body.light-theme .drawer-search-wrap input{color:#111!important}
+body.light-theme .drawer-shortcut{color:#111!important;border-color:#ddd!important}
+body.light-theme .drawer-shortcut svg{stroke:#111!important}
+body.light-theme .drawer-section-label{color:#333!important}
+body.light-theme .chat-entry,body.light-theme .chat-entry.active,body.light-theme .chat-entry:hover{background:#fff!important;border:1px solid #111!important;box-shadow:none!important}
+body.light-theme .chat-open,body.light-theme .chat-open span,body.light-theme .chat-rename,body.light-theme .chat-delete{color:#111!important}
+body.light-theme .chat-open svg{stroke:#111!important}
+body.light-theme .chat-list-empty{background:#fff!important;color:#444!important;border:1px dashed #111!important}
+body.light-theme .drawer-footer{background:#fff!important;color:#555!important;border-top:1px solid #111!important}
+
+/* White PDF preview in light mode; the embedded generated pages are also exported as white paper. */
+body.light-theme .clash-pdf-preview{background:#fff!important;color:#000!important;border:1px solid #111!important}
+body.light-theme .clash-pdf-preview-head{background:#fff!important;color:#000!important;border-bottom:1px solid #111!important}
+body.light-theme .clash-pdf-preview-head strong{color:#000!important}
+body.light-theme .clash-pdf-preview-head button,body.light-theme .clash-pdf-preview-return{background:#fff!important;color:#000!important;border:1px solid #111!important;box-shadow:none!important}
+body.light-theme .clash-pdf-preview-head #clashPdfPreviewDownload{background:#fff!important;color:#000!important;border:1px solid #111!important}
+body.light-theme #clashPdfPreviewFrame{background:#fff!important;border:1px solid #111!important;color:#000!important}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -3975,7 +4012,9 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
   let index=0;try{index=Number(localStorage.getItem('clash_pdf_design_index_v1')||0)}catch(error){}
   resolvedDesign=designs[index%designs.length];try{localStorage.setItem('clash_pdf_design_index_v1',String(index+1))}catch(error){}
  }
- const theme=themes[resolvedTheme];
+ const lightModePDF=document.body.classList.contains('light-theme');
+ const theme={...themes[resolvedTheme]};
+ if(lightModePDF)Object.assign(theme,{accent:'#111111',soft:'#ffffff',ink:'#000000',page:'#ffffff',text:'#000000'});
  const title=String(name||'المستند').replace(/\.pdf$/i,'').trim()||'المستند';
  let bodySource=source;
  const firstLine=bodySource.split(/\r?\n/)[0]||'';
@@ -4026,6 +4065,20 @@ async function clashCreatePDF(name,content,themeName='violet',pdfOptions={}){
  if(designName==='minimal'){page.querySelectorAll('main h2').forEach(h=>{h.style.borderRight='0';h.style.borderBottom='1px solid '+theme.soft;h.style.paddingBottom='7px'});page.querySelectorAll('main blockquote').forEach(node=>{node.style.background=theme.page?theme.soft:'#fafafa';node.style.color=theme.text||'#303246'})}
  if(designName==='table'){page.querySelectorAll('main table').forEach(table=>{table.style.fontSize='14px';table.style.border='2px solid '+theme.accent});page.querySelectorAll('main h2').forEach(h=>{h.style.background=theme.soft;h.style.padding='10px';h.style.borderRadius='8px'})}
  if(designName==='academic'){page.querySelectorAll('main h1,main h2,main h3').forEach(h=>{h.style.fontFamily='Georgia,Arial,sans-serif';h.style.letterSpacing='.1px'});page.querySelectorAll('main p').forEach(p=>{p.style.textAlign='justify';p.style.margin='11px 0'})}
+ if(lightModePDF){
+  page.style.border='1px solid #111';page.style.borderTop='12px solid #111';page.style.background='#fff';page.style.color='#000';
+  const pdfTop=page.querySelector('.clash-pdf-topline');if(pdfTop)pdfTop.style.borderBottom='1px solid #111';
+  const pdfHeader=page.querySelector('header');if(pdfHeader){pdfHeader.style.background='#fff';pdfHeader.style.borderColor='#111'}
+  const pdfFooter=page.querySelector('footer');if(pdfFooter){pdfFooter.style.background='#fff';pdfFooter.style.backgroundImage='none';pdfFooter.style.color='#000';pdfFooter.style.border='1px solid #111'}
+  const pdfRule=page.querySelector('.clash-pdf-title-rule');if(pdfRule)pdfRule.style.background='#111';
+  page.querySelectorAll('h1,h2,h3,p,li,strong,a,code,th,td,blockquote,figcaption,.clash-pdf-brand,.clash-pdf-label,footer').forEach(node=>{node.style.color='#000'});
+  page.querySelectorAll('header,main table,main th,main td,main blockquote,main hr,.clash-pdf-topline,.clash-pdf-side-image,.clash-pdf-code-card,.clash-pdf-code-head,.clash-pdf-code-block').forEach(node=>{node.style.borderColor='#111'});
+  page.querySelectorAll('main tr:nth-child(even) td,main th,main td,main blockquote,main p,.clash-pdf-label,.clash-pdf-side-image,.clash-pdf-code-card,.clash-pdf-code-head,.clash-pdf-code-block').forEach(node=>{node.style.background='#fff';node.style.backgroundImage='none'});
+  const codeCard=page.querySelector('.clash-pdf-code-card'),codeHead=page.querySelector('.clash-pdf-code-head'),codeBlock=page.querySelector('.clash-pdf-code-block');
+  if(codeCard){codeCard.style.background='#fff';codeCard.style.border='1px solid #111'}
+  if(codeHead){codeHead.style.background='#fff';codeHead.style.color='#000';codeHead.style.borderBottom='1px solid #111'}
+  if(codeBlock){codeBlock.style.background='#fff';codeBlock.style.color='#000';codeBlock.style.border='1px solid #111'}
+ }
  document.body.append(page);
  try{
   if(document.fonts?.ready)await document.fonts.ready;
