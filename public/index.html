@@ -1933,6 +1933,36 @@ body.light-theme #conversation.conversation{background:transparent!important;bac
 #composerWrap{position:relative!important;z-index:2147482100!important}
 #app.writing>.center{z-index:2147482101!important}
 </style>
+<style id="clash-sidebar-pages-refined-v199">
+/* Sidebar identity: larger and more prominent. */
+.chat-drawer .drawer-header{min-height:92px!important;padding:18px 12px 20px!important;align-items:center!important}
+.chat-drawer .drawer-brand{min-height:54px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}
+.chat-drawer .drawer-brand>strong{font-size:clamp(25px,6vw,31px)!important;font-weight:950!important;letter-spacing:4px!important;line-height:1.1!important}
+.chat-drawer .drawer-close{width:40px!important;height:40px!important;flex:none!important}
+.chat-drawer .drawer-shortcuts{gap:9px!important;padding-top:16px!important}
+.chat-drawer .drawer-shortcut{min-height:54px!important;border-radius:15px!important;font-size:14px!important;font-weight:750!important}
+.chat-drawer .drawer-shortcut svg{width:21px!important;height:21px!important}
+
+/* Settings control is a visible, integrated sidebar footer item. */
+.chat-drawer .drawer-bottom-bar{display:flex!important;position:relative!important;inset:auto!important;flex:none!important;width:100%!important;min-height:66px!important;margin:10px 0 0!important;padding:12px 2px calc(8px + env(safe-area-inset-bottom,0px))!important;justify-content:flex-start!important;align-items:center!important;border-top:1px solid var(--clash-border,#444)!important;background:transparent!important;z-index:2!important}
+.chat-drawer .settings-round-btn{width:100%!important;height:48px!important;border-radius:15px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:0 14px!important;background:var(--clash-soft,#222)!important;color:var(--clash-text,#fff)!important;border:1px solid var(--clash-border,#444)!important;box-shadow:none!important}
+.chat-drawer .settings-round-btn::after{content:"الإعدادات";font:700 14px 'Cairo',sans-serif!important}
+.chat-drawer .settings-round-btn svg{width:21px!important;height:21px!important;flex:none!important}
+body.light-theme .chat-drawer .drawer-bottom-bar{background:#fff!important;border-top-color:#e5e5e5!important}
+body.light-theme .chat-drawer .settings-round-btn{background:#fff!important;color:#111!important;border-color:#ddd!important}
+
+/* Files and settings each become their own full-screen destination, not a floating panel over chat. */
+.drawer-media-page{z-index:2147483000!important;background:var(--app-bg,#111)!important}
+.settings-overlay{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:2147483001!important;display:flex!important;align-items:stretch!important;justify-content:stretch!important;padding:0!important;margin:0!important;background:var(--app-bg,#111)!important;backdrop-filter:none!important}
+.settings-overlay[hidden]{display:none!important}
+.settings-overlay .settings-dialog{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;min-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:calc(16px + env(safe-area-inset-top,0px)) clamp(16px,4vw,42px) calc(22px + env(safe-area-inset-bottom,0px))!important;background:var(--app-bg,#111)!important;color:var(--clash-text,#fff)!important}
+.settings-overlay .settings-head{position:sticky!important;top:0!important;z-index:4!important;padding:12px 0 17px!important;background:var(--app-bg,#111)!important;border-bottom:1px solid var(--clash-border,#444)!important}
+.settings-overlay .settings-head strong{font-size:22px!important}
+.settings-overlay .settings-head #settingsClose{width:42px!important;height:42px!important;border-radius:13px!important}
+body.light-theme .settings-overlay{background:#fff!important}
+body.light-theme .settings-overlay .settings-dialog,
+body.light-theme .settings-overlay .settings-head{background:#fff!important;color:#111!important}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -1948,7 +1978,7 @@ body.light-theme #conversation.conversation{background:transparent!important;bac
  </header>
  <nav class="drawer-shortcuts" aria-label="اختصارات CLASH">
   <button class="drawer-shortcut" id="drawerPhotosButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="15" height="15" rx="2.5"/><path d="m4 15 4.2-4.2a2 2 0 0 1 2.8 0L17 17"/><circle cx="14.5" cy="9.5" r="1.3"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg><span>الصور</span></button>
-  <button class="drawer-shortcut" id="drawerLibraryButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M9 3v17M15 3v17"/></svg><span>المكتبة</span></button>
+  <button class="drawer-shortcut" id="drawerLibraryButton" type="button" aria-label="فتح صفحة الملفات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M9 3v17M15 3v17"/></svg><span>الملفات</span></button>
   
   <button class="drawer-shortcut" id="drawerProjectsButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 10h18"/></svg><span>المشروعات</span></button>
   <button class="drawer-shortcut" id="drawerWorkspaceButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M2 21h20"/></svg><span>مساحة العمل</span></button>
