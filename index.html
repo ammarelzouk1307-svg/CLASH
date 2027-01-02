@@ -1624,26 +1624,50 @@ body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,bod
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
 <style id="clash-reference-design-v1">
 :root{--clash-bg:#f6f8fc;--clash-surface:#fff;--clash-soft:#eef2f8;--clash-text:#131722;--clash-muted:#647087;--clash-border:rgba(19,23,34,.09);--clash-blue:#2563eb;--clash-cyan:#06b6d4;--clash-violet:#8b5cf6;--clash-shadow:0 10px 30px rgba(15,23,42,.07)}
 body:not(.light-theme){--clash-bg:#0d111a;--clash-surface:#151b28;--clash-soft:#1e2638;--clash-text:#edf2fc;--clash-muted:#94a3b8;--clash-border:rgba(255,255,255,.09);--clash-shadow:0 12px 32px rgba(0,0,0,.35)}
 body{font-family:'Cairo',Inter,'Segoe UI',Arial,sans-serif!important;background:radial-gradient(circle at 12% 10%,rgba(37,99,235,.08),transparent 36%),radial-gradient(circle at 88% 18%,rgba(6,182,212,.09),transparent 38%),var(--clash-bg)!important;color:var(--clash-text)!important;transition:background .35s ease,color .35s ease}
 #app{background:transparent!important}
+.project-topbar,.workspace-panel,.workspace-mobile-button,.workspace-mobile-menu,.study-space,.drawer-media-page,.project-create-overlay{display:none!important}
 .menu-trigger{top:18px!important;right:18px!important;width:44px!important;height:44px!important;border:1px solid var(--clash-border)!important;border-radius:50%!important;background:var(--clash-surface)!important;color:var(--clash-text)!important;box-shadow:0 8px 22px rgba(15,23,42,.10)!important;display:grid!important;place-items:center!important;transition:transform .22s ease,background .2s ease,color .2s ease,box-shadow .22s ease!important}
 .menu-trigger:hover{background:var(--clash-soft)!important;color:var(--clash-blue)!important;transform:scale(1.04)!important;box-shadow:0 10px 26px rgba(37,99,235,.15)!important}
 .menu-trigger svg{width:20px!important;height:20px!important;stroke-width:2.2!important}
 .drawer-backdrop{background:rgba(15,23,42,.30)!important;backdrop-filter:blur(4px)!important}
-.chat-drawer{width:min(330px,84vw)!important;padding:22px 18px!important;gap:14px!important;background:var(--clash-surface)!important;color:var(--clash-text)!important;border-left:1px solid var(--clash-border)!important;box-shadow:-12px 0 36px rgba(15,23,42,.18)!important}
-.drawer-header{padding:4px 2px 14px!important;border-bottom:1px solid var(--clash-border)!important}
+.chat-drawer{width:min(330px,84vw)!important;padding:22px 18px 16px!important;gap:12px!important;background:var(--clash-surface)!important;color:var(--clash-text)!important;border-left:1px solid var(--clash-border)!important;box-shadow:-12px 0 36px rgba(15,23,42,.18)!important}
+.drawer-header{order:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:4px 2px 14px!important;border-bottom:1px solid var(--clash-border)!important}
 .drawer-header strong{font-family:'Cairo',sans-serif!important;font-size:19px!important;font-weight:800!important;letter-spacing:2px!important;background:linear-gradient(90deg,var(--clash-blue),var(--clash-cyan))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-.drawer-close,.drawer-search-toggle{border:1px solid var(--clash-border)!important;border-radius:50%!important;background:var(--clash-soft)!important;color:var(--clash-text)!important}
-.drawer-shortcuts{gap:9px!important}
-.drawer-shortcut{border:1px solid var(--clash-border)!important;border-radius:15px!important;background:var(--clash-soft)!important;color:var(--clash-text)!important;font-family:'Cairo',sans-serif!important;font-weight:700!important;transition:background .2s,color .2s,border-color .2s,transform .18s!important}
-.drawer-shortcut:hover{background:rgba(37,99,235,.10)!important;color:var(--clash-blue)!important;border-color:rgba(37,99,235,.25)!important;transform:translateY(-1px)}
-.drawer-divider,.drawer-section-label{border-color:var(--clash-border)!important;color:var(--clash-muted)!important}
-.new-chat-button{border:1px solid var(--clash-border)!important;border-radius:16px!important;background:var(--clash-soft)!important;color:var(--clash-text)!important;font-family:'Cairo',sans-serif!important;box-shadow:none!important}
-.new-chat-button:hover{background:rgba(37,99,235,.1)!important;color:var(--clash-blue)!important;border-color:rgba(37,99,235,.25)!important}
-.input-wrap{border:1px solid var(--clash-border)!important;border-radius:26px!important;padding:9px 10px 9px 15px!important;background:var(--clash-surface)!important;box-shadow:var(--clash-shadow)!important;position:relative!important;isolation:isolate!important;transition:box-shadow .35s,border-color .3s!important}
+.drawer-close,.drawer-search-toggle{width:36px!important;height:36px!important;display:grid!important;place-items:center!important;border:1px solid var(--clash-border)!important;border-radius:50%!important;background:var(--clash-soft)!important;color:var(--clash-text)!important}
+.drawer-search-wrap{order:1!important;border:1px solid var(--clash-border)!important;border-radius:14px!important;background:var(--clash-soft)!important}
+.drawer-search-wrap input{background:transparent!important;color:var(--clash-text)!important}
+.drawer-shortcuts,.drawer-divider,.drawer-section-head,.project-list,.exit-project-button{display:none!important}
+.drawer-footer{order:2!important;display:flex!important;flex:none!important;flex-direction:column!important;gap:8px!important;margin:2px 0 4px!important;padding:0!important;border:0!important;text-align:inherit!important}
+.new-chat-button{width:100%!important;min-height:48px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:11px 14px!important;border:1px solid var(--clash-border)!important;border-radius:16px!important;background:var(--clash-soft)!important;color:var(--clash-text)!important;font-family:'Cairo',sans-serif!important;font-size:14px!important;font-weight:700!important;box-shadow:none!important}
+.new-chat-button:hover{background:rgba(37,99,235,.10)!important;color:var(--clash-blue)!important;border-color:rgba(37,99,235,.25)!important;transform:translateY(-1px)}
+.new-chat-button svg{width:19px!important;height:19px!important;flex:none!important}
+.new-chat-button[hidden]{display:none!important}
+.chat-list-empty{color:var(--clash-muted)!important}
+.chat-list{order:4!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important;padding:4px 1px 8px!important;scrollbar-color:var(--clash-muted) transparent!important}
+.drawer-chats-label{order:3!important;display:block!important;padding:4px 2px!important;color:var(--clash-muted)!important;font-family:'Cairo',sans-serif!important;font-size:13px!important;font-weight:800!important}
+.chat-entry,.chat-item,.conversation-entry{border-radius:13px!important}
+.drawer-bottom-bar{order:5!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;margin-top:auto!important;padding-top:13px!important;border-top:1px solid var(--clash-border)!important}
+.settings-round-btn{width:44px!important;height:44px!important;border:1px solid var(--clash-border)!important;border-radius:50%!important;background:var(--clash-soft)!important;color:var(--clash-text)!important;display:grid!important;place-items:center!important;cursor:pointer!important;box-shadow:0 6px 16px rgba(15,23,42,.08)!important;transition:transform .22s,background .2s,color .2s!important}
+.settings-round-btn:hover{background:rgba(37,99,235,.12)!important;color:var(--clash-blue)!important;transform:rotate(30deg)}
+.settings-round-btn svg{width:20px!important;height:20px!important}
+.center{width:min(820px,calc(100% - 36px))!important;gap:18px!important}
+.app:not(.has-chat) .brand{position:relative!important;width:100%!important;height:auto!important;min-height:96px!important;margin:0 0 2px!important;padding:22px 18px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;border:1px solid var(--clash-border)!important;border-radius:24px!important;background:var(--clash-surface)!important;box-shadow:var(--clash-shadow)!important;filter:none!important;overflow:visible!important;font-family:'Cairo',sans-serif!important;font-size:clamp(36px,8vw,48px)!important;line-height:1!important;letter-spacing:8px!important}
+.app:not(.has-chat) .brand .brand-b,.app:not(.has-chat) .brand .brand-rest{position:static!important;top:auto!important;left:auto!important;width:auto!important;height:auto!important;overflow:visible!important;opacity:1!important;transform:none!important;animation:none!important;letter-spacing:inherit!important;background:linear-gradient(90deg,var(--clash-blue),var(--clash-cyan),var(--clash-violet))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.app:not(.has-chat) .brand .prompt,.hint{display:none!important}
+.app.writing .center{left:50%!important;width:min(820px,calc(100% - 36px))!important;bottom:18px!important}
+.app.writing .brand{display:none!important}
+.conversation{top:9%!important;bottom:110px!important;width:min(820px,calc(100% - 36px))!important;padding:14px 4px 18px!important;scrollbar-color:var(--clash-muted) transparent!important}
+.line{gap:7px!important;margin:0 0 22px!important}
+.line .tag{color:var(--clash-muted)!important;font-family:'Cairo',sans-serif!important}
+.line .bubble{color:var(--clash-text)!important;line-height:1.85!important;font-family:'Cairo',sans-serif!important;font-size:15px!important}
+.line.user .bubble{max-width:88%!important;background:linear-gradient(135deg,var(--clash-blue),#3b82f6)!important;color:#fff!important;border:0!important;border-radius:20px 20px 6px 20px!important;padding:12px 17px!important;box-shadow:0 4px 14px rgba(15,23,42,.08)!important}
+.line.ai .bubble{background:transparent!important;color:var(--clash-text)!important;border:0!important;padding:3px 2px!important}
+.input-wrap{width:100%!important;max-width:680px!important;margin:0 auto!important;border:1px solid var(--clash-border)!important;border-radius:26px!important;padding:9px 10px 9px 15px!important;background:var(--clash-surface)!important;box-shadow:var(--clash-shadow)!important;position:relative!important;isolation:isolate!important;transition:box-shadow .35s,border-color .3s!important}
 .input-wrap:before{content:"";position:absolute;inset:-9px -13px;z-index:-1;border-radius:36px;background:linear-gradient(90deg,rgba(6,182,212,.27),rgba(37,99,235,.26),rgba(139,92,246,.25),rgba(6,182,212,.27));background-size:300% 100%;filter:blur(20px);opacity:.48;pointer-events:none;animation:clashComposerGlow 12s ease-in-out infinite alternate}
 @keyframes clashComposerGlow{to{background-position:100% 50%}}
 .input-wrap:focus-within{border-color:rgba(37,99,235,.38)!important;box-shadow:0 16px 40px rgba(37,99,235,.14)!important}
@@ -1654,11 +1678,48 @@ body{font-family:'Cairo',Inter,'Segoe UI',Arial,sans-serif!important;background:
 .send-button:hover:not(:disabled){background:linear-gradient(135deg,#1d4ed8,#0891b2)!important;transform:translateY(-1px)!important}
 .scroll-bottom-button,.scroll-top-button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--clash-border);border-radius:50%;background:var(--clash-surface);color:var(--clash-text);box-shadow:0 8px 20px rgba(15,23,42,.13);cursor:pointer;transition:opacity .2s,transform .2s,background .2s,color .2s}
 .scroll-bottom-button{background:var(--clash-surface)!important;color:var(--clash-text)!important;border-color:var(--clash-border)!important}
-.scroll-top-button{position:fixed;z-index:2147483000;left:calc(50% - 25px);bottom:99px;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,9px) scale(.88)}
-.scroll-top-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-body.show-scroll-top .scroll-top-button{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.scroll-top-button{background:var(--clash-surface)!important;color:var(--clash-text)!important}
 .scroll-top-button:hover,.scroll-bottom-button:hover{background:var(--clash-soft)!important;color:var(--clash-blue)!important}
-@media(max-width:600px){.chat-drawer{width:min(330px,86vw)!important}.scroll-top-button{left:calc(50% - 24px);bottom:145px}}
+.settings-overlay{position:fixed!important;inset:0!important;z-index:270!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:rgba(15,23,42,.38)!important;backdrop-filter:blur(7px)!important}
+.settings-overlay[hidden]{display:none!important}
+.settings-dialog{width:100%!important;max-width:520px!important;height:auto!important;max-height:min(88dvh,850px)!important;overflow:auto!important;padding:22px!important;border:1px solid var(--clash-border)!important;border-radius:26px!important;background:var(--clash-surface)!important;color:var(--clash-text)!important;box-shadow:0 24px 60px rgba(15,23,42,.22)!important;transform:translateY(12px) scale(.97)!important;transition:transform .28s cubic-bezier(.22,1,.36,1)!important}
+.settings-overlay.open .settings-dialog{transform:translateY(0) scale(1)!important}
+.settings-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding-bottom:14px!important;margin-bottom:6px!important;border-bottom:1px solid var(--clash-border)!important}
+.settings-head strong{font-family:'Cairo',sans-serif!important;font-size:18px!important;font-weight:800!important;color:var(--clash-text)!important}
+.settings-head span{font-family:'Cairo',sans-serif!important;font-size:11px!important;color:var(--clash-muted)!important}
+.settings-head button{width:36px!important;height:36px!important;border:1px solid var(--clash-border)!important;border-radius:50%!important;background:var(--clash-soft)!important;color:var(--clash-text)!important}
+.settings-section{padding:16px 0!important;border-bottom:1px solid var(--clash-border)!important}
+.settings-section h3{margin:0 0 6px!important;font-family:'Cairo',sans-serif!important;font-size:14px!important;font-weight:800!important;color:var(--clash-text)!important}
+.settings-section p{margin:0 0 12px!important;font-family:'Cairo',sans-serif!important;color:var(--clash-muted)!important;font-size:11px!important;line-height:1.8!important}
+.mode-box{display:flex;flex-direction:column;gap:14px;padding:15px!important;border:1px solid var(--clash-border)!important;border-radius:20px!important;background:var(--clash-soft)!important}
+.mode-header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mode-info{display:flex;flex-direction:column;gap:3px}
+.mode-title{font-family:'Cairo',sans-serif;font-size:14px;font-weight:800;color:var(--clash-text)}
+.mode-sub{font-family:'Cairo',sans-serif;font-size:11px;font-weight:600;color:var(--clash-muted)}
+.mode-options-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mode-option-btn{padding:9px 7px;border:1px solid var(--clash-border);border-radius:14px;background:var(--clash-surface);color:var(--clash-muted);font-family:'Cairo',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s}
+.mode-option-btn:hover{color:var(--clash-text);border-color:rgba(37,99,235,.3)}
+.mode-option-btn.active{background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.22)}
+.theme-control{margin-top:12px;padding:13px;border:1px solid var(--clash-border)!important;border-radius:18px!important;background:var(--clash-surface)!important}
+.color-picker-group{gap:8px!important;flex-wrap:wrap!important}
+.custom-color-row{color:var(--clash-text)!important}
+.voice-choice{border:1px solid var(--clash-border)!important;border-radius:14px!important;background:var(--clash-soft)!important}
+.voice-choice-copy strong{color:var(--clash-text)!important}
+.voice-choice-copy small{color:var(--clash-muted)!important}
+.settings-cloud-note{border:1px solid var(--clash-border)!important;border-radius:15px!important;background:var(--clash-soft)!important}
+.settings-cloud-note strong{color:var(--clash-text)!important}.settings-cloud-note small{color:var(--clash-muted)!important}
+.settings-install-button{border:0!important;border-radius:13px!important;background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan))!important;color:#fff!important}
+.settings-install-note,.settings-inline-note{color:var(--clash-muted)!important}
+.settings-actions button{min-width:130px!important;height:42px!important;border:0!important;border-radius:13px!important;background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan))!important;color:#fff!important;font-family:'Cairo',sans-serif!important;font-weight:800!important}
+@media(max-width:600px){
+ .chat-drawer{width:min(330px,86vw)!important;padding:18px 15px 13px!important}
+ .center{width:calc(100% - 28px)!important}
+ .app.writing .center{width:calc(100% - 28px)!important;bottom:13px!important}
+ .conversation{top:8%!important;bottom:130px!important;width:calc(100% - 28px)!important}
+ .scroll-top-button{left:calc(50% - 24px);bottom:145px}
+ .settings-overlay{padding:12px!important}
+ .settings-dialog{max-height:92dvh!important;padding:18px!important;border-radius:22px!important}
+}
 @media(prefers-reduced-motion:reduce){.input-wrap:before{animation:none!important}}
 </style>
 </head>
@@ -1673,16 +1734,17 @@ body.show-scroll-top .scroll-top-button{opacity:1;visibility:visible;pointer-eve
  <header class="drawer-header">
   <div class="drawer-brand"><strong>CLASH</strong></div>
   <button class="drawer-search-toggle" id="drawerSearchToggle" type="button" aria-label="بحث في المحادثات" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button>
-  <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة" hidden>×</button>
+  <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">×</button>
  </header>
  <div class="drawer-search-wrap" id="drawerSearchWrap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="drawerSearchInput" type="search" placeholder="ابحث في محادثاتك..." autocomplete="off" aria-label="ابحث في المحادثات"></div>
  <nav class="drawer-shortcuts" aria-label="اختصارات CLASH">
   <button class="drawer-shortcut" id="drawerPhotosButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="15" height="15" rx="2.5"/><path d="m4 15 4.2-4.2a2 2 0 0 1 2.8 0L17 17"/><circle cx="14.5" cy="9.5" r="1.3"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg><span>الصور</span></button>
   <button class="drawer-shortcut" id="drawerLibraryButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M9 3v17M15 3v17"/></svg><span>المكتبة</span></button>
-  <button class="drawer-shortcut settings-shortcut" id="settingsOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg><span>تخصيص</span></button>
+  
   <button class="drawer-shortcut" id="drawerProjectsButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 10h18"/></svg><span>المشروعات</span></button>
   <button class="drawer-shortcut" id="drawerWorkspaceButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M2 21h20"/></svg><span>مساحة العمل</span></button>
   
+  <button id="drawerExploreButton" type="button" hidden aria-hidden="true" tabindex="-1"></button>
  </nav>
  <div class="drawer-divider"></div>
  <div class="drawer-section-head"><div class="drawer-section-label projects-label" aria-hidden="true"></div><button class="new-project-button drawer-pin-add" id="newProjectButton" type="button" aria-label="مشروع جديد" title="مشروع جديد"><span class="new-project-plus">＋</span></button></div>
@@ -1695,6 +1757,11 @@ body.show-scroll-top .scroll-top-button{opacity:1;visibility:visible;pointer-eve
   <button class="new-chat-button" id="newChatButton" type="button" aria-label="بدء دردشة جديدة" title="دردشة جديدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 6.5 4-4a2.1 2.1 0 0 1 3 3l-4 4"/><path d="m12 8 4 4"/><path d="m3 21 4.8-1 11-11-3.8-3.8-11 11z"/><path d="M3 21h18"/></svg><span>الدردشة</span></button>
   <button class="new-chat-button project-new-chat-button" id="newProjectChatButton" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>الدردشة</span></button>
  </footer>
+ <div class="drawer-bottom-bar">
+  <button class="settings-round-btn" id="settingsOpen" type="button" title="الإعدادات" aria-label="فتح الإعدادات">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+  </button>
+ </div>
 </aside>
 <aside class="workspace-panel" id="workspacePanel" aria-label="مساحة كتابة الكود ومعاينته">
  <header class="workspace-head">
@@ -1730,7 +1797,15 @@ body.show-scroll-top .scroll-top-button{opacity:1;visibility:visible;pointer-eve
 <div class="settings-overlay" id="settingsOverlay" hidden>
  <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <header class="settings-head"><div><strong id="settingsTitle">إعدادات CLASH</strong><span>الصوت وطريقة المحادثة</span></div><button id="settingsClose" type="button" aria-label="إغلاق">×</button></header>
-  <div class="settings-section"><h3>لون التطبيق والمظهر</h3><p>اختار اللون الأساسي والمظهر الليلي أو النهاري، وهيتطبقوا على واجهة CLASH والروابط.</p><div class="theme-control"><div class="controls-bar" role="group" aria-label="التحكم في اللون والمظهر"><div class="magnetic-wrap" id="magnetic-area"><button class="sky-switch" id="theme-toggle" type="button" aria-label="تبديل الوضع النهاري والليلي" aria-pressed="true"><span class="halo"></span><span class="orb"><span class="crater crater-1"></span><span class="crater crater-2"></span><span class="crater crater-3"></span></span><span class="clouds-layer"><span class="cloud c1"></span><span class="cloud c2"></span></span><span class="stars-layer"><span class="star s1"></span><span class="star s2"></span><span class="star s3"></span><span class="star s4"></span></span></button></div><div class="color-picker-group" role="group" aria-label="اللون الأساسي"><button type="button" class="theme-swatch hue-swatch" data-hue="220" style="--swatch:hsl(220 85% 55%)" title="أزرق ملكي" aria-label="أزرق ملكي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="270" style="--swatch:hsl(270 85% 58%)" title="بنفسجي نيون" aria-label="بنفسجي نيون" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="155" style="--swatch:hsl(155 80% 42%)" title="زمردي" aria-label="زمردي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="345" style="--swatch:hsl(345 85% 55%)" title="وردي ياقوتي" aria-label="وردي ياقوتي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="32" style="--swatch:hsl(32 95% 52%)" title="برتقالي ذهبي" aria-label="برتقالي ذهبي" aria-pressed="false"></button><input type="range" min="0" max="360" value="44" class="hue-slider" id="hue-slider" title="اختيار أي درجة لون في الطيف" aria-label="درجة اللون الأساسية"></div></div><div class="custom-color-row"><label for="primaryColorPicker">لون مخصص</label><input id="primaryColorPicker" type="color" value="#f4c542"></div><select id="appAppearance" aria-label="مظهر التطبيق" hidden><option value="dark">ليلي</option><option value="light">نهاري</option></select></div></div>
+  <div class="settings-section"><h3>لون التطبيق والمظهر</h3><p>اختار اللون الأساسي والمظهر الليلي أو النهاري، وهيتطبقوا على واجهة CLASH والروابط.</p>
+   <div class="mode-box">
+    <div class="mode-header-row"><div class="mode-info"><span class="mode-title" id="clashModeTitle">الوضع الليلي</span><span class="mode-sub" id="clashModeSub">إضاءة داكنة هادئة للعين</span></div></div>
+    <div class="mode-options-grid" role="group" aria-label="اختيار وضع المظهر">
+     <button class="mode-option-btn" data-clash-mode="light" type="button">نهاري</button>
+     <button class="mode-option-btn active" data-clash-mode="dark" type="button">ليلي</button>
+     <button class="mode-option-btn" data-clash-mode="auto" type="button">تلقائي</button>
+    </div>
+   </div><div class="theme-control"><div class="controls-bar" role="group" aria-label="التحكم في اللون والمظهر"><div class="magnetic-wrap" id="magnetic-area"><button class="sky-switch" id="theme-toggle" type="button" aria-label="تبديل الوضع النهاري والليلي" aria-pressed="true"><span class="halo"></span><span class="orb"><span class="crater crater-1"></span><span class="crater crater-2"></span><span class="crater crater-3"></span></span><span class="clouds-layer"><span class="cloud c1"></span><span class="cloud c2"></span></span><span class="stars-layer"><span class="star s1"></span><span class="star s2"></span><span class="star s3"></span><span class="star s4"></span></span></button></div><div class="color-picker-group" role="group" aria-label="اللون الأساسي"><button type="button" class="theme-swatch hue-swatch" data-hue="220" style="--swatch:hsl(220 85% 55%)" title="أزرق ملكي" aria-label="أزرق ملكي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="270" style="--swatch:hsl(270 85% 58%)" title="بنفسجي نيون" aria-label="بنفسجي نيون" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="155" style="--swatch:hsl(155 80% 42%)" title="زمردي" aria-label="زمردي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="345" style="--swatch:hsl(345 85% 55%)" title="وردي ياقوتي" aria-label="وردي ياقوتي" aria-pressed="false"></button><button type="button" class="theme-swatch hue-swatch" data-hue="32" style="--swatch:hsl(32 95% 52%)" title="برتقالي ذهبي" aria-label="برتقالي ذهبي" aria-pressed="false"></button><input type="range" min="0" max="360" value="44" class="hue-slider" id="hue-slider" title="اختيار أي درجة لون في الطيف" aria-label="درجة اللون الأساسية"></div></div><div class="custom-color-row"><label for="primaryColorPicker">لون مخصص</label><input id="primaryColorPicker" type="color" value="#f4c542"></div><select id="appAppearance" aria-label="مظهر التطبيق" hidden><option value="dark">ليلي</option><option value="light">نهاري</option><option value="auto">تلقائي</option></select></div></div>
   <div class="settings-section"><h3>صوت المساعد</h3><p>اختار الصوت المصري اللي تحب CLASH يرد بيه.</p>
    <div class="voice-studio-head"><span class="voice-studio-mark">♫</span><div><strong>AI Voice Studio</strong><small>اختار شخصية الصوت المناسبة لك</small></div><span class="voice-live-pill">VOICE STUDIO</span></div><div class="voice-choice-grid">
     <label class="voice-choice voice-studio-card"><input type="radio" name="clashVoiceGender" value="male" checked><span class="voice-avatar male-avatar">♂</span><span class="voice-choice-copy"><strong>رجل مصري</strong><small>صوت رجالي · اللهجة المصرية</small></span><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="voice-choice-check">✓</span></label>
@@ -1988,7 +2063,7 @@ function clashLightenHex(hex,amount){
  }).join('');
 }
 function clashApplyTheme(settings){
- const cfg=settings||{},baseColor=/^#[0-9a-f]{6}$/i.test(cfg.color||'')?cfg.color:'#f4c542',mode=cfg.mode==='light'?'light':'dark';
+ const cfg=settings||{},baseColor=/^#[0-9a-f]{6}$/i.test(cfg.color||'')?cfg.color:'#f4c542',requestedMode=['light','dark','auto'].includes(cfg.mode)?cfg.mode:'dark',systemDark=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches),mode=requestedMode==='auto'?(systemDark?'dark':'light'):requestedMode;
  const color=mode==='light'?clashLightenHex(baseColor,.14):baseColor;
  const hex=color.slice(1),rgb=[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)].join(',');
  document.documentElement.style.setProperty('--accent-base',baseColor);
@@ -1999,7 +2074,7 @@ function clashApplyTheme(settings){
  document.documentElement.style.colorScheme=mode;
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=mode==='light'?'#e9edf3':'#090909';
  const picker=document.getElementById('primaryColorPicker'),appearance=document.getElementById('appAppearance');
- if(picker)picker.value=baseColor;if(appearance)appearance.value=mode;
+ if(picker)picker.value=baseColor;if(appearance)appearance.value=requestedMode;
  clashSyncHueControls(baseColor);
 }
 function clashLoadTheme(){
@@ -2022,10 +2097,11 @@ function clashSaveTheme(){
 }
 function clashUpdateSolarToggle(){
  const mode=document.getElementById('appAppearance')?.value||'dark',toggle=document.getElementById('theme-toggle');
- if(!toggle)return;
- const light=mode==='light';
- toggle.setAttribute('aria-pressed',String(!light));
- toggle.setAttribute('aria-label',light?'التحويل إلى الوضع الليلي':'التحويل إلى الوضع النهاري');
+ const light=document.documentElement.getAttribute('data-theme')==='light';
+ if(toggle){toggle.setAttribute('aria-pressed',String(!light));toggle.setAttribute('aria-label',light?'التحويل إلى الوضع الليلي':'التحويل إلى الوضع النهاري')}
+ document.querySelectorAll('[data-clash-mode]').forEach(button=>button.classList.toggle('active',button.dataset.clashMode===mode));
+ const title=document.getElementById('clashModeTitle'),sub=document.getElementById('clashModeSub');
+ if(title&&sub){title.textContent=mode==='auto'?'تلقائي حسب الجهاز':(mode==='light'?'الوضع النهاري':'الوضع الليلي');sub.textContent=mode==='auto'?(light?'يتبع الجهاز (نهاري حاليًا)':'يتبع الجهاز (ليلي حاليًا)'):(mode==='light'?'إضاءة مشرقة ومريحة':'إضاءة داكنة هادئة للعين')}
 }
 function previewClashTheme(){
  const color=document.getElementById('primaryColorPicker')?.value||'#f4c542';
@@ -2082,6 +2158,10 @@ magneticArea?.addEventListener('mousemove',event=>{
 });
 magneticArea?.addEventListener('mouseleave',()=>{if(themeToggleButton)themeToggleButton.style.transform='translate(0px,0px) scale(1)'});
 document.getElementById('appAppearance')?.addEventListener('change',previewClashTheme);
+document.querySelectorAll('[data-clash-mode]').forEach(button=>button.addEventListener('click',()=>{const appearance=document.getElementById('appAppearance');if(appearance){appearance.value=button.dataset.clashMode;previewClashTheme()}}));
+const clashSystemThemeMedia=window.matchMedia('(prefers-color-scheme: dark)');
+clashSystemThemeMedia.addEventListener?.('change',()=>{const appearance=document.getElementById('appAppearance');if(appearance?.value==='auto'){previewClashTheme();clashUpdateSolarToggle()}});
+
 
 window.addEventListener('storage',event=>{
  if(event.key!==CLASH_THEME_KEY||!event.newValue)return;
@@ -2993,7 +3073,7 @@ function openSavedConversation(id,skipWorkspaceFlush=false,skipCurrentSave=false
  if(voiceMode||voiceOutputIsActive())closeVoiceMode();
  if(voiceMode)closeVoiceMode();
  const chat=chats.find(item=>item.id===id);if(!chat)return;
- currentChatId=chat.id;currentProjectId=chat.projectId||null;persistProjects();history=Array.isArray(chat.history)?chat.history.slice():[];titleResolvedForCurrent=chat.titleMode!=='pending';titleRequestInFlight=false;editingChatId=null;pendingDeleteChatId=null;actionChatId=null;
+ currentChatId=chat.id;currentProjectId=null;persistProjects();history=Array.isArray(chat.history)?chat.history.slice():[];titleResolvedForCurrent=chat.titleMode!=='pending';titleRequestInFlight=false;editingChatId=null;pendingDeleteChatId=null;actionChatId=null;
  conversation.innerHTML=chat.html||'';
  if(!chat.html)renderSavedHistoryFallback(history);
  clashRestoreArtifactsForChat(currentChatId);
@@ -5349,7 +5429,7 @@ workspaceMobileCancel.addEventListener('click',()=>{workspaceMobileMenu.classLis
 workspaceMobileMenu.addEventListener('click',event=>{if(event.target===workspaceMobileMenu){workspaceMobileMenu.classList.remove('open');workspaceMobileMenu.setAttribute('aria-hidden','true')}});
 workspaceMobileMenu.querySelectorAll('[data-workspace-choice]').forEach(button=>button.addEventListener('click',()=>{setWorkspaceTab(button.dataset.workspaceChoice,true);workspaceMobileMenu.setAttribute('aria-hidden','true')}));
 workspacePanelClose.addEventListener('click',closeWorkspaceMobile);
-initializeProjects().then(()=>initializeChatManager()).then(()=>{clashRequestPersistentStorage();updateWorkspaceMobileButton();update()}).catch(()=>{});
+initializeProjects().then(()=>{currentProjectId=null;try{localStorage.removeItem(CURRENT_PROJECT_KEY);const last=JSON.parse(localStorage.getItem(LAST_LOCATION_KEY)||'null');if(last&&typeof last==='object'){last.projectId=null;localStorage.setItem(LAST_LOCATION_KEY,JSON.stringify(last))}}catch(error){}return initializeChatManager()}).then(()=>{clashRequestPersistentStorage();updateWorkspaceMobileButton();update()}).catch(()=>{});
 updateWorkspaceMobileButton();
 update();
 
