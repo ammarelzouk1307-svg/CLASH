@@ -1722,6 +1722,79 @@ body{font-family:'Cairo',Inter,'Segoe UI',Arial,sans-serif!important;background:
 }
 @media(prefers-reduced-motion:reduce){.input-wrap:before{animation:none!important}}
 </style>
+
+<style id="clash-conversation-reference-finish-v2">
+/* Match the supplied conversation layout in BOTH themes; the selected settings color drives the accent. */
+:root{
+ --clash-blue:var(--accent,#2563eb)!important;
+ --clash-cyan:color-mix(in srgb,var(--accent,#2563eb) 68%,#06b6d4)!important;
+ --clash-violet:color-mix(in srgb,var(--accent,#2563eb) 58%,#8b5cf6)!important;
+ --clash-glow:color-mix(in srgb,var(--accent,#2563eb) 28%,transparent)!important;
+}
+.center{width:min(820px,calc(100% - 36px))!important;gap:18px!important}
+.conversation{width:min(820px,calc(100% - 36px))!important;max-width:820px!important}
+.line{gap:7px!important;margin:0 0 22px!important}
+.line .tag{color:var(--clash-muted)!important;font-family:'Cairo',sans-serif!important}
+.line .bubble{max-width:100%!important;line-height:1.85!important;font-family:'Cairo',sans-serif!important;font-size:15px!important;color:var(--clash-text)!important;overflow-wrap:anywhere!important}
+.line.user .bubble{
+ display:inline-block!important;max-width:88%!important;
+ background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan))!important;
+ color:#fff!important;border:0!important;border-radius:20px 20px 6px 20px!important;
+ padding:12px 17px!important;box-shadow:0 4px 14px rgba(15,23,42,.10)!important
+}
+.line.ai .bubble{display:block!important;width:100%!important;background:transparent!important;color:var(--clash-text)!important;border:0!important;border-radius:0!important;padding:3px 2px!important;box-shadow:none!important}
+.line.ai .bubble h3,.line.ai .bubble h4,.line.ai .bubble h5{color:var(--clash-text)!important}
+.input-wrap{
+ width:100%!important;max-width:680px!important;margin:0 auto!important;
+ border:1px solid var(--clash-border)!important;border-radius:26px!important;
+ padding:9px 10px 9px 15px!important;background:var(--clash-surface)!important;
+ box-shadow:var(--clash-shadow)!important;position:relative!important;isolation:isolate!important;
+ transition:box-shadow .35s,border-color .3s,background .3s!important
+}
+.input-wrap:before{
+ content:"";position:absolute;inset:-9px -13px;z-index:-1;border-radius:36px;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 34%,#06b6d4),color-mix(in srgb,var(--accent) 30%,#8b5cf6),color-mix(in srgb,var(--accent) 26%,#06b6d4));
+ background-size:300% 100%;filter:blur(20px);opacity:.48;pointer-events:none;
+ animation:clashComposerGlowV2 12s ease-in-out infinite alternate
+}
+@keyframes clashComposerGlowV2{to{background-position:100% 50%}}
+.input-wrap:focus-within{border-color:color-mix(in srgb,var(--accent) 48%,transparent)!important;box-shadow:0 16px 40px color-mix(in srgb,var(--accent) 18%,transparent)!important}
+.input-wrap textarea{font-family:'Cairo',sans-serif!important;color:var(--clash-text)!important}
+.input-wrap textarea::placeholder{color:var(--clash-muted)!important}
+.attach-button{color:var(--clash-muted)!important}
+.attach-button:hover{background:var(--clash-soft)!important;color:var(--accent)!important}
+.send-button{
+ border:0!important;border-radius:15px!important;
+ background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan))!important;
+ color:#fff!important;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 25%,transparent)!important
+}
+.send-button:hover:not(:disabled){filter:brightness(1.08)!important;transform:translateY(-1px)!important}
+.scroll-bottom-button,.scroll-top-button{
+ border:1px solid var(--clash-border)!important;border-radius:50%!important;
+ background:var(--clash-surface)!important;color:var(--clash-text)!important;
+ box-shadow:0 8px 20px rgba(15,23,42,.13)!important
+}
+.scroll-top-button:hover,.scroll-bottom-button:hover{background:var(--clash-soft)!important;color:var(--accent)!important}
+.mode-option-btn.active,.settings-actions button,.settings-install-button{
+ background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan))!important;
+ box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 22%,transparent)!important
+}
+.menu-trigger:hover,.settings-round-btn:hover{color:var(--accent)!important}
+.settings-open-copy strong,.settings-open-arrow,.settings-open-icon{color:var(--accent)!important}
+body.light-theme .line.user .bubble{
+ background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan))!important;
+ color:#fff!important;border:0!important
+}
+body.light-theme .line.ai .bubble{background:transparent!important;color:var(--clash-text)!important}
+body.light-theme .input-wrap{background:var(--clash-surface)!important;border-color:var(--clash-border)!important}
+body.light-theme .send-button{color:#fff!important}
+@media(max-width:600px){
+ .center,.conversation{width:calc(100% - 28px)!important}
+ .line.user .bubble{max-width:90%!important;padding:11px 15px!important}
+ .input-wrap{border-radius:24px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="app" id="app">
