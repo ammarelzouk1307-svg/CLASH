@@ -7339,3 +7339,108 @@ body.light-theme .study-focus-reset-card{background:linear-gradient(145deg,#ffff
 body.light-theme .study-focus-reset-card p{color:#536f83}
 body.light-theme .study-focus-reset-card button:not(:last-child){background:#e5eff5;color:#26485d;border-color:#b6cbd9}
 </style>
+
+
+<style id="clash-daylight-table-sidebar-v202">
+/* Light theme: make every generated assistant table readable. */
+body.light-theme .reply-table-wrap,
+body.light-theme .reply-table-wrap.comparison-table-wrap,
+body.light-theme .study-bubble .reply-table-wrap{
+  background:#ffffff!important;
+  border:1px solid #cbd5e1!important;
+  box-shadow:0 7px 20px rgba(15,23,42,.07)!important;
+}
+body.light-theme .reply-table,
+body.light-theme .reply-table-wrap .reply-table th,
+body.light-theme .reply-table-wrap .reply-table td,
+body.light-theme .study-bubble .reply-table th,
+body.light-theme .study-bubble .reply-table td{
+  color:#1f2937!important;
+}
+body.light-theme .reply-table-wrap .reply-table th,
+body.light-theme .study-bubble .reply-table th{
+  background:linear-gradient(135deg,#e7edf5,#dce5ef)!important;
+  color:#1e293b!important;
+  border:1px solid #c5d0de!important;
+}
+body.light-theme .reply-table-wrap .reply-table td,
+body.light-theme .study-bubble .reply-table td{
+  background:#ffffff!important;
+  color:#1f2937!important;
+  border:1px solid #d5dde7!important;
+}
+body.light-theme .reply-table-wrap .reply-table tbody tr:nth-child(even) td,
+body.light-theme .study-bubble .reply-table tbody tr:nth-child(even) td{
+  background:#f1f5f9!important;
+}
+body.light-theme .reply-table-wrap .reply-table-comparison th:first-child,
+body.light-theme .reply-table-wrap .reply-table-comparison td:first-child{
+  background:#e8eef6!important;
+  color:#26364a!important;
+  border-inline-end:1px solid #c5d0de!important;
+  box-shadow:-5px 0 12px rgba(15,23,42,.06)!important;
+}
+body.light-theme .reply-table-wrap .reply-table-comparison thead th:first-child{
+  background:#dce6f2!important;
+  color:#1b2f48!important;
+}
+body.light-theme .reply-table-wrap .reply-table-comparison tbody tr:nth-child(even) td:first-child{
+  background:#edf2f8!important;
+}
+/* Remove the separator lines around the sidebar bottom controls. */
+.chat-drawer .drawer-footer,
+.chat-drawer .drawer-bottom-bar{
+  border-top:0!important;
+  box-shadow:none!important;
+}
+.chat-drawer .drawer-footer{padding-top:8px!important}
+.chat-drawer .drawer-bottom-bar{
+  min-height:76px!important;
+  padding:9px 10px calc(10px + env(safe-area-inset-bottom,0px))!important;
+  justify-content:flex-start!important;
+  background:transparent!important;
+}
+.chat-drawer .settings-round-btn{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  box-sizing:border-box!important;
+  flex:0 0 54px!important;
+  width:54px!important;height:54px!important;
+  min-width:54px!important;min-height:54px!important;
+  aspect-ratio:1/1!important;
+  margin:0!important;padding:0!important;
+  border:1px solid #596579!important;
+  border-radius:50%!important;
+  display:grid!important;place-items:center!important;
+  line-height:0!important;
+  background:linear-gradient(145deg,#354052,#1c2533)!important;
+  color:#f8fafc!important;
+  box-shadow:0 7px 19px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.17)!important;
+  -webkit-tap-highlight-color:transparent!important;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease!important;
+}
+.chat-drawer .settings-round-btn svg{
+  display:block!important;
+  width:23px!important;height:23px!important;
+  max-width:23px!important;max-height:23px!important;
+  margin:0!important;
+}
+.chat-drawer .settings-round-btn:hover{
+  transform:translateY(-2px)!important;
+  box-shadow:0 10px 23px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+.chat-drawer .settings-round-btn:active{transform:scale(.94)!important}
+body.light-theme .chat-drawer .settings-round-btn{
+  background:linear-gradient(145deg,#ffffff,#e8edf5)!important;
+  border:1px solid #c7d1df!important;
+  color:#263449!important;
+  box-shadow:0 6px 17px rgba(28,45,70,.13),inset 0 1px 0 #fff!important;
+}
+@media(max-height:560px){
+  .chat-drawer .drawer-bottom-bar{min-height:68px!important}
+  .chat-drawer .settings-round-btn{
+    flex-basis:50px!important;width:50px!important;height:50px!important;
+    min-width:50px!important;min-height:50px!important;
+  }
+}
+</style>
