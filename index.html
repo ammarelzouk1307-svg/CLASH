@@ -2232,6 +2232,28 @@ body.light-theme .clash-hub-note strong{color:#172033!important}
 @media(max-width:360px){.clash-hub-page{padding-inline:11px}.clash-hub-head{gap:9px}.clash-hub-heading strong{font-size:16px}.clash-hub-back{width:38px;height:38px}.clash-hub-card{padding:13px}}
 </style>
 
+<style id="clash-preparing-orb-v211">
+/* Compact composer: more room for chat, softer corners and accent-colored ambient light. */
+.input-wrap{min-height:56px!important;gap:8px!important;padding:6px 8px 6px 12px!important;border-radius:22px!important;border:1px solid color-mix(in srgb,var(--accent,#3978ff) 30%,#666)!important;background:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--accent,#3978ff) 20%,transparent),transparent 55%),radial-gradient(ellipse at 88% 100%,color-mix(in srgb,var(--accent,#3978ff) 13%,transparent),transparent 52%),linear-gradient(145deg,#242630,#171a23)!important;box-shadow:0 9px 28px #0008,inset 0 1px 0 #ffffff14,0 0 20px color-mix(in srgb,var(--accent,#3978ff) 10%,transparent)!important;transition:border-color .25s,box-shadow .25s,background .25s!important}
+.input-wrap:focus-within{border-color:color-mix(in srgb,var(--accent,#3978ff) 68%,#fff)!important;box-shadow:0 10px 30px #0009,0 0 0 2px color-mix(in srgb,var(--accent,#3978ff) 16%,transparent),0 0 24px color-mix(in srgb,var(--accent,#3978ff) 18%,transparent)!important}
+#writing{height:36px!important;min-height:36px!important;max-height:112px!important;padding:7px 3px!important;line-height:1.45!important}
+.send-button{width:37px!important;height:37px!important}
+.clash-preparing-orb-row{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 2px 12px;color:var(--clash-text,#eee)}
+.clash-preparing-orb{position:relative;display:block;flex:none;width:48px;height:48px;overflow:hidden;border-radius:50%;isolation:isolate;border:1px solid color-mix(in srgb,var(--accent,#3978ff) 78%,white);background:radial-gradient(circle at 28% 22%,#fff9 0 2%,transparent 22%),radial-gradient(circle at 70% 75%,color-mix(in srgb,var(--accent,#3978ff) 24%,transparent),transparent 55%),#111827;box-shadow:0 0 13px color-mix(in srgb,var(--accent,#3978ff) 42%,transparent),inset 0 0 12px #ffffff26}
+.clash-preparing-liquid{position:absolute;z-index:-1;left:-20%;bottom:-3%;width:140%;height:18%;border-radius:44% 48% 0 0;background:color-mix(in srgb,var(--accent,#3978ff) 88%,#fff);box-shadow:0 0 14px color-mix(in srgb,var(--accent,#3978ff) 75%,transparent);animation:clashLiquidRise 8s ease-in-out infinite alternate}
+.clash-preparing-liquid:before,.clash-preparing-liquid:after{content:"";position:absolute;left:-8%;top:-5px;width:120%;height:12px;border-radius:50%;background:color-mix(in srgb,var(--accent,#3978ff) 85%,#fff);opacity:.9;animation:clashWave 2.4s ease-in-out infinite alternate}
+.clash-preparing-liquid:after{left:-35%;top:-2px;opacity:.5;animation-duration:3.2s;animation-direction:alternate-reverse}
+.clash-preparing-bubble{position:absolute;bottom:9px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:clashBubbleRise 2.8s linear infinite}
+.clash-preparing-bubble:nth-child(2){left:13px;animation-delay:.7s}
+.clash-preparing-bubble:nth-child(3){left:31px;animation-delay:1.5s}
+.clash-preparing-bubble:nth-child(4){left:22px;animation-delay:2.1s}
+.clash-preparing-label{font-size:13px;font-weight:650;color:var(--clash-muted,#aab2c2)}
+@keyframes clashLiquidRise{0%{height:15%}100%{height:76%}}
+@keyframes clashWave{from{transform:translateX(-7px) rotate(-3deg)}to{transform:translateX(8px) rotate(3deg)}}
+@keyframes clashBubbleRise{0%{transform:translateY(0) scale(.55);opacity:0}15%{opacity:.85}85%{opacity:.65}100%{transform:translateY(-34px) scale(1.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.clash-preparing-liquid,.clash-preparing-liquid:before,.clash-preparing-liquid:after,.clash-preparing-bubble{animation:none}}
+</style>
+
 </head>
 <body>
 <div class="app" id="app">
@@ -5762,6 +5784,12 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
  const curriculumSearch=clashWantsCurriculumSearch(text);
  const wantsWebSearch=clashWantsWebSearch(text)||curriculumSearch;
  update();busy=true;update();const reply=addLine('ai',wantsWebSearch?'جاري البحث...':'جاري التفكير...');
+ const prepRow=document.createElement('div');prepRow.className='clash-preparing-orb-row';prepRow.setAttribute('role','status');prepRow.setAttribute('aria-label','CLASH بيجهز الرد');
+ const prepOrb=document.createElement('span');prepOrb.className='clash-preparing-orb';prepOrb.setAttribute('aria-hidden','true');
+ const liquid=document.createElement('span');liquid.className='clash-preparing-liquid';prepOrb.append(liquid);
+ for(let bubbleIndex=0;bubbleIndex<3;bubbleIndex++){const bubble=document.createElement('i');bubble.className='clash-preparing-bubble';prepOrb.append(bubble);}
+ const prepLabel=document.createElement('span');prepLabel.className='clash-preparing-label';prepLabel.textContent=wantsWebSearch?'بيبحث وبيجهز الرد...':'CLASH بيجهز الرد...';
+ prepRow.append(prepOrb,prepLabel);reply.replaceChildren(prepRow);
  try{
   if(WORKER_URL==='ADD_YOUR_WORKER_URL_HERE')throw new Error('لسه محتاجين رابط Worker العام من Cloudflare');
   const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
@@ -5847,7 +5875,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
    displayReply=projectCode.summary||'تم تحديث الكود في مساحة العمل الجانبية.';historyReply=displayReply;
   }
   if(searchNote&&!artifacts.length&&!projectCode&&!inlineQuizQuestions){displayReply=(displayReply?displayReply+'\n\n':'')+searchNote;historyReply=displayReply;}
-  if(displayReply)await animateAssistantReply(reply,displayReply);else reply.textContent='';
+  prepRow.remove();if(displayReply)await animateAssistantReply(reply,displayReply);else reply.textContent='';
   if(inlineQuizQuestions?.length){
    const quizWidget=clashCreateInlineQuiz(inlineQuizQuestions,details=>{
     writing.value='تم الحل. صحح إجاباتي، واكتب كل سؤال وإجابتي والإجابة الصحيحة والشرح باختصار.\n'+details;
@@ -5864,7 +5892,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
   }
   pushHistory({role:'assistant',content:historyReply});if(quizCorrectionIntent)clashActiveQuizForGrading=[];
   if(!textEditorMode&&!artifacts.some(item=>item.type==='audio')&&String(displayReply||'').trim()){if(voiceMode)voiceShouldSpeak=true;speakClashReply(displayReply)}
- }catch(error){const failureMessage=error&&error.name==='AbortError'?'تم إيقاف الرد.':'تعذر الرد: '+String(error?.message||error);reply.textContent=failureMessage;reply.style.color=error&&error.name==='AbortError'?'':'#d99';pushHistory({role:'assistant',content:failureMessage});}
+ }catch(error){prepRow.remove();const failureMessage=error&&error.name==='AbortError'?'تم إيقاف الرد.':'تعذر الرد: '+String(error?.message||error);reply.textContent=failureMessage;reply.style.color=error&&error.name==='AbortError'?'':'#d99';pushHistory({role:'assistant',content:failureMessage});}
  finally{activeRequestController=null;busy=false;update();if(!voiceMode)writing.focus();conversation.scrollTop=conversation.scrollHeight;}
 }
 sendButton.addEventListener('click',handleSendButton);
