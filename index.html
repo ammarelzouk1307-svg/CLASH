@@ -3134,7 +3134,7 @@ function refreshScrollBottomButton(){
  if(scrollBottomButton){scrollBottomButton.setAttribute('aria-label',studyIsVisible?'الانتقال لآخر رسالة في دراستك':'الانتقال لآخر رسالة');scrollBottomButton.title=studyIsVisible?'آخر رسالة في دراستك':'آخر رسالة'}
 }
 
-const DRAWER_IMAGE_SELECTOR='img.clash-image-art,img.clash-logo-visual-image,img.photo-bubble-image';
+const DRAWER_IMAGE_SELECTOR='img[src]:not([aria-hidden="true"]):not(.assistant-avatar):not(.voice-orb img),img.clash-image-art,img.clash-logo-visual-image,img.photo-bubble-image';
 function drawerMediaEmpty(message){
  const empty=document.createElement('div');empty.className='drawer-media-empty';empty.textContent=message;return empty;
 }
@@ -3145,7 +3145,7 @@ function drawerAddMediaHeading(mode,count){
  heading.append(title,amount);return heading;
 }
 function drawerRenderImageItems(items,target=chatList){
- chatList.replaceChildren(drawerAddMediaHeading('images',items.length));
+ target.replaceChildren(drawerAddMediaHeading('images',items.length));
  if(!items.length){target.append(drawerMediaEmpty('لسه مفيش صور محفوظة في المحادثات.'));return}
  const grid=document.createElement('div');grid.className='drawer-media-image-grid';
  items.forEach(item=>{
@@ -7646,3 +7646,28 @@ body.light-theme #settingsOverlay .settings-actions{background:rgba(245,247,250,
  window.alert=function(message){window.clashToast(message,'info')};
 })();
 </script>
+
+<style id="clash-settings-sidebar-gallery-v207">
+/* Sidebar: a subtle multicolour glow under the lower edge. */
+.chat-drawer{position:fixed!important;isolation:isolate!important}
+.chat-drawer:after{content:"";position:absolute;z-index:0;pointer-events:none;left:9%;right:9%;bottom:0;height:3px;background:linear-gradient(90deg,#39d5ff 0%,#8b5cf6 25%,#ed5aa8 50%,#f2bd55 75%,#40dfb0 100%);filter:blur(5px);opacity:.95;box-shadow:0 0 18px 4px #8b5cf655}
+.chat-drawer>*{position:relative;z-index:1}
+.chat-drawer .drawer-shortcuts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;width:100%!important;padding:5px 1px 8px!important}
+.chat-drawer .drawer-shortcut{min-width:0!important;min-height:64px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:8px 3px!important;border:1px solid var(--clash-border,#363b45)!important;border-radius:12px!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;color:var(--clash-text,#f4f5f7)!important;font:750 10px 'Cairo',sans-serif!important;transition:transform .2s,border-color .2s,background .2s!important}
+.chat-drawer .drawer-shortcut svg{width:21px!important;height:21px!important;stroke:currentColor!important;opacity:.9}
+.chat-drawer .drawer-shortcut:hover,.chat-drawer .drawer-shortcut.active{transform:translateY(-2px)!important;border-color:#9b83e8!important;background:linear-gradient(145deg,#30264a,#1d2435)!important}
+.chat-drawer #drawerPhotosButton{border-color:#5b4a87!important;background:linear-gradient(145deg,rgba(132,94,235,.2),rgba(42,51,80,.28))!important}
+.chat-drawer #drawerPhotosButton svg{color:#c7a7ff!important;filter:drop-shadow(0 0 6px #a78bfa66)}
+body.light-theme .chat-drawer .drawer-shortcut{background:linear-gradient(145deg,#fff,#f0f3f8)!important;color:#263449!important;border-color:#dce3ec!important}
+body.light-theme .chat-drawer #drawerPhotosButton{background:linear-gradient(145deg,#f2eaff,#e7eaff)!important;border-color:#c8b8ed!important}
+@media(max-width:360px){.chat-drawer .drawer-shortcuts{gap:5px!important}.chat-drawer .drawer-shortcut{font-size:9px!important;min-height:59px!important}}
+/* Settings save stays at the bottom of the settings content, never over the title. */
+#settingsOverlay .settings-dialog{padding-bottom:12px!important}
+#settingsOverlay .settings-actions{position:sticky!important;left:auto!important;right:auto!important;bottom:0!important;z-index:14!important;flex:0 0 auto!important;width:100%!important;margin-top:auto!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))!important}
+#settingsOverlay #settingsSave{border-radius:12px!important;letter-spacing:.1px!important;box-shadow:0 8px 24px color-mix(in srgb,var(--accent,#d8b45d) 20%,transparent)!important}
+#settingsOverlay .settings-head{flex:0 0 auto!important}
+#settingsOverlay .settings-section{border-radius:13px!important;box-shadow:0 4px 16px rgba(0,0,0,.07)!important}
+#settingsOverlay .settings-head button{border-radius:10px!important}
+body.light-theme #settingsOverlay .settings-actions{background:rgba(245,247,250,.97)!important}
+@media(max-width:600px){#settingsOverlay .settings-actions{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important}#settingsOverlay #settingsSave{min-height:48px!important;height:48px!important}}
+</style>
