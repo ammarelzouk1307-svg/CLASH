@@ -1963,6 +1963,81 @@ body.light-theme .settings-overlay{background:#fff!important}
 body.light-theme .settings-overlay .settings-dialog,
 body.light-theme .settings-overlay .settings-head{background:#fff!important;color:#111!important}
 </style>
+<style id="clash-settings-polish-v200">
+.chat-drawer .drawer-bottom-bar{
+ display:flex!important;position:relative!important;inset:auto!important;flex:none!important;
+ width:100%!important;min-height:84px!important;margin:12px 0 0!important;
+ padding:14px 14px calc(12px + env(safe-area-inset-bottom,0px))!important;
+ justify-content:flex-end!important;align-items:center!important;
+ border-top:1px solid var(--clash-border,#444)!important;background:transparent!important;
+ z-index:3!important;overflow:visible!important;
+}
+.chat-drawer .settings-round-btn{
+ position:relative!important;inset:auto!important;width:54px!important;min-width:54px!important;
+ height:54px!important;min-height:54px!important;padding:0!important;flex:none!important;
+ display:grid!important;place-items:center!important;border-radius:50%!important;
+ background:var(--clash-surface,#202020)!important;color:var(--clash-text,#fff)!important;
+ border:1px solid var(--clash-border,#555)!important;
+ box-shadow:0 9px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.chat-drawer .settings-round-btn::after{content:none!important;display:none!important}
+.chat-drawer .settings-round-btn svg{width:25px!important;height:25px!important;flex:none!important}
+.chat-drawer .settings-round-btn:hover{transform:translateY(-3px) rotate(24deg)!important}
+body.light-theme .chat-drawer .drawer-bottom-bar{background:transparent!important;border-top-color:#e5e5e5!important}
+body.light-theme .chat-drawer .settings-round-btn{background:#fff!important;color:#111!important;border-color:#d7dce3!important;box-shadow:0 9px 24px rgba(15,23,42,.12),inset 0 1px 0 #fff!important}
+
+/* Hide hamburger while settings are open. */
+#app:has(#settingsOverlay:not([hidden]))>#menuButton,
+body:has(#settingsOverlay:not([hidden])) #menuButton{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translateY(-8px) scale(.9)!important;
+}
+
+/* Settings page layout and a dedicated safe save footer. */
+.settings-overlay .settings-dialog{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;
+ padding:calc(16px + env(safe-area-inset-top,0px)) clamp(15px,4vw,40px) calc(30px + env(safe-area-inset-bottom,0px))!important;
+ scroll-padding-top:80px!important;scroll-padding-bottom:110px!important;
+}
+.settings-overlay .settings-head{
+ flex:none!important;min-height:62px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:14px!important;margin:0!important;
+}
+.settings-overlay .settings-head>div{display:flex!important;flex-direction:column!important;gap:5px!important}
+.settings-overlay .settings-head strong{font-size:22px!important;font-weight:850!important;letter-spacing:.1px!important}
+.settings-overlay .settings-head span{font-size:12px!important;line-height:1.6!important}
+.settings-overlay .settings-section{
+ flex:none!important;min-width:0!important;margin:0!important;padding:17px!important;
+ border:1px solid var(--clash-border,#444)!important;border-radius:18px!important;
+ background:var(--clash-surface,#171717)!important;box-shadow:0 5px 18px rgba(0,0,0,.07)!important;
+}
+.settings-overlay .settings-section h3{margin:0 0 8px!important;font-size:16px!important;font-weight:850!important;line-height:1.5!important}
+.settings-overlay .settings-section>p{margin:0 0 14px!important;font-size:12px!important;line-height:1.9!important;opacity:.82!important}
+.settings-overlay .settings-actions{
+ position:sticky!important;bottom:0!important;z-index:8!important;
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ flex:none!important;width:auto!important;margin:0 -2px!important;
+ padding:14px 2px calc(12px + env(safe-area-inset-bottom,0px))!important;
+ border-top:1px solid var(--clash-border,#444)!important;background:var(--app-bg,#111)!important;
+ box-shadow:0 -10px 24px rgba(0,0,0,.08)!important;
+}
+.settings-overlay .settings-actions button{
+ width:min(100%,340px)!important;min-width:0!important;min-height:50px!important;height:50px!important;
+ padding:0 22px!important;border:1px solid var(--accent,#d6ae44)!important;border-radius:14px!important;
+ background:var(--accent,#d6ae44)!important;color:#111!important;font:800 14px 'Cairo',sans-serif!important;
+ letter-spacing:0!important;box-shadow:0 7px 20px color-mix(in srgb,var(--accent,#d6ae44) 22%,transparent)!important;
+}
+.settings-overlay .settings-actions button:active{transform:translateY(1px) scale(.99)!important}
+body.light-theme .settings-overlay .settings-section{background:#fff!important;border-color:#e2e5ea!important;box-shadow:0 5px 18px rgba(15,23,42,.04)!important}
+body.light-theme .settings-overlay .settings-actions{background:#fff!important;border-top-color:#e3e6eb!important}
+body.light-theme .settings-overlay .settings-actions button{background:var(--accent,#2563eb)!important;color:#fff!important;border-color:var(--accent,#2563eb)!important}
+@media(max-width:600px){
+ .settings-overlay .settings-dialog{gap:13px!important;padding-left:13px!important;padding-right:13px!important}
+ .settings-overlay .settings-section{padding:14px!important;border-radius:15px!important}
+ .settings-overlay .settings-actions{margin:0 -1px!important}
+ .chat-drawer .settings-round-btn{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
+}
+</style>
 </head>
 <body>
 <div class="app" id="app">
