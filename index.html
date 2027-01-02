@@ -2164,6 +2164,73 @@ body.light-theme .chat-drawer .settings-round-btn:hover{
   }
 }
 </style>
+<style id="clash-connections-v208">
+.chat-drawer .drawer-shortcut[hidden]{display:none!important}
+.chat-drawer #drawerConnectionsButton{border-color:#347d70!important;background:linear-gradient(145deg,rgba(48,181,147,.22),rgba(28,91,83,.2))!important}
+.chat-drawer #drawerConnectionsButton svg{color:#78e0c1!important;filter:drop-shadow(0 0 7px #48c9a866)}
+.chat-drawer #drawerInfoButton{border-color:#78633b!important;background:linear-gradient(145deg,rgba(219,177,91,.19),rgba(98,73,35,.2))!important}
+.chat-drawer #drawerInfoButton svg{color:#edcb83!important;filter:drop-shadow(0 0 7px #d7ab5d66)}
+.chat-drawer #drawerInfoButton span{font-size:9px!important;line-height:1.35!important;white-space:normal!important;text-align:center!important}
+body.light-theme .chat-drawer #drawerConnectionsButton{background:linear-gradient(145deg,#e4f8f1,#eaf5f4)!important;border-color:#b8ddd2!important}
+body.light-theme .chat-drawer #drawerInfoButton{background:linear-gradient(145deg,#fff6df,#f8f0df)!important;border-color:#ead9ae!important}
+.clash-hub-page{position:fixed!important;inset:0!important;z-index:10050!important;display:flex;flex-direction:column;min-width:0;overflow:hidden;direction:rtl;color:var(--clash-text,#f5f6f8);background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent,#d8b45d) 10%,transparent),transparent 42%),var(--app-bg,#101216);padding:calc(12px + env(safe-area-inset-top,0px)) clamp(14px,4vw,34px) calc(12px + env(safe-area-inset-bottom,0px))}
+.clash-hub-page[hidden]{display:none!important}
+.clash-hub-head{width:min(100%,1000px);min-height:64px;display:flex;align-items:center;gap:13px;flex:none;margin:0 auto;padding:0 0 13px;border-bottom:1px solid var(--clash-border,#303744)}
+.clash-hub-back{width:42px;height:42px;flex:none;border:1px solid var(--clash-border,#414957);border-radius:14px;background:var(--clash-surface,#1a2029);color:var(--clash-text,#fff);font-size:24px;cursor:pointer}
+.clash-hub-heading{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.clash-hub-heading strong{font-size:19px;font-weight:900;line-height:1.4}
+.clash-hub-heading small{font-size:11px;color:var(--clash-muted,#9299a5);line-height:1.5}
+.clash-hub-brand{font-size:12px;font-weight:950;letter-spacing:2px;color:var(--accent,#d8b45d);opacity:.9}
+.clash-hub-content{width:min(100%,1000px);flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 auto;padding:20px 0 34px;scrollbar-width:thin;scrollbar-color:#454b55 transparent}
+.clash-hub-hero{position:relative;overflow:hidden;padding:22px;border:1px solid color-mix(in srgb,var(--accent,#d8b45d) 32%,var(--clash-border,#303744));border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#d8b45d) 13%,var(--clash-surface,#171b22)),var(--clash-surface,#171b22) 68%);box-shadow:0 16px 44px #0002}
+.clash-hub-hero:after{content:"";position:absolute;width:180px;height:180px;left:-70px;top:-100px;border-radius:50%;background:color-mix(in srgb,var(--accent,#d8b45d) 12%,transparent);filter:blur(10px);pointer-events:none}
+.clash-hub-kicker{display:inline-flex;align-items:center;gap:7px;margin-bottom:8px;color:var(--accent,#d8b45d);font-size:10px;font-weight:850;letter-spacing:1.2px}
+.clash-hub-hero h2{margin:0 0 8px;font-size:clamp(21px,4vw,29px);line-height:1.45}
+.clash-hub-hero p{max-width:760px;margin:0;color:var(--clash-muted,#a2a8b2);font-size:13px;line-height:1.95}
+.clash-hub-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:23px 2px 12px}
+.clash-hub-section-title strong{font-size:15px;font-weight:850}
+.clash-hub-section-title small{font-size:10px;color:var(--clash-muted,#9299a5)}
+.clash-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.clash-hub-card{min-width:0;padding:15px;border:1px solid var(--clash-border,#303744);border-radius:17px;background:var(--clash-surface,#171b22);box-shadow:0 6px 20px #0000000c}
+.clash-hub-card-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.clash-hub-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent,#d8b45d) 30%,var(--clash-border,#303744));border-radius:13px;background:color-mix(in srgb,var(--accent,#d8b45d) 10%,var(--clash-surface,#171b22));color:var(--accent,#d8b45d);font-size:13px;font-weight:900}
+.clash-hub-card strong{display:block;font-size:13px;font-weight:850}
+.clash-hub-card small{display:block;margin-top:3px;color:var(--clash-muted,#9299a5);font-size:10px;line-height:1.6}
+.clash-hub-card p{margin:0;color:var(--clash-muted,#a2a8b2);font-size:11px;line-height:1.85}
+.clash-hub-app-card{display:flex;flex-direction:column;gap:13px}
+.clash-hub-app-meta{display:flex;align-items:center;gap:10px;min-width:0}
+.clash-hub-app-meta>div{min-width:0;flex:1}
+.clash-hub-app-actions{display:flex;gap:8px}
+.clash-hub-open-link,.clash-hub-remove{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:1px solid var(--clash-border,#414957);border-radius:11px;background:var(--clash-soft,#202630);color:var(--clash-text,#f5f6f8);font:750 11px 'Cairo','Segoe UI',sans-serif;text-decoration:none;cursor:pointer}
+.clash-hub-open-link{flex:1;border-color:color-mix(in srgb,var(--accent,#d8b45d) 48%,var(--clash-border,#414957));background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#d8b45d) 17%,var(--clash-soft,#202630)),var(--clash-soft,#202630))}
+.clash-hub-remove{color:#dc9da3}
+.clash-hub-form{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:end;gap:10px;padding:15px;border:1px solid var(--clash-border,#303744);border-radius:17px;background:var(--clash-surface,#171b22)}
+.clash-hub-field{min-width:0;display:flex;flex-direction:column;gap:6px}
+.clash-hub-field label{font-size:10px;font-weight:800;color:var(--clash-muted,#aeb4be)}
+.clash-hub-field input{width:100%;min-width:0;height:43px;padding:0 12px;border:1px solid var(--clash-border,#414957);border-radius:11px;outline:none;background:var(--clash-soft,#202630);color:var(--clash-text,#fff);font:12px 'Cairo','Segoe UI',sans-serif;direction:auto}
+.clash-hub-field input:focus{border-color:var(--accent,#d8b45d);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#d8b45d) 13%,transparent)}
+.clash-hub-add{min-height:43px;padding:0 15px;border:1px solid var(--accent,#d8b45d);border-radius:11px;background:var(--accent,#d8b45d);color:#151515;font:850 11px 'Cairo','Segoe UI',sans-serif;cursor:pointer}
+.clash-hub-note{margin:13px 2px 0;padding:12px 14px;border:1px solid var(--clash-border,#303744);border-radius:13px;background:var(--clash-soft,#202630);color:var(--clash-muted,#a2a8b2);font-size:11px;line-height:1.9}
+.clash-hub-note strong{color:var(--clash-text,#f5f6f8)}
+.clash-hub-empty{padding:20px;text-align:center;border:1px dashed var(--clash-border,#414957);border-radius:14px;color:var(--clash-muted,#9299a5);font-size:11px;line-height:1.9}
+.clash-hub-page .clash-hub-content::-webkit-scrollbar{width:5px}
+.clash-hub-page .clash-hub-content::-webkit-scrollbar-thumb{background:#525965;border-radius:9px}
+.app.clash-hub-open>.center,.app.clash-hub-open>#conversation,.app.clash-hub-open>#scrollBottomButton,.app.clash-hub-open>#menuButton,.app.clash-hub-open>.scroll-bottom-button{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.app.clash-hub-open>#clashHubPage{display:flex!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:100dvh!important;z-index:10050!important}
+.app.clash-hub-open>#clashHubPage[hidden]{display:none!important}
+body.light-theme .clash-hub-page{background:radial-gradient(ellipse at 85% 0%,#d6e7f3,transparent 42%),#f4f7fb!important;color:#172033!important}
+body.light-theme .clash-hub-back{background:#fff!important;border-color:#dce3ec!important;color:#263449!important}
+body.light-theme .clash-hub-head{border-color:#e0e6ee!important}
+body.light-theme .clash-hub-heading small,body.light-theme .clash-hub-card p,body.light-theme .clash-hub-card small,body.light-theme .clash-hub-section-title small,body.light-theme .clash-hub-note{color:#687386!important}
+body.light-theme .clash-hub-hero{background:linear-gradient(135deg,#fff8e7,#fff 72%)!important;border-color:#ead9ae!important}
+body.light-theme .clash-hub-card,body.light-theme .clash-hub-form{background:#fff!important;border-color:#e1e6ed!important}
+body.light-theme .clash-hub-icon{background:#fff7e7!important;border-color:#ead9ae!important}
+body.light-theme .clash-hub-field input,body.light-theme .clash-hub-note{background:#f5f7fa!important;border-color:#e0e6ee!important}
+body.light-theme .clash-hub-field input{color:#172033!important}
+body.light-theme .clash-hub-note strong{color:#172033!important}
+@media(max-width:650px){.clash-hub-grid{grid-template-columns:1fr}.clash-hub-hero{padding:18px;border-radius:18px}.clash-hub-form{grid-template-columns:1fr;gap:9px}.clash-hub-add{width:100%}.clash-hub-head{min-height:58px}.clash-hub-brand{font-size:10px}.clash-hub-content{padding-top:15px}}
+@media(max-width:360px){.clash-hub-page{padding-inline:11px}.clash-hub-head{gap:9px}.clash-hub-heading strong{font-size:16px}.clash-hub-back{width:38px;height:38px}.clash-hub-card{padding:13px}}
+</style>
 
 </head>
 <body>
@@ -2182,8 +2249,10 @@ body.light-theme .chat-drawer .settings-round-btn:hover{
   <button class="drawer-shortcut" id="drawerPhotosButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="15" height="15" rx="2.5"/><path d="m4 15 4.2-4.2a2 2 0 0 1 2.8 0L17 17"/><circle cx="14.5" cy="9.5" r="1.3"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg><span>الصور</span></button>
   <button class="drawer-shortcut" id="drawerLibraryButton" type="button" aria-label="فتح صفحة الملفات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M9 3v17M15 3v17"/></svg><span>الملفات</span></button>
   
-  <button class="drawer-shortcut" id="drawerProjectsButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 10h18"/></svg><span>المشروعات</span></button>
-  <button class="drawer-shortcut" id="drawerWorkspaceButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M2 21h20"/></svg><span>مساحة العمل</span></button>
+  <button class="drawer-shortcut" id="drawerConnectionsButton" type="button" aria-label="فتح مركز ربط التطبيقات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07L13 19.07"/></svg><span>الاتصالات</span></button>
+  <button class="drawer-shortcut" id="drawerInfoButton" type="button" aria-label="معلومات التطبيق"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span>معلومات التطبيق</span></button>
+  <button class="drawer-shortcut" id="drawerProjectsButton" type="button" hidden aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 10h18"/></svg><span>المشروعات</span></button>
+  <button class="drawer-shortcut" id="drawerWorkspaceButton" type="button" hidden aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M2 21h20"/></svg><span>مساحة العمل</span></button>
   
   <button id="drawerExploreButton" type="button" hidden aria-hidden="true" tabindex="-1"></button>
  </nav>
@@ -2304,6 +2373,15 @@ body.light-theme .chat-drawer .settings-round-btn:hover{
   <div><strong id="drawerMediaPageTitle">الصور</strong><small id="drawerMediaPageSubtitle">من كل محادثاتك</small></div>
  </header>
  <div class="drawer-media-page-content" id="drawerMediaPageContent"></div>
+</section>
+
+<section class="clash-hub-page" id="clashHubPage" hidden aria-label="مركز CLASH">
+ <header class="clash-hub-head">
+  <button class="clash-hub-back" id="clashHubBack" type="button" aria-label="الرجوع للمحادثة">←</button>
+  <div class="clash-hub-heading"><strong id="clashHubTitle">الاتصالات</strong><small id="clashHubSubtitle">اربط خدماتك وافتحها من مكان واحد</small></div>
+  <span class="clash-hub-brand">CLASH</span>
+ </header>
+ <main class="clash-hub-content" id="clashHubContent"></main>
 </section>
 
 <button class="scroll-bottom-button" id="scrollBottomButton" type="button" aria-label="الانتقال لآخر رسالة" title="آخر رسالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></button>
@@ -6764,6 +6842,74 @@ body.clash-study-locked{overscroll-behavior:none!important}
  sync();
 })();
 </script>
+<script id="clash-connections-v208-script">
+(function(){
+ 'use strict';
+ const app=document.getElementById('app'),page=document.getElementById('clashHubPage'),content=document.getElementById('clashHubContent');
+ const title=document.getElementById('clashHubTitle'),subtitle=document.getElementById('clashHubSubtitle');
+ const connectionsButton=document.getElementById('drawerConnectionsButton'),infoButton=document.getElementById('drawerInfoButton'),backButton=document.getElementById('clashHubBack');
+ const STORAGE_KEY='clash-connected-apps-v1';
+ if(!app||!page||!content||!connectionsButton||!infoButton||!backButton)return;
+ function notify(message,kind){if(typeof window.clashToast==='function')window.clashToast(message,kind||'info');else if(kind==='error')window.alert(message)}
+ function closeDrawer(){const close=document.getElementById('drawerClose');if(close&&document.getElementById('chatDrawer')?.classList.contains('open'))close.click()}
+ function openPage(which){closeDrawer();page.hidden=false;app.classList.add('clash-hub-open');if(which==='info'){title.textContent='معلومات التطبيق';subtitle.textContent='دليل CLASH ومميزاته ومواصفاته';renderInfo()}else{title.textContent='مركز الاتصالات';subtitle.textContent='افتح خدماتك وروابطك من مكان واحد';renderConnections()}content.scrollTop=0}
+ function closePage(){page.hidden=true;app.classList.remove('clash-hub-open')}
+ function safeHttpsUrl(value){let parsed;try{parsed=new URL(String(value||'').trim())}catch(_){return null}if(parsed.protocol!=='https:'||!parsed.hostname||parsed.username||parsed.password)return null;parsed.hash='';return parsed}
+ function readApps(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(!Array.isArray(data))return[];return data.filter(item=>item&&typeof item.name==='string'&&typeof item.url==='string'&&safeHttpsUrl(item.url)).slice(0,30)}catch(_){return[]}}
+ function saveApps(items){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items));return true}catch(_){notify('تعذر حفظ الروابط على هذا الجهاز. تحقق من مساحة التخزين.','error');return false}}
+ function makeCardIcon(label){const icon=document.createElement('span');icon.className='clash-hub-icon';icon.textContent=label;icon.setAttribute('aria-hidden','true');return icon}
+ function makeExternalAppCard(name,url,description,mark,isCustom){
+  const card=document.createElement('article');card.className='clash-hub-card clash-hub-app-card';
+  const meta=document.createElement('div');meta.className='clash-hub-app-meta';const icon=makeCardIcon(mark),copy=document.createElement('div');
+  const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=description;copy.append(strong,small);meta.append(icon,copy);
+  const actions=document.createElement('div');actions.className='clash-hub-app-actions';const open=document.createElement('a');open.className='clash-hub-open-link';open.href=url;open.target='_blank';open.rel='noopener noreferrer';open.textContent='فتح التطبيق ↗';open.setAttribute('aria-label','فتح '+name+' في صفحة خارجية');actions.append(open);
+  if(isCustom){const remove=document.createElement('button');remove.type='button';remove.className='clash-hub-remove';remove.textContent='إزالة';remove.addEventListener('click',()=>{const current=readApps().filter(item=>item.id!==isCustom);if(saveApps(current)){renderConnections();notify('تم حذف الرابط من قائمة الاتصالات.')}});actions.append(remove)}
+  card.append(meta,actions);return card
+ }
+ function renderConnections(){
+  content.replaceChildren();
+  const hero=document.createElement('section');hero.className='clash-hub-hero';hero.innerHTML='<span class="clash-hub-kicker">✦ CONNECTIONS HUB</span><h2>كل خدماتك في مكان واحد</h2><p>افتح ChatGPT وClaude وأي موقع أو تطبيق يعمل عبر الويب من داخل CLASH. الروابط التي تضيفها تُحفظ على هذا الجهاز لتصل إليها بسرعة.</p>';content.append(hero);
+  const presetHeading=document.createElement('div');presetHeading.className='clash-hub-section-title';presetHeading.innerHTML='<strong>خدمات جاهزة</strong><small>فتح آمن في تبويب خارجي</small>';content.append(presetHeading);
+  const presetGrid=document.createElement('div');presetGrid.className='clash-hub-grid';
+  presetGrid.append(makeExternalAppCard('ChatGPT','https://chatgpt.com/','مساعد OpenAI — يفتح موقع الخدمة الرسمي','GPT',false),makeExternalAppCard('Claude','https://claude.ai/','مساعد Anthropic — يفتح موقع الخدمة الرسمي','C',false));content.append(presetGrid);
+  const formHeading=document.createElement('div');formHeading.className='clash-hub-section-title';formHeading.innerHTML='<strong>أضف تطبيقًا أو رابطًا</strong><small>روابط HTTPS فقط</small>';content.append(formHeading);
+  const form=document.createElement('form');form.className='clash-hub-form';form.id='clashHubAddForm';
+  form.innerHTML='<div class="clash-hub-field"><label for="clashHubAppName">اسم التطبيق</label><input id="clashHubAppName" name="appName" type="text" maxlength="40" placeholder="مثلاً: موقعي أو تطبيقي" required></div><div class="clash-hub-field"><label for="clashHubAppUrl">رابط التطبيق</label><input id="clashHubAppUrl" name="appUrl" type="url" inputmode="url" placeholder="https://example.com" required></div><button class="clash-hub-add" type="submit">＋ إضافة الرابط</button>';
+  form.addEventListener('submit',event=>{event.preventDefault();const name=String(form.elements.appName.value||'').trim().slice(0,40),parsed=safeHttpsUrl(form.elements.appUrl.value);if(!name){notify('اكتب اسم التطبيق أولاً.','error');return}if(!parsed){notify('اكتب رابطًا صحيحًا يبدأ بـ https:// فقط.','error');return}const items=readApps();if(items.some(item=>safeHttpsUrl(item.url)?.href===parsed.href)){notify('الرابط موجود بالفعل في قائمة الاتصالات.','error');return}if(items.length>=30){notify('وصلت للحد الأقصى: 30 رابطًا محفوظًا.','error');return}const id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'app-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);items.push({id,name,url:parsed.href,addedAt:Date.now()});if(saveApps(items)){form.reset();renderConnections();notify('تمت إضافة الرابط بنجاح.')}});
+  content.append(form);
+  const saved=readApps(),savedHeading=document.createElement('div');savedHeading.className='clash-hub-section-title';const savedTitle=document.createElement('strong');savedTitle.textContent='روابطك المحفوظة';const savedCount=document.createElement('small');savedCount.textContent=saved.length+' رابط';savedHeading.append(savedTitle,savedCount);content.append(savedHeading);
+  const savedGrid=document.createElement('div');savedGrid.className='clash-hub-grid';
+  if(!saved.length){const empty=document.createElement('div');empty.className='clash-hub-empty';empty.textContent='لسه مفيش روابط مضافة. اكتب اسم التطبيق والرابط بالأعلى لإضافته هنا.';savedGrid.append(empty)}
+  else saved.forEach(item=>savedGrid.append(makeExternalAppCard(item.name,safeHttpsUrl(item.url).href,'رابط محفوظ على هذا الجهاز',item.name.slice(0,3).toUpperCase(),item.id)));
+  content.append(savedGrid);
+  const note=document.createElement('div');note.className='clash-hub-note';note.innerHTML='<strong>مهم تعرف:</strong> وضع الرابط يسمح بفتح الموقع فقط. لا يمنح CLASH صلاحية قراءة حسابك أو الضغط والتحكم داخل ChatGPT أو Claude أو أي موقع آخر. التحكم الفعلي يحتاج واجهة API أو تكاملًا رسميًا من الخدمة نفسها، ولا تطلب CLASH كلمة مرورك أو تحفظها.';content.append(note)
+ }
+ function renderInfo(){
+  content.replaceChildren();
+  const hero=document.createElement('section');hero.className='clash-hub-hero';hero.innerHTML='<span class="clash-hub-kicker">YOUR AI COMPANION</span><h2>CLASH — مساعدك الذكي</h2><p>تطبيق مساعد ذكي يجمع المحادثة والأدوات الإبداعية والبرمجة والوسائط والدراسة في واجهة واحدة، مع تصميم مناسب للهاتف وإمكانية تخصيص المظهر.</p>';content.append(hero);
+  const sections=[
+   ['المحادثة الذكية','طرح الأسئلة، شرح الموضوعات، التلخيص، الترجمة، توليد الأفكار، وصياغة النصوص والمساعدة في حل المشكلات.','AI'],
+   ['البرمجة ومعاينة الأكواد','كتابة الأكواد وشرحها، ونسخها، ومعاينة أكواد HTML وCSS وJavaScript داخل التطبيق عند دعم نوع الكود.','</>'],
+   ['الصور والملفات','إرفاق الصور والملفات في المحادثات، والرجوع إلى معرض الصور ومكتبة الملفات التي ظهرت في محادثاتك.','IMG'],
+   ['الصوت','استخدام واجهة المحادثة الصوتية عندما تكون متاحة، مع خيارات للأصوات وإعدادات الاستماع والتحدث.','♫'],
+   ['مساحة الدراسة','قسم منفصل لأدوات الدراسة مثل شرح الدروس وإنشاء الاختبارات ووضع التركيز ومحادثات الدراسة.','STUDY'],
+   ['التخصيص وتجربة الهاتف','الوضع الليلي والنهاري والتلقائي، وتغيير اللون الأساسي، وقائمة محادثات، وواجهة قابلة للاستخدام على شاشات الهاتف.','UI']
+  ];
+  const heading=document.createElement('div');heading.className='clash-hub-section-title';heading.innerHTML='<strong>ماذا يقدم CLASH؟</strong><small>نظرة على المميزات الموجودة</small>';content.append(heading);
+  const grid=document.createElement('div');grid.className='clash-hub-grid';
+  sections.forEach(([name,description,mark])=>{const card=document.createElement('article');card.className='clash-hub-card';const top=document.createElement('div');top.className='clash-hub-card-top';const icon=makeCardIcon(mark),copy=document.createElement('div');const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent='من أدوات CLASH';copy.append(strong,small);top.append(icon,copy);const p=document.createElement('p');p.textContent=description;card.append(top,p);grid.append(card)});
+  content.append(grid);
+  const specHeading=document.createElement('div');specHeading.className='clash-hub-section-title';specHeading.innerHTML='<strong>المواصفات وطريقة العمل</strong>';content.append(specHeading);
+  const spec=document.createElement('div');spec.className='clash-hub-card';spec.innerHTML='<p>• واجهة عربية تدعم اتجاه الكتابة من اليمين إلى اليسار.</p><p>• تصميم ويب قابل للتثبيت كتطبيق PWA على الأجهزة والمتصفحات المدعومة.</p><p>• خيارات مظهر وألوان قابلة للتغيير، وحفظ بعض التفضيلات محليًا.</p><p>• تعتمد ميزات الذكاء الاصطناعي والخدمات الخارجية على اتصال الإنترنت وتوافر الخادم ومزود الخدمة.</p><p>• روابط مركز الاتصالات تفتح في صفحات خارجية منفصلة؛ ولا تعني التحكم في الحسابات أو التطبيقات الأخرى.</p>';content.append(spec);
+  const note=document.createElement('div');note.className='clash-hub-note';note.innerHTML='<strong>تنبيه للخصوصية:</strong> لا تكتب كلمات المرور أو رموز الدخول أو مفاتيح API داخل روابط التطبيقات. سجّل الدخول إلى الخدمات الخارجية بنفسك على مواقعها الرسمية، ولا تشارك بيانات حسابك مع أي شخص.';content.append(note)
+ }
+ connectionsButton.addEventListener('click',()=>openPage('connections'));
+ infoButton.addEventListener('click',()=>openPage('info'));
+ backButton.addEventListener('click',closePage);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!page.hidden)closePage()});
+})();
+</script>
+
 </body></html>
 <style id="quiz-3d-strong-fix-v148">
 /* Ensure the real Three.js canvas fills the playfield, not legacy decorative CSS. */
