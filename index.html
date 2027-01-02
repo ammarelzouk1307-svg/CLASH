@@ -2382,16 +2382,6 @@ body.light-theme .clash-hub-note strong{color:#172033!important}
   <span class="clash-hub-brand">CLASH</span>
  </header>
  <main class="clash-hub-content" id="clashHubContent"></main>
- <div class="clash-consent-scrim" id="clashConnectionConsent" hidden aria-hidden="true">
-  <section class="clash-consent-sheet" role="dialog" aria-modal="true" aria-labelledby="clashConsentTitle">
-   <div class="clash-consent-grabber"></div>
-   <div class="clash-consent-mark">↗</div>
-   <h3 id="clashConsentTitle">السماح بفتح الخدمة؟</h3>
-   <p>CLASH هيفتح الخدمة الخارجية بعد موافقتك. تسجيل الدخول والتحكم داخل الخدمة بيتم من موقعها نفسه، ومش هنطلب كلمة مرورك.</p>
-   <div class="clash-consent-destination"><strong id="clashConsentName">الخدمة</strong><small id="clashConsentUrl"></small></div>
-   <div class="clash-consent-actions"><button type="button" id="clashConsentCancel">إلغاء</button><button type="button" id="clashConsentAllow">اسمح وافتح</button></div>
-  </section>
- </div>
 </section>
 
 <button class="scroll-bottom-button" id="scrollBottomButton" type="button" aria-label="الانتقال لآخر رسالة" title="آخر رسالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></button>
@@ -3962,52 +3952,7 @@ function makePreviewDocument(source,language){
  if(!kind||kind==='code'||kind==='text')kind=/<!doctype html|<html[\s>]/i.test(source)?'html':(/^[\s\S]*[{;][\s\S]*$/m.test(source)&&/\b(color|margin|padding|display|background|font-size)\s*:/.test(source)?'css':'js');
  if(['html','htm'].includes(kind)){
   const csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'\">";
-  return {kind:'html',runnable:true,document:/<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,match=>match+csp):'<!doctype html><html><head>'+csp+'</head><body>'+source+'\n<style id="clash-media-consent-polish-v209">
-/* Gallery and file library follow the selected app theme. */
-.drawer-media-page{background:var(--clash-bg,#0d111a)!important;color:var(--clash-text,#edf2fc)!important}
-.drawer-media-page-head{background:var(--clash-bg,#0d111a)!important;color:var(--clash-text,#edf2fc)!important;border-color:var(--clash-border,rgba(255,255,255,.09))!important}
-.drawer-media-page-content{background:transparent!important;color:var(--clash-text,#edf2fc)!important}
-.drawer-media-page-content .drawer-media-card,.drawer-media-page-content .drawer-media-item,.drawer-media-page-content .media-card,.drawer-media-page-content .media-item,.drawer-media-page-content [class*="media-card"],.drawer-media-page-content .drawer-media-image-tile,.drawer-media-page-content .drawer-media-file-row{background:var(--clash-surface,#151b28)!important;color:var(--clash-text,#edf2fc)!important;border-color:var(--clash-border,rgba(255,255,255,.09))!important}
-.drawer-media-page-content .drawer-media-caption,.drawer-media-page-content .drawer-media-file-details strong{color:var(--clash-text,#edf2fc)!important}
-.drawer-media-page-content .drawer-media-image-tile small,.drawer-media-page-content .drawer-media-file-details small{color:var(--clash-muted,#9299a5)!important}
-.drawer-media-page-content .drawer-media-file-icon{background:var(--clash-soft,#202630)!important;color:var(--clash-text,#edf2fc)!important;border-color:var(--clash-border,#343a46)!important}
-.drawer-media-page-content button,.drawer-media-page-content a{color:inherit}
-body.light-theme .drawer-media-page{background:#f4f7fb!important;color:#172033!important}
-body.light-theme .drawer-media-page-head{background:#f4f7fb!important;color:#172033!important;border-color:#e1e6ed!important}
-body.light-theme .drawer-media-page-content .drawer-media-card,body.light-theme .drawer-media-page-content .drawer-media-item,body.light-theme .drawer-media-page-content .media-card,body.light-theme .drawer-media-page-content .media-item,body.light-theme .drawer-media-page-content [class*="media-card"],body.light-theme .drawer-media-page-content .drawer-media-image-tile,body.light-theme .drawer-media-page-content .drawer-media-file-row{background:#fff!important;color:#172033!important;border-color:#e1e6ed!important}
-body.light-theme .drawer-media-page-content .drawer-media-caption,body.light-theme .drawer-media-page-content .drawer-media-file-details strong{color:#172033!important}
-body.light-theme .drawer-media-page-content .drawer-media-image-tile small,body.light-theme .drawer-media-page-content .drawer-media-file-details small{color:#687386!important}
-body.light-theme .drawer-media-page-content .drawer-media-file-icon{background:#f1f5f9!important;color:#263449!important;border-color:#dce3ec!important}
-.settings-round-btn{width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;flex:1 1 auto!important;border-radius:10px!important;background:var(--clash-soft,#202630)!important;border:1px solid var(--clash-border,#343a46)!important;box-shadow:none!important;transform:none!important}
-.settings-round-btn:hover{border-color:var(--accent,#d8b45d)!important;background:color-mix(in srgb,var(--accent,#d8b45d) 12%,var(--clash-soft,#202630))!important;color:var(--clash-text,#fff)!important}
-.settings-round-btn svg{width:20px!important;height:20px!important}
-.clash-hub-brand-icon{overflow:hidden!important;background:var(--clash-soft,#202630)!important}
-.clash-hub-brand-icon img{width:28px;height:28px;object-fit:contain;border-radius:7px}
-.clash-hub-open-link{font-family:'Cairo','Segoe UI',sans-serif!important}
-.clash-consent-scrim{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .22s}
-.clash-consent-scrim[hidden]{display:none!important}
-.clash-consent-scrim.is-open{opacity:1}
-.clash-consent-sheet{width:min(100%,560px);padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--clash-border,#343a46);border-radius:24px 24px 18px 18px;background:var(--clash-surface,#151b28);color:var(--clash-text,#edf2fc);box-shadow:0 -18px 55px #0005;transform:translateY(28px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-.clash-consent-scrim.is-open .clash-consent-sheet{transform:translateY(0)}
-.clash-consent-grabber{width:42px;height:4px;margin:0 auto 18px;border-radius:9px;background:var(--clash-muted,#8993a4);opacity:.6}
-.clash-consent-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:color-mix(in srgb,var(--accent,#d8b45d) 15%,var(--clash-soft,#202630));color:var(--accent,#d8b45d);font-size:25px;font-weight:900}
-.clash-consent-sheet h3{margin:13px 0 6px;font-size:18px;font-weight:900}
-.clash-consent-sheet p{margin:0;color:var(--clash-muted,#a2a8b2);font-size:12px;line-height:1.9}
-.clash-consent-destination{display:flex;flex-direction:column;gap:3px;margin-top:14px;padding:12px;border:1px solid var(--clash-border,#303744);border-radius:13px;background:var(--clash-soft,#202630)}
-.clash-consent-destination strong{font-size:13px}.clash-consent-destination small{direction:ltr;text-align:right;color:var(--clash-muted,#9299a5);font-size:10px}
-.clash-consent-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:9px;margin-top:16px}
-.clash-consent-actions button{height:46px;border-radius:12px;border:1px solid var(--clash-border,#414957);background:var(--clash-soft,#202630);color:var(--clash-text,#f5f6f8);font:800 12px 'Cairo',sans-serif}
-.clash-consent-actions #clashConsentAllow{border-color:transparent;background:linear-gradient(135deg,var(--accent,#d8b45d),color-mix(in srgb,var(--accent,#d8b45d) 65%,#fff));color:#171717}
-body.light-theme .clash-consent-sheet{background:#fff;color:#172033;border-color:#dfe5ed}
-body.light-theme .clash-consent-sheet p,body.light-theme .clash-consent-destination small{color:#687386}
-body.light-theme .clash-consent-destination{background:#f4f7fb;border-color:#e1e6ed}
-@media(max-width:600px){.clash-hub-grid{grid-template-columns:1fr!important}.clash-hub-form{grid-template-columns:1fr!important}.clash-hub-add{width:100%}.clash-consent-sheet{padding-inline:16px}}
-</style>
-<script id="clash-consent-actions-v209">
-(()=>{const allow=document.getElementById('clashConsentAllow'),cancel=document.getElementById('clashConsentCancel'),scrim=document.getElementById('clashConnectionConsent');if(allow)allow.addEventListener('click',()=>{const script=document.querySelector('script#clash-connections-v208-script');if(script&&window.__clashApproveConnection)window.__clashApproveConnection()});if(cancel)cancel.addEventListener('click',()=>window.__clashHideConsent&&window.__clashHideConsent());if(scrim)scrim.addEventListener('click',event=>{if(event.target===scrim&&window.__clashHideConsent)window.__clashHideConsent()});})();
-</script>
-
-</body></html>'};
+  return {kind:'html',runnable:true,document:/<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,match=>match+csp):'<!doctype html><html><head>'+csp+'</head><body>'+source+'\n</body></html>'};
  }
  if(kind==='css'){
   return {kind:'css',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>'+source+'</style></head><body style="font-family:Arial;padding:24px"><h2>معاينة CSS</h2><p>عدّل التنسيقات وشاهد النتيجة مباشرة هنا.</p><button>زر تجريبي</button><div class="sample">عنصر تجريبي</div></body></html>'};
@@ -6908,23 +6853,16 @@ body.clash-study-locked{overscroll-behavior:none!important}
  function notify(message,kind){if(typeof window.clashToast==='function')window.clashToast(message,kind||'info');else if(kind==='error')window.alert(message)}
  function closeDrawer(){const close=document.getElementById('drawerClose');if(close&&document.getElementById('chatDrawer')?.classList.contains('open'))close.click()}
  function openPage(which){closeDrawer();page.hidden=false;app.classList.add('clash-hub-open');if(which==='info'){title.textContent='معلومات التطبيق';subtitle.textContent='دليل CLASH ومميزاته ومواصفاته';renderInfo()}else{title.textContent='مركز الاتصالات';subtitle.textContent='افتح خدماتك وروابطك من مكان واحد';renderConnections()}content.scrollTop=0}
- function closePage(){page.hidden=true;app.classList.remove('clash-hub-open');hideConsent()}
- let pendingConnection=null;
- function showConsent(name,url){pendingConnection={name,url};const sheet=document.getElementById('clashConnectionConsent');if(!sheet)return;sheet.hidden=false;sheet.classList.add('is-open');sheet.setAttribute('aria-hidden','false');const n=document.getElementById('clashConsentName');if(n)n.textContent=name;const u=document.getElementById('clashConsentUrl');if(u){try{u.textContent=new URL(url).hostname}catch(_){u.textContent='رابط خارجي'}}}
- function hideConsent(){const sheet=document.getElementById('clashConnectionConsent');if(sheet){sheet.classList.remove('is-open');sheet.hidden=true;sheet.setAttribute('aria-hidden','true')}pendingConnection=null}
- function approveConnection(){if(!pendingConnection)return;const target=pendingConnection;hideConsent();const opened=window.open(target.url,'_blank','noopener,noreferrer');if(!opened)notify('المتصفح منع فتح التبويب. اسمح بالنوافذ المنبثقة لـ CLASH ثم حاول مرة أخرى.','error')} window.__clashApproveConnection=approveConnection;window.__clashHideConsent=hideConsent;
-
+ function closePage(){page.hidden=true;app.classList.remove('clash-hub-open')}
  function safeHttpsUrl(value){let parsed;try{parsed=new URL(String(value||'').trim())}catch(_){return null}if(parsed.protocol!=='https:'||!parsed.hostname||parsed.username||parsed.password)return null;parsed.hash='';return parsed}
  function readApps(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(!Array.isArray(data))return[];return data.filter(item=>item&&typeof item.name==='string'&&typeof item.url==='string'&&safeHttpsUrl(item.url)).slice(0,30)}catch(_){return[]}}
  function saveApps(items){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items));return true}catch(_){notify('تعذر حفظ الروابط على هذا الجهاز. تحقق من مساحة التخزين.','error');return false}}
  function makeCardIcon(label){const icon=document.createElement('span');icon.className='clash-hub-icon';icon.textContent=label;icon.setAttribute('aria-hidden','true');return icon}
  function makeExternalAppCard(name,url,description,mark,isCustom){
   const card=document.createElement('article');card.className='clash-hub-card clash-hub-app-card';
-  const meta=document.createElement('div');meta.className='clash-hub-app-meta';const icon=document.createElement('span');icon.className='clash-hub-icon clash-hub-brand-icon';
-  let host='';try{host=new URL(url).hostname}catch(_){}
-  if(host){const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128';img.onerror=()=>{img.remove();icon.textContent=mark};icon.append(img)}else icon.textContent=mark;
-  const copy=document.createElement('div');const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=description;copy.append(strong,small);meta.append(icon,copy);
-  const actions=document.createElement('div');actions.className='clash-hub-app-actions';const open=document.createElement('button');open.type='button';open.className='clash-hub-open-link';open.textContent='ربط وفتح ↗';open.setAttribute('aria-label','طلب السماح بفتح '+name);open.addEventListener('click',()=>showConsent(name,url));actions.append(open);
+  const meta=document.createElement('div');meta.className='clash-hub-app-meta';const icon=makeCardIcon(mark),copy=document.createElement('div');
+  const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=description;copy.append(strong,small);meta.append(icon,copy);
+  const actions=document.createElement('div');actions.className='clash-hub-app-actions';const open=document.createElement('a');open.className='clash-hub-open-link';open.href=url;open.target='_blank';open.rel='noopener noreferrer';open.textContent='فتح التطبيق ↗';open.setAttribute('aria-label','فتح '+name+' في صفحة خارجية');actions.append(open);
   if(isCustom){const remove=document.createElement('button');remove.type='button';remove.className='clash-hub-remove';remove.textContent='إزالة';remove.addEventListener('click',()=>{const current=readApps().filter(item=>item.id!==isCustom);if(saveApps(current)){renderConnections();notify('تم حذف الرابط من قائمة الاتصالات.')}});actions.append(remove)}
   card.append(meta,actions);return card
  }
@@ -6968,7 +6906,7 @@ body.clash-study-locked{overscroll-behavior:none!important}
  connectionsButton.addEventListener('click',()=>openPage('connections'));
  infoButton.addEventListener('click',()=>openPage('info'));
  backButton.addEventListener('click',closePage);
- document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(document.getElementById('clashConnectionConsent')&&!document.getElementById('clashConnectionConsent').hidden)hideConsent();else if(!page.hidden)closePage()}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!page.hidden)closePage()});
 })();
 </script>
 
