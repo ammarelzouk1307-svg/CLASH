@@ -2255,6 +2255,35 @@ body.light-theme .clash-hub-note strong{color:#172033!important}
 @media(prefers-reduced-motion:reduce){.clash-preparing-liquid,.clash-preparing-liquid:before,.clash-preparing-liquid:after,.clash-preparing-bubble{animation:none}}
 </style>
 
+<style id="clash-media-theme-settings-v213">
+.drawer-media-page{background:var(--app-bg,#111)!important;color:var(--clash-text,#f5f5f5)!important}
+.drawer-media-page-head{border-bottom-color:var(--clash-border,#343a46)!important}
+.drawer-media-page-head strong,.drawer-media-page-content .drawer-media-heading strong,.drawer-media-image-tile .drawer-media-caption,.drawer-media-file-details strong{color:var(--clash-text,#f5f5f5)!important}
+.drawer-media-page-head small,.drawer-media-page-content .drawer-media-heading span,.drawer-media-page-content .drawer-media-empty,.drawer-media-image-tile small,.drawer-media-file-details small{color:var(--clash-muted,#9299a5)!important}
+.drawer-media-back{border-color:var(--clash-border,#454b57)!important;background:var(--clash-soft,#202630)!important;color:var(--clash-text,#f5f5f5)!important;box-shadow:0 4px 14px #0002!important}
+.drawer-media-image-tile,.drawer-media-file-row{background:var(--clash-surface,#20242d)!important;border-color:var(--clash-border,#3a414d)!important;color:var(--clash-text,#f5f5f5)!important}
+.drawer-media-image-tile:hover{background:var(--clash-soft,#292f3b)!important;border-color:var(--accent,#d8b45d)!important}
+.drawer-media-file-icon{background:var(--clash-soft,#303744)!important;border-color:var(--clash-border,#505968)!important;color:var(--clash-text,#fff)!important}
+.drawer-media-open-file{background:var(--clash-soft,#303744)!important;border-color:var(--clash-border,#505968)!important;color:var(--clash-text,#fff)!important}
+.drawer-media-open-file:hover{border-color:var(--accent,#d8b45d)!important}
+body.light-theme .drawer-media-page{background:#f7f9fc!important;color:#111827!important}
+body.light-theme .drawer-media-page-head{border-bottom-color:#dce3ec!important}
+body.light-theme .drawer-media-page-head strong,body.light-theme .drawer-media-page-content .drawer-media-heading strong,body.light-theme .drawer-media-image-tile .drawer-media-caption,body.light-theme .drawer-media-file-details strong{color:#111827!important}
+body.light-theme .drawer-media-page-head small,body.light-theme .drawer-media-page-content .drawer-media-heading span,body.light-theme .drawer-media-page-content .drawer-media-empty,body.light-theme .drawer-media-image-tile small,body.light-theme .drawer-media-file-details small{color:#596579!important}
+body.light-theme .drawer-media-back{background:#fff!important;border-color:#d5dce6!important;color:#111827!important;box-shadow:0 4px 13px rgba(20,35,55,.09)!important}
+body.light-theme .drawer-media-image-tile,body.light-theme .drawer-media-file-row{background:#fff!important;border-color:#dce3ec!important;color:#111827!important;box-shadow:0 5px 15px rgba(25,40,60,.045)!important}
+body.light-theme .drawer-media-image-tile:hover{background:#f3f6fb!important;border-color:var(--accent,#2563eb)!important}
+body.light-theme .drawer-media-file-icon{background:#edf2f8!important;border-color:#d5deea!important;color:#172033!important}
+body.light-theme .drawer-media-open-file{background:#edf2f8!important;border-color:#d5deea!important;color:#111827!important}
+body.light-theme .drawer-media-open-file:hover{background:#e2eaf5!important;border-color:var(--accent,#2563eb)!important}
+.chat-drawer .drawer-bottom-bar{padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px))!important}
+.chat-drawer .settings-round-btn{width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;flex-basis:58px!important;border:1px solid color-mix(in srgb,var(--accent,#d8b45d) 52%,var(--clash-border,#596579))!important;border-radius:19px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent,#d8b45d) 25%,#273246),#172131)!important;color:#fff!important;box-shadow:0 8px 22px rgba(0,0,0,.28),0 0 19px color-mix(in srgb,var(--accent,#d8b45d) 23%,transparent),inset 0 1px 0 #ffffff35!important;transition:transform .2s,box-shadow .2s,border-color .2s!important}
+.chat-drawer .settings-round-btn svg{width:25px!important;height:25px!important;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent,#d8b45d) 48%,transparent))}
+.chat-drawer .settings-round-btn:hover{transform:translateY(-3px) rotate(18deg)!important;border-color:var(--accent,#d8b45d)!important;box-shadow:0 12px 27px #0005,0 0 25px color-mix(in srgb,var(--accent,#d8b45d) 34%,transparent)!important}
+.chat-drawer .settings-round-btn:active{transform:scale(.93)!important}
+body.light-theme .chat-drawer .settings-round-btn{background:linear-gradient(145deg,#fff,#eaf0f8)!important;color:#172033!important;border-color:color-mix(in srgb,var(--accent,#2563eb) 36%,#cbd5e1)!important;box-shadow:0 8px 20px rgba(25,45,75,.13),0 0 17px color-mix(in srgb,var(--accent,#2563eb) 16%,transparent),inset 0 1px 0 #fff!important}
+body.light-theme .chat-drawer .settings-round-btn svg{filter:none!important}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -3130,18 +3159,18 @@ function activateProject(id){
  if(latest)openSavedConversation(latest.id,true,true);else startNewConversation(true,true);
  loadWorkspaceForCurrentContext();updateWorkspaceProjectLabel();renderProjectsList();renderChatList();
 }
-function renameProject(id){
+async function renameProject(id){
  if(busy)return;
  const project=projects.find(item=>item.id===id);if(!project)return;
- const answer=window.prompt('اكتب الاسم الجديد للمشروع:',project.name);
+ const answer=await window.clashPrompt('اكتب الاسم الجديد للمشروع:',project.name);
  if(answer===null)return;
  const name=String(answer).trim().slice(0,48);if(!name){window.alert('اكتب اسمًا صالحًا للمشروع.');return}
  project.name=name;project.updatedAt=Date.now();persistProjects();persistLastLocation();updateWorkspaceProjectLabel();renderProjectsList();
 }
-function deleteProject(id){
+async function deleteProject(id){
  if(busy)return;
  const project=projects.find(item=>item.id===id);if(!project)return;
- if(!window.confirm('هل أنت متأكد من حذف مشروع «'+project.name+'» وكل محادثاته وملف الكود المحفوظ فيه؟'))return;
+ if(!await window.clashConfirm('هل أنت متأكد من حذف مشروع «'+project.name+'» وكل محادثاته وملف الكود المحفوظ فيه؟'))return;
  flushWorkspaceSave();
  const deletingActive=id===currentProjectId;
  chats=chats.filter(chat=>chat.projectId!==id);
@@ -3975,7 +4004,58 @@ function makePreviewDocument(source,language){
  if(!kind||kind==='code'||kind==='text')kind=/<!doctype html|<html[\s>]/i.test(source)?'html':(/^[\s\S]*[{;][\s\S]*$/m.test(source)&&/\b(color|margin|padding|display|background|font-size)\s*:/.test(source)?'css':'js');
  if(['html','htm'].includes(kind)){
   const csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'\">";
-  return {kind:'html',runnable:true,document:/<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,match=>match+csp):'<!doctype html><html><head>'+csp+'</head><body>'+source+'\n</body></html>'};
+  return {kind:'html',runnable:true,document:/<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,match=>match+csp):'<!doctype html><html><head>'+csp+'</head><body>'+source+'\n<script id="clash-bottom-sheet-dialogs-v213">
+(function(){
+ if(window.__clashBottomSheetsV213)return;window.__clashBottomSheetsV213=true;
+ const queue=[];let current=null;
+ const css=document.createElement('style');css.textContent=`
+ .clash-sheet-backdrop{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,13,22,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s}
+ .clash-sheet-backdrop.active{opacity:1;visibility:visible}
+ .clash-bottom-sheet{position:relative;width:min(560px,100%);max-height:min(42vh,360px);min-height:180px;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:31px 22px calc(19px + env(safe-area-inset-bottom,0px));border:1px solid var(--clash-border,#3b4350);border-bottom:0;border-radius:24px 24px 0 0;background:var(--clash-surface,#fff);color:var(--clash-text,#111827);box-shadow:0 -14px 44px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .34s cubic-bezier(.22,1,.36,1);touch-action:pan-y;user-select:none}
+ .clash-sheet-backdrop.active .clash-bottom-sheet{transform:translateY(0)}
+ .clash-bottom-sheet.dragging{transition:none}
+ .clash-sheet-handle-area{position:absolute;top:0;left:0;right:0;height:25px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+ .clash-sheet-handle{width:42px;height:4px;border-radius:99px;background:var(--clash-muted,#aab2c0);opacity:.65}
+ .clash-sheet-title{margin:0;text-align:center;font:850 19px/1.45 'Cairo','Segoe UI',sans-serif;color:var(--clash-text,#111827)}
+ .clash-sheet-message{margin:0;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px/1.9 'Cairo','Segoe UI',sans-serif;color:var(--clash-muted,#64748b)}
+ .clash-sheet-input{width:100%;min-height:45px;padding:0 13px;border:1px solid var(--clash-border,#d3dae4);border-radius:12px;outline:none;background:var(--clash-soft,#f5f7fa);color:var(--clash-text,#111827);font:600 14px 'Cairo','Segoe UI',sans-serif;user-select:text}
+ .clash-sheet-input:focus{border-color:var(--accent,#2563eb);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#2563eb) 15%,transparent)}
+ .clash-sheet-actions{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:auto}
+ .clash-sheet-actions button{min-width:112px;min-height:43px;padding:0 18px;border:1px solid var(--clash-border,#d5dce6);border-radius:12px;background:var(--clash-soft,#f1f5f9);color:var(--clash-text,#111827);font:750 13px 'Cairo','Segoe UI',sans-serif;cursor:pointer;transition:transform .15s,filter .15s}
+ .clash-sheet-actions button:active{transform:scale(.97)}
+ .clash-sheet-actions .primary{border-color:var(--accent,#2563eb);background:var(--accent,#2563eb);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent,#2563eb) 22%,transparent)}
+ body:not(.light-theme) .clash-bottom-sheet{background:#171c25;color:#f8fafc;border-color:#353e4c}
+ body:not(.light-theme) .clash-sheet-title{color:#f8fafc}
+ body:not(.light-theme) .clash-sheet-message{color:#b8c1cf}
+ body:not(.light-theme) .clash-sheet-input{background:#222a36;border-color:#414b5b;color:#fff}
+ body:not(.light-theme) .clash-sheet-actions button:not(.primary){background:#252e3b;border-color:#414b5b;color:#f4f6fa}
+ @media(max-width:420px){.clash-bottom-sheet{padding-inline:17px;max-height:48vh}.clash-sheet-actions button{flex:1;min-width:0}}
+ @media(prefers-reduced-motion:reduce){.clash-sheet-backdrop,.clash-bottom-sheet{transition:none}}
+ `;document.head.appendChild(css);
+ function finish(value){if(!current)return;const item=current;current=null;item.backdrop.classList.remove('active');document.removeEventListener('keydown',item.keyHandler);setTimeout(()=>{item.backdrop.remove();item.resolve(value);showNext()},260)}
+ function showNext(){if(current||!queue.length)return;const task=queue.shift(),backdrop=document.createElement('div'),sheet=document.createElement('section');backdrop.className='clash-sheet-backdrop';sheet.className='clash-bottom-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('dir','rtl');
+ const handleArea=document.createElement('div');handleArea.className='clash-sheet-handle-area';const handle=document.createElement('span');handle.className='clash-sheet-handle';handleArea.append(handle);
+ const title=document.createElement('h2');title.className='clash-sheet-title';title.textContent=task.title||(task.type==='confirm'?'تأكيد':task.type==='prompt'?'تعديل الاسم':'تنبيه');
+ const message=document.createElement('p');message.className='clash-sheet-message';message.textContent=String(task.message??'');sheet.append(handleArea,title,message);
+ let input=null;if(task.type==='prompt'){input=document.createElement('input');input.className='clash-sheet-input';input.type='text';input.maxLength=task.maxLength||80;input.value=task.defaultValue||'';input.placeholder=task.placeholder||'اكتب هنا...';sheet.append(input)}
+ const actions=document.createElement('div');actions.className='clash-sheet-actions';const cancel=()=>finish(task.type==='prompt'?null:task.type==='confirm'?false:undefined);
+ if(task.type!=='alert'){const no=document.createElement('button');no.type='button';no.textContent='إلغاء';no.addEventListener('click',cancel);actions.append(no)}
+ const yes=document.createElement('button');yes.type='button';yes.className='primary';yes.textContent=task.type==='confirm'?'نعم، متابعة':task.type==='prompt'?'حفظ':'حسناً';yes.addEventListener('click',()=>finish(task.type==='prompt'?input.value:task.type==='confirm'?true:undefined));actions.append(yes);sheet.append(actions);backdrop.append(sheet);document.body.append(backdrop);
+ let startY=0,delta=0,dragging=false;const point=e=>e.clientY;
+ handleArea.addEventListener('pointerdown',e=>{dragging=true;startY=point(e);delta=0;sheet.classList.add('dragging');handleArea.setPointerCapture?.(e.pointerId)});
+ handleArea.addEventListener('pointermove',e=>{if(!dragging)return;delta=Math.max(0,point(e)-startY);sheet.style.transform='translateY('+delta+'px)';backdrop.style.background='rgba(8,13,22,'+(0.42*(1-Math.min(1,delta/(sheet.offsetHeight||180))))+')'});
+ const endDrag=()=>{if(!dragging)return;dragging=false;sheet.classList.remove('dragging');if(delta>Math.min(85,(sheet.offsetHeight||180)*.35))cancel();else{sheet.style.transform='';backdrop.style.background=''}delta=0};
+ handleArea.addEventListener('pointerup',endDrag);handleArea.addEventListener('pointercancel',endDrag);backdrop.addEventListener('click',e=>{if(e.target===backdrop)cancel()});
+ const keyHandler=e=>{if(e.key==='Escape'){e.preventDefault();cancel()}if(e.key==='Enter'&&task.type==='prompt'){e.preventDefault();yes.click()}};document.addEventListener('keydown',keyHandler);
+ current={backdrop,resolve:task.resolve,keyHandler};requestAnimationFrame(()=>backdrop.classList.add('active'));setTimeout(()=>{(input||yes).focus?.();if(input)input.select()},80);
+ }
+ window.clashSheet=options=>new Promise(resolve=>{queue.push({...options,resolve});showNext()});
+ window.clashConfirm=(message,title)=>window.clashSheet({type:'confirm',message,title});
+ window.clashPrompt=(message,defaultValue,title)=>window.clashSheet({type:'prompt',message,defaultValue,title});
+ window.alert=message=>{void window.clashSheet({type:'alert',message})};
+})();
+</script>
+</body></html>'};
  }
  if(kind==='css'){
   return {kind:'css',runnable:true,document:'<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>'+source+'</style></head><body style="font-family:Arial;padding:24px"><h2>معاينة CSS</h2><p>عدّل التنسيقات وشاهد النتيجة مباشرة هنا.</p><button>زر تجريبي</button><div class="sample">عنصر تجريبي</div></body></html>'};
@@ -5702,7 +5782,7 @@ async function send(artifactChoice='',reusedUserBubble=null,artifactStyle='auto'
     const button=document.createElement('button');button.type='button';button.textContent='موافق، أرسل نسخة إلى Groq';
     button.addEventListener('click',async()=>{
      if(button.disabled)return;
-     const accepted=window.confirm('تنبيه الخصوصية: عند المتابعة ستُرسل نسخة مضغوطة من الصورة وسؤالك إلى Groq عبر Cloudflare لتحليلها. قد تحتفظ Groq بالمدخلات والمخرجات لمدة تصل إلى 30 يومًا ما لم يكن Zero Data Retention مفعّلًا لحسابك. هل توافق على الإرسال؟');
+     const accepted=await window.clashConfirm('تنبيه الخصوصية: عند المتابعة ستُرسل نسخة مضغوطة من الصورة وسؤالك إلى Groq عبر Cloudflare لتحليلها. قد تحتفظ Groq بالمدخلات والمخرجات لمدة تصل إلى 30 يومًا ما لم يكن Zero Data Retention مفعّلًا لحسابك. هل توافق على الإرسال؟');
      if(!accepted)return;
      button.disabled=true;button.textContent='جارٍ التحليل عبر Groq...';busy=true;update();
      try{await askClashAboutPhotoCloud(photoContext,question,reply)}
@@ -6037,8 +6117,8 @@ const STUDY_KEY='clash_study_chats_v1',STUDY_CURRENT='clash_study_current_v1';le
 try{const v=JSON.parse(localStorage.getItem(STUDY_KEY)||'[]');if(Array.isArray(v))studyChats=v;studyCurrent=localStorage.getItem(STUDY_CURRENT);const active=studyChats.find(x=>x.id===studyCurrent)||studyChats[0];if(active){studyCurrent=active.id;studyHistory=active.history||[]}}catch(e){}
 function studyId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'study-'+Date.now()}
 function studySave(){if(!studyHistory.length)return;if(!studyCurrent)studyCurrent=studyId();const old=studyChats.find(x=>x.id===studyCurrent),first=studyHistory.find(x=>x.role==='user')?.content||'مذاكرة جديدة',item={id:studyCurrent,title:old?.title||String(first).slice(0,34),history:studyHistory.slice(-80),updatedAt:Date.now()};studyChats=[item,...studyChats.filter(x=>x.id!==item.id)].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,80);try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats));localStorage.setItem(STUDY_CURRENT,studyCurrent)}catch(e){}studyRenderList()}
-function studyRenameConversation(id){if(studyBusy)return;const item=studyChats.find(x=>x.id===id);if(!item)return;const value=window.prompt('اكتب الاسم الجديد للمحادثة الدراسية:',item.title||'مذاكرة جديدة');if(value===null)return;const title=String(value).trim().slice(0,60);if(!title){window.alert('اكتب اسمًا صالحًا للمحادثة.');return}item.title=title;item.updatedAt=Date.now();try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats))}catch(e){}studyRenderList()}
-function studyDeleteConversation(id){if(studyBusy)return;const item=studyChats.find(x=>x.id===id);if(!item)return;if(!window.confirm('هل أنت متأكد من حذف المحادثة الدراسية «'+(item.title||'مذاكرة جديدة')+'»؟'))return;studyChats=studyChats.filter(x=>x.id!==id);if(studyCurrent===id){const next=studyChats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];studyCurrent=next?.id||null;studyHistory=next?.history?.slice()||[];try{if(studyCurrent)localStorage.setItem(STUDY_CURRENT,studyCurrent);else localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyRenderMessages()}try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats))}catch(e){}studyRenderList()}
+async function studyRenameConversation(id){if(studyBusy)return;const item=studyChats.find(x=>x.id===id);if(!item)return;const value=await window.clashPrompt('اكتب الاسم الجديد للمحادثة الدراسية:',item.title||'مذاكرة جديدة');if(value===null)return;const title=String(value).trim().slice(0,60);if(!title){window.alert('اكتب اسمًا صالحًا للمحادثة.');return}item.title=title;item.updatedAt=Date.now();try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats))}catch(e){}studyRenderList()}
+async function studyDeleteConversation(id){if(studyBusy)return;const item=studyChats.find(x=>x.id===id);if(!item)return;if(!await window.clashConfirm('هل أنت متأكد من حذف المحادثة الدراسية «'+(item.title||'مذاكرة جديدة')+'»؟'))return;studyChats=studyChats.filter(x=>x.id!==id);if(studyCurrent===id){const next=studyChats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];studyCurrent=next?.id||null;studyHistory=next?.history?.slice()||[];try{if(studyCurrent)localStorage.setItem(STUDY_CURRENT,studyCurrent);else localStorage.removeItem(STUDY_CURRENT)}catch(e){}studyRenderMessages()}try{localStorage.setItem(STUDY_KEY,JSON.stringify(studyChats))}catch(e){}studyRenderList()}
 function studyRenderList(){studyList.replaceChildren();if(!studyChats.length){const t=document.createElement('small');t.className='study-list-empty';t.textContent='ابدأ أول سؤال، وسجل المذاكرة هيظهر هنا.';studyList.append(t);return}studyChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(item=>{const row=document.createElement('div');row.className='study-list-row';const open=document.createElement('button');open.type='button';open.className='study-list-item'+(item.id===studyCurrent?' active':'');open.textContent=item.title||'مذاكرة جديدة';open.title=open.textContent;open.addEventListener('click',()=>{if(studyBusy)return;studySave();const found=studyChats.find(x=>x.id===item.id);if(!found)return;studyCurrent=found.id;studyHistory=found.history.slice();studyRenderMessages();studyRenderList()});const rename=document.createElement('button');rename.type='button';rename.className='study-list-action';rename.textContent='✎';rename.title='تعديل الاسم';rename.setAttribute('aria-label','تعديل اسم '+(item.title||'المحادثة'));rename.addEventListener('click',()=>studyRenameConversation(item.id));const del=document.createElement('button');del.type='button';del.className='study-list-action delete';del.textContent='×';del.title='حذف المحادثة';del.setAttribute('aria-label','حذف '+(item.title||'المحادثة'));del.addEventListener('click',()=>studyDeleteConversation(item.id));row.append(open,rename,del);studyList.append(row)})}
 let clashActiveQuizForGrading=[];
 let clashRecentQuizQuestionMemory=[];
