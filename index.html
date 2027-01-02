@@ -6093,8 +6093,8 @@ function studyQuizAnswer(selected,timeout){
   studyQuiz3d?.showAnswer?.(selected,q.correctIndex,q.explanation);
   if(correct){
    studyQuizScore++;feedback.textContent='إجابة صحيحة! دخلت الممر الصح. '+(q.explanation||'أحسنت!');
-   document.getElementById('studyQuizWalker').style.left=((studyQuizIndex+1)/studyQuizQuestions.length*88)+'%';
-   document.getElementById('studyQuizProgressCount').textContent=studyQuizScore+' / '+studyQuizQuestions.length+' صحيح';
+   const quizWalker=document.getElementById('studyQuizWalker');if(quizWalker)quizWalker.style.left=((studyQuizIndex+1)/studyQuizQuestions.length*88)+'%';
+   const quizProgress=document.getElementById('studyQuizProgressCount');if(quizProgress)quizProgress.textContent=studyQuizScore+' / '+studyQuizQuestions.length+' صحيح';
    setTimeout(()=>{if(studyQuizOverlay.hidden)return;studyQuizIndex++;studyQuizRenderQuestion()},1050);
   }else{
    feedback.textContent=(timeout?'انتهى الوقت! ':'الطريق ده مش صحيح. ')+(selected>=0?(q.explanation||'الإجابة الصحيحة: '+q.options[q.correctIndex]):'ما اخترتش طريقًا قبل انتهاء الوقت.')+' — حاول مرة تانية.';
