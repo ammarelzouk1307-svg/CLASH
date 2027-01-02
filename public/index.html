@@ -2184,6 +2184,10 @@ body.light-theme .chat-drawer .new-chat-button{
     <label class="voice-choice voice-studio-card"><input type="radio" name="clashVoiceGender" value="male" checked><span class="voice-avatar male-avatar">♂</span><span class="voice-choice-copy"><strong>رجل مصري</strong><small>صوت رجالي · اللهجة المصرية</small></span><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="voice-choice-check">✓</span></label>
     <label class="voice-choice voice-studio-card"><input type="radio" name="clashVoiceGender" value="female"><span class="voice-avatar female-avatar">♀</span><span class="voice-choice-copy"><strong>امرأة مصرية</strong><small>صوت نسائي · اللهجة المصرية</small></span><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="voice-choice-check">✓</span></label>
    </div>
+   <div class="voice-preview-actions" role="group" aria-label="تجربة الصوت المختار">
+    <button type="button" class="voice-preview-button" data-preview-voice="male"><span aria-hidden="true">▶</span> تجربة صوت الرجل</button>
+    <button type="button" class="voice-preview-button" data-preview-voice="female"><span aria-hidden="true">▶</span> تجربة صوت المرأة</button>
+   </div>
    <div class="settings-inline-note" id="settingsVoiceNote">الصوت الحالي: رجل مصري — Tiny Voca.</div>
    <div class="settings-cloud-note"><span class="settings-cloud-icon">☁</span><div><strong>محرك الصوت المصري Tiny Voca</strong><small>يستخدم نموذج Tiny Voca المصري بصوت رجل أو امرأة عبر Hugging Face. قد يظهر انتظار إذا كان خادم الصوت مشغولًا.</small></div></div>
   </div>
@@ -2619,6 +2623,38 @@ function closeClashSettings(){settingsOverlay.classList.remove('open');setTimeou
 settingsOpen.addEventListener('click',openClashSettings);settingsClose.addEventListener('click',closeClashSettings);
 settingsOverlay.addEventListener('click',event=>{if(event.target===settingsOverlay)closeClashSettings()});
 document.querySelectorAll('input[name="clashVoiceGender"]').forEach(input=>input.addEventListener('change',updateSettingsVoicePreview));
+
+let clashVoicePreviewAudio=null,clashVoicePreviewController=null;
+async function previewClashVoice(gender,button){
+ const selected=document.querySelector('input[name="clashVoiceGender"]:checked')?.value||'male';
+ document.querySelectorAll('.voice-preview-button').forEach(item=>{item.disabled=true;item.classList.remove('playing')});
+ if(clashVoicePreviewController)clashVoicePreviewController.abort();
+ if(clashVoicePreviewAudio){clashVoicePreviewAudio.pause();clashVoicePreviewAudio=null}
+ const controller=new AbortController();clashVoicePreviewController=controller;
+ button.classList.add('playing');button.innerHTML='<span aria-hidden="true">…</span> جاري تجهيز الصوت';
+ settingsVoiceNote.textContent=gender==='female'?'جاري تجربة صوت المرأة المصرية…':'جاري تجربة صوت الرجل المصري…';
+ try{
+  const base=WORKER_URL.endsWith('/')?WORKER_URL.slice(0,-1):WORKER_URL;
+  const response=await fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:gender==='female'?'أهلاً، أنا صوت CLASH النسائي. أقدر أساعدك في أي سؤال.':'أهلاً، أنا صوت CLASH الرجالي. أقدر أساعدك في أي سؤال.',voiceGender:gender}),signal:controller.signal});
+  if(!response.ok){const issue=await response.json().catch(()=>({}));throw new Error(issue.error||'تعذر تشغيل عينة الصوت')}
+  if(response.headers.get('X-TTS-Voice')!=='TinyVoca')throw new Error('الخادم لم يؤكد محرك الصوت المصري.');
+  const blob=await response.blob();if(blob.size<1000)throw new Error('العينة الصوتية غير مكتملة.');
+  if(controller.signal.aborted)return;
+  const url=URL.createObjectURL(blob),audio=new Audio(url);clashVoicePreviewAudio=audio;
+  audio.onended=()=>{URL.revokeObjectURL(url);clashVoicePreviewAudio=null;button.classList.remove('playing');button.innerHTML='<span aria-hidden="true">▶</span> '+(gender==='female'?'تجربة صوت المرأة':'تجربة صوت الرجل');settingsVoiceNote.textContent='العينة انتهت. الصوت المحفوظ: '+(selected==='female'?'امرأة مصرية':'رجل مصري')+'.'};
+  audio.onerror=()=>{URL.revokeObjectURL(url);clashVoicePreviewAudio=null;button.classList.remove('playing');settingsVoiceNote.textContent='تعذر تشغيل العينة على الجهاز.'};
+  await audio.play();
+  button.innerHTML='<span aria-hidden="true">Ⅱ</span> جاري تشغيل العينة';
+  settingsVoiceNote.textContent='تستمع الآن إلى '+(gender==='female'?'صوت المرأة المصرية':'صوت الرجل المصري')+'.';
+ }catch(error){
+  if(error?.name!=='AbortError')settingsVoiceNote.textContent='تعذر تجربة الصوت: '+String(error?.message||error);
+  button.classList.remove('playing');button.innerHTML='<span aria-hidden="true">▶</span> '+(gender==='female'?'تجربة صوت المرأة':'تجربة صوت الرجل');
+ }finally{
+  if(clashVoicePreviewController===controller)clashVoicePreviewController=null;
+  document.querySelectorAll('.voice-preview-button').forEach(item=>item.disabled=false);
+ }
+}
+document.querySelectorAll('[data-preview-voice]').forEach(button=>button.addEventListener('click',()=>previewClashVoice(button.dataset.previewVoice,button)));
 
 settingsSave.addEventListener('click',()=>{clashSaveTheme();const gender=document.querySelector('input[name="clashVoiceGender"]:checked')?.value==='female'?'female':'male';try{localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify({gender}))}catch(error){}settingsVoiceNote.textContent=gender==='female'?'تم حفظ صوت المرأة المصرية من Tiny Voca.':'تم حفظ صوت الرجل المصري من Tiny Voca.';setTimeout(closeClashSettings,550)});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsOverlay.hidden)closeClashSettings()});
@@ -7443,4 +7479,22 @@ body.light-theme .chat-drawer .settings-round-btn{
     min-width:50px!important;min-height:50px!important;
   }
 }
+</style>
+
+<style id="clash-settings-voice-preview-v203">
+.chat-drawer .drawer-bottom-bar{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+.chat-drawer .settings-round-btn{position:relative!important;inset:auto!important;align-self:center!important;margin-inline:auto!important;transform:none!important}
+.chat-drawer .settings-round-btn:hover{transform:translateY(-2px)!important}
+.chat-drawer .settings-round-btn:active{transform:scale(.94)!important}
+.voice-preview-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;margin:13px 0 10px!important}
+.voice-preview-button{min-width:0!important;min-height:46px!important;padding:9px 10px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:1px solid #66758a!important;border-radius:13px!important;background:linear-gradient(145deg,#273548,#172334)!important;color:#f8fafc!important;font:800 11px 'Cairo',sans-serif!important;cursor:pointer!important;box-shadow:0 6px 16px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.12)!important;transition:transform .18s ease,filter .18s ease,opacity .18s ease!important}
+.voice-preview-button span{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#ffffff20;font-size:11px}
+.voice-preview-button:hover:not(:disabled){transform:translateY(-2px)!important;filter:brightness(1.12)!important}
+.voice-preview-button:active:not(:disabled){transform:scale(.98)!important}
+.voice-preview-button:disabled{opacity:.62!important;cursor:wait!important}
+.voice-preview-button.playing{border-color:#4c9b85!important;background:linear-gradient(145deg,#205b4d,#173a36)!important}
+body.light-theme .voice-preview-button{background:linear-gradient(145deg,#fff,#edf2f8)!important;color:#1e293b!important;border-color:#cbd5e1!important;box-shadow:0 5px 14px rgba(15,23,42,.09)!important}
+body.light-theme .voice-preview-button span{background:#e2e8f0}
+body.light-theme .voice-preview-button.playing{background:linear-gradient(145deg,#e1f5ed,#ccecdf)!important;color:#14533f!important;border-color:#8ac6ad!important}
+@media(max-width:380px){.voice-preview-actions{gap:7px!important}.voice-preview-button{font-size:10px!important;padding-inline:6px!important}}
 </style>
