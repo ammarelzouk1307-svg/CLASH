@@ -1944,10 +1944,8 @@ body.light-theme #conversation.conversation{background:transparent!important;bac
 <aside class="chat-drawer" id="chatDrawer" aria-hidden="true" aria-label="قائمة CLASH">
  <header class="drawer-header">
   <div class="drawer-brand"><strong>CLASH</strong></div>
-  <button class="drawer-search-toggle" id="drawerSearchToggle" type="button" aria-label="بحث في المحادثات" title="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button>
   <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">×</button>
  </header>
- <div class="drawer-search-wrap" id="drawerSearchWrap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="drawerSearchInput" type="search" placeholder="ابحث في محادثاتك..." autocomplete="off" aria-label="ابحث في المحادثات"></div>
  <nav class="drawer-shortcuts" aria-label="اختصارات CLASH">
   <button class="drawer-shortcut" id="drawerPhotosButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="15" height="15" rx="2.5"/><path d="m4 15 4.2-4.2a2 2 0 0 1 2.8 0L17 17"/><circle cx="14.5" cy="9.5" r="1.3"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg><span>الصور</span></button>
   <button class="drawer-shortcut" id="drawerLibraryButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h13M9 3v17M15 3v17"/></svg><span>المكتبة</span></button>
@@ -2406,7 +2404,7 @@ const photoAttachment=document.getElementById('photoAttachment'),photoAttachment
 const photoEditorOverlay=document.getElementById('photoEditorOverlay'),photoEditorImage=document.getElementById('photoEditorImage'),photoEditorStage=document.getElementById('photoEditorStage'),photoMaskCanvas=document.getElementById('photoMaskCanvas'),photoBrushSize=document.getElementById('photoBrushSize'),photoEditorStatus=document.getElementById('photoEditorStatus'),photoMaskCtx=photoMaskCanvas.getContext('2d');
 const menuButton=document.getElementById('menuButton'),chatDrawer=document.getElementById('chatDrawer'),drawerBackdrop=document.getElementById('drawerBackdrop'),drawerClose=document.getElementById('drawerClose'),newChatButton=document.getElementById('newChatButton'),newProjectChatButton=document.getElementById('newProjectChatButton'),exitProjectButton=document.getElementById('exitProjectButton'),chatList=document.getElementById('chatList'),chatListHeading=document.getElementById('chatListHeading'),newProjectButton=document.getElementById('newProjectButton'),projectList=document.getElementById('projectList'),projectCreateOverlay=document.getElementById('projectCreateOverlay'),projectCreateForm=document.getElementById('projectCreateForm'),projectNameInput=document.getElementById('projectNameInput'),projectCreateCancel=document.getElementById('projectCreateCancel');
 const drawerMediaPage=document.getElementById('drawerMediaPage'),drawerMediaPageContent=document.getElementById('drawerMediaPageContent'),drawerMediaPageTitle=document.getElementById('drawerMediaPageTitle'),drawerMediaPageSubtitle=document.getElementById('drawerMediaPageSubtitle'),drawerMediaBack=document.getElementById('drawerMediaBack');
-const drawerSearchToggle=document.getElementById('drawerSearchToggle'),drawerSearchWrap=document.getElementById('drawerSearchWrap'),drawerSearchInput=document.getElementById('drawerSearchInput'),drawerPhotosButton=document.getElementById('drawerPhotosButton'),drawerLibraryButton=document.getElementById('drawerLibraryButton'),drawerProjectsButton=document.getElementById('drawerProjectsButton'),drawerWorkspaceButton=document.getElementById('drawerWorkspaceButton'),drawerExploreButton=document.getElementById('drawerExploreButton');
+const drawerPhotosButton=document.getElementById('drawerPhotosButton'),drawerLibraryButton=document.getElementById('drawerLibraryButton'),drawerProjectsButton=document.getElementById('drawerProjectsButton'),drawerWorkspaceButton=document.getElementById('drawerWorkspaceButton'),drawerExploreButton=document.getElementById('drawerExploreButton');
 const scrollBottomButton=document.getElementById('scrollBottomButton');document.body.appendChild(scrollBottomButton);
 const workspacePanel=document.getElementById('workspacePanel'),workspaceEditor=document.getElementById('workspaceEditor'),workspaceCodeTab=document.getElementById('workspaceCodeTab'),workspacePreviewTab=document.getElementById('workspacePreviewTab'),workspaceCodeView=document.getElementById('workspaceCodeView'),workspacePreviewView=document.getElementById('workspacePreviewView'),workspacePreviewFrame=document.getElementById('workspacePreviewFrame'),workspacePreviewNote=document.getElementById('workspacePreviewNote'),workspaceLanguageLabel=document.getElementById('workspaceLanguage'),workspaceFileName=document.getElementById('workspaceFileName'),workspaceSaveState=document.getElementById('workspaceSaveState'),workspaceProjectLabel=document.getElementById('workspaceProjectLabel'),workspaceClearButton=document.getElementById('workspaceClearButton'),workspaceRefreshButton=document.getElementById('workspaceRefreshButton'),workspacePanelClose=document.getElementById('workspacePanelClose'),workspaceMobileButton=document.getElementById('workspaceMobileButton'),workspaceMobileMenu=document.getElementById('workspaceMobileMenu'),workspaceMobileCancel=document.getElementById('workspaceMobileCancel');
 const settingsOverlay=document.getElementById('settingsOverlay'),settingsOpen=document.getElementById('settingsOpen'),settingsClose=document.getElementById('settingsClose'),settingsSave=document.getElementById('settingsSave'),settingsVoiceNote=document.getElementById('settingsVoiceNote'),installAppButton=document.getElementById('installAppButton'),installAppButtonText=document.getElementById('installAppButtonText'),installAppNote=document.getElementById('installAppNote');
@@ -3048,19 +3046,15 @@ function renderChatList(){
  chatList.replaceChildren();
  if(drawerFilter==='images'||drawerFilter==='files'){renderDrawerMediaView(drawerFilter);return;}
  let visibleChats=chats.filter(chat=>currentProjectId?chat.projectId===currentProjectId:!chat.projectId);
- const searchTerm=String(drawerSearchInput?.value||'').trim().toLocaleLowerCase('ar');
  visibleChats=visibleChats.filter(chat=>{
-  const historyText=Array.isArray(chat.history)?chat.history.map(item=>String(item?.content||item?.text||'')).join(' '):'';
-  const searchable=(String(chat.title||'')+' '+String(chat.html||'')+' '+historyText);
-  const lower=searchable.toLocaleLowerCase('ar');
+  const searchable=String(chat.title||'')+' '+String(chat.html||'');
   if(drawerFilter==='images'&&!/(<img|photo-bubble-image|clash-image-art|data:image|صورة|image)/i.test(searchable))return false;
   if(drawerFilter==='files'&&!/(clash-artifact|clash_file|attachment-chip|\.pdf|\.docx|\.xlsx|\.pptx|\.svg|مرفق|ملف)/i.test(searchable))return false;
-  if(searchTerm&&!lower.includes(searchTerm))return false;
   return true;
  });
- chatListHeading.textContent=drawerFilter==='images'?'الصور':drawerFilter==='files'?'المكتبة':searchTerm?'نتائج البحث':(currentProjectId?'محادثات المشروع':'الدردشات');
+ chatListHeading.textContent=drawerFilter==='images'?'الصور':drawerFilter==='files'?'المكتبة':(currentProjectId?'محادثات المشروع':'الدردشات');
  if(!visibleChats.length){
-  const empty=document.createElement('div');empty.className='chat-list-empty';empty.textContent=drawerFilter==='images'?'لا توجد محادثات تحتوي على صور حتى الآن.':drawerFilter==='files'?'لا توجد ملفات محفوظة في المحادثات بعد.':drawerSearchInput?.value.trim()?'لا توجد نتائج مطابقة للبحث.':currentProjectId?'محادثات هذا المشروع هتظهر هنا بعد أول رسالة.':'محادثاتك هتظهر هنا بعد أول رسالة.';chatList.append(empty);return;
+  const empty=document.createElement('div');empty.className='chat-list-empty';empty.textContent=drawerFilter==='images'?'لا توجد محادثات تحتوي على صور حتى الآن.':drawerFilter==='files'?'لا توجد ملفات محفوظة في المحادثات بعد.':currentProjectId?'محادثات هذا المشروع هتظهر هنا بعد أول رسالة.':'محادثاتك هتظهر هنا بعد أول رسالة.';chatList.append(empty);return;
  }
  visibleChats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(chat=>{
   const entry=document.createElement('div');
@@ -3381,7 +3375,6 @@ function setDrawerFilter(filter){
   drawerMediaCache[filter]=null;drawerMediaLoading[filter]=false;drawerMediaTokens[filter]++;
  }
  [drawerPhotosButton,drawerLibraryButton].forEach(button=>button.classList.toggle('active',(filter==='images'&&button===drawerPhotosButton)||(filter==='files'&&button===drawerLibraryButton)));
- if(drawerSearchInput)drawerSearchInput.value='';
  drawerMediaPageTitle.textContent=filter==='images'?'الصور':'المكتبة';
  drawerMediaPageSubtitle.textContent=filter==='images'?'كل الصور من جميع محادثاتك':'كل الملفات من جميع محادثاتك';
  drawerMediaPage.hidden=false;
@@ -3389,14 +3382,6 @@ function setDrawerFilter(filter){
  closeChatDrawer();
  renderDrawerMediaView(filter,drawerMediaPageContent);
 }
-drawerSearchToggle.addEventListener('click',()=>{
- const opening=drawerSearchWrap.hidden;
- drawerSearchWrap.hidden=!opening;
- if(opening){drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');renderChatList();setTimeout(()=>drawerSearchInput.focus(),30)}
- else{drawerSearchInput.value='';renderChatList()}
-});
-drawerSearchInput.addEventListener('input',()=>{drawerFilter='all';drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');renderChatList()});
-
 drawerMediaBack.addEventListener('click',()=>{
  drawerMediaPage.hidden=true;document.getElementById('app').classList.remove('media-library-open');drawerFilter='all';
  drawerPhotosButton.classList.remove('active');drawerLibraryButton.classList.remove('active');
