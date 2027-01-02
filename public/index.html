@@ -1622,6 +1622,45 @@ body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,bod
 .study-focus-overlay{touch-action:none!important;overscroll-behavior:none!important}
 .study-focus-overlay *{overscroll-behavior:none!important}
 </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style id="clash-reference-design-v1">
+:root{--clash-bg:#f6f8fc;--clash-surface:#fff;--clash-soft:#eef2f8;--clash-text:#131722;--clash-muted:#647087;--clash-border:rgba(19,23,34,.09);--clash-blue:#2563eb;--clash-cyan:#06b6d4;--clash-violet:#8b5cf6;--clash-shadow:0 10px 30px rgba(15,23,42,.07)}
+body:not(.light-theme){--clash-bg:#0d111a;--clash-surface:#151b28;--clash-soft:#1e2638;--clash-text:#edf2fc;--clash-muted:#94a3b8;--clash-border:rgba(255,255,255,.09);--clash-shadow:0 12px 32px rgba(0,0,0,.35)}
+body{font-family:'Cairo',Inter,'Segoe UI',Arial,sans-serif!important;background:radial-gradient(circle at 12% 10%,rgba(37,99,235,.08),transparent 36%),radial-gradient(circle at 88% 18%,rgba(6,182,212,.09),transparent 38%),var(--clash-bg)!important;color:var(--clash-text)!important;transition:background .35s ease,color .35s ease}
+#app{background:transparent!important}
+.menu-trigger{top:18px!important;right:18px!important;width:44px!important;height:44px!important;border:1px solid var(--clash-border)!important;border-radius:50%!important;background:var(--clash-surface)!important;color:var(--clash-text)!important;box-shadow:0 8px 22px rgba(15,23,42,.10)!important;display:grid!important;place-items:center!important;transition:transform .22s ease,background .2s ease,color .2s ease,box-shadow .22s ease!important}
+.menu-trigger:hover{background:var(--clash-soft)!important;color:var(--clash-blue)!important;transform:scale(1.04)!important;box-shadow:0 10px 26px rgba(37,99,235,.15)!important}
+.menu-trigger svg{width:20px!important;height:20px!important;stroke-width:2.2!important}
+.drawer-backdrop{background:rgba(15,23,42,.30)!important;backdrop-filter:blur(4px)!important}
+.chat-drawer{width:min(330px,84vw)!important;padding:22px 18px!important;gap:14px!important;background:var(--clash-surface)!important;color:var(--clash-text)!important;border-left:1px solid var(--clash-border)!important;box-shadow:-12px 0 36px rgba(15,23,42,.18)!important}
+.drawer-header{padding:4px 2px 14px!important;border-bottom:1px solid var(--clash-border)!important}
+.drawer-header strong{font-family:'Cairo',sans-serif!important;font-size:19px!important;font-weight:800!important;letter-spacing:2px!important;background:linear-gradient(90deg,var(--clash-blue),var(--clash-cyan))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.drawer-close,.drawer-search-toggle{border:1px solid var(--clash-border)!important;border-radius:50%!important;background:var(--clash-soft)!important;color:var(--clash-text)!important}
+.drawer-shortcuts{gap:9px!important}
+.drawer-shortcut{border:1px solid var(--clash-border)!important;border-radius:15px!important;background:var(--clash-soft)!important;color:var(--clash-text)!important;font-family:'Cairo',sans-serif!important;font-weight:700!important;transition:background .2s,color .2s,border-color .2s,transform .18s!important}
+.drawer-shortcut:hover{background:rgba(37,99,235,.10)!important;color:var(--clash-blue)!important;border-color:rgba(37,99,235,.25)!important;transform:translateY(-1px)}
+.drawer-divider,.drawer-section-label{border-color:var(--clash-border)!important;color:var(--clash-muted)!important}
+.new-chat-button{border:1px solid var(--clash-border)!important;border-radius:16px!important;background:var(--clash-soft)!important;color:var(--clash-text)!important;font-family:'Cairo',sans-serif!important;box-shadow:none!important}
+.new-chat-button:hover{background:rgba(37,99,235,.1)!important;color:var(--clash-blue)!important;border-color:rgba(37,99,235,.25)!important}
+.input-wrap{border:1px solid var(--clash-border)!important;border-radius:26px!important;padding:9px 10px 9px 15px!important;background:var(--clash-surface)!important;box-shadow:var(--clash-shadow)!important;position:relative!important;isolation:isolate!important;transition:box-shadow .35s,border-color .3s!important}
+.input-wrap:before{content:"";position:absolute;inset:-9px -13px;z-index:-1;border-radius:36px;background:linear-gradient(90deg,rgba(6,182,212,.27),rgba(37,99,235,.26),rgba(139,92,246,.25),rgba(6,182,212,.27));background-size:300% 100%;filter:blur(20px);opacity:.48;pointer-events:none;animation:clashComposerGlow 12s ease-in-out infinite alternate}
+@keyframes clashComposerGlow{to{background-position:100% 50%}}
+.input-wrap:focus-within{border-color:rgba(37,99,235,.38)!important;box-shadow:0 16px 40px rgba(37,99,235,.14)!important}
+.input-wrap textarea{font-family:'Cairo',sans-serif!important;color:var(--clash-text)!important}
+.input-wrap textarea::placeholder{color:var(--clash-muted)!important}
+.attach-button{color:var(--clash-muted)!important}.attach-button:hover{background:var(--clash-soft)!important;color:var(--clash-blue)!important}
+.send-button{border:0!important;border-radius:15px!important;background:linear-gradient(135deg,var(--clash-blue),var(--clash-cyan))!important;color:#fff!important;box-shadow:0 8px 18px rgba(37,99,235,.25)!important}
+.send-button:hover:not(:disabled){background:linear-gradient(135deg,#1d4ed8,#0891b2)!important;transform:translateY(-1px)!important}
+.scroll-bottom-button,.scroll-top-button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--clash-border);border-radius:50%;background:var(--clash-surface);color:var(--clash-text);box-shadow:0 8px 20px rgba(15,23,42,.13);cursor:pointer;transition:opacity .2s,transform .2s,background .2s,color .2s}
+.scroll-bottom-button{background:var(--clash-surface)!important;color:var(--clash-text)!important;border-color:var(--clash-border)!important}
+.scroll-top-button{position:fixed;z-index:2147483000;left:calc(50% - 25px);bottom:99px;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,9px) scale(.88)}
+.scroll-top-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.show-scroll-top .scroll-top-button{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.scroll-top-button:hover,.scroll-bottom-button:hover{background:var(--clash-soft)!important;color:var(--clash-blue)!important}
+@media(max-width:600px){.chat-drawer{width:min(330px,86vw)!important}.scroll-top-button{left:calc(50% - 24px);bottom:145px}}
+@media(prefers-reduced-motion:reduce){.input-wrap:before{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -1643,7 +1682,7 @@ body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,bod
   <button class="drawer-shortcut settings-shortcut" id="settingsOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg><span>تخصيص</span></button>
   <button class="drawer-shortcut" id="drawerProjectsButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 10h18"/></svg><span>المشروعات</span></button>
   <button class="drawer-shortcut" id="drawerWorkspaceButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M2 21h20"/></svg><span>مساحة العمل</span></button>
-  <button class="drawer-shortcut study-shortcut" id="drawerExploreButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H20v16H5.5A2.5 2.5 0 0 1 3 16.5z"/><path d="M7 7h9M7 11h7M7 15h5"/><path d="m15.5 15.5 2 2 4-4"/></svg><span>دراستك</span></button>
+  
  </nav>
  <div class="drawer-divider"></div>
  <div class="drawer-section-head"><div class="drawer-section-label projects-label" aria-hidden="true"></div><button class="new-project-button drawer-pin-add" id="newProjectButton" type="button" aria-label="مشروع جديد" title="مشروع جديد"><span class="new-project-plus">＋</span></button></div>
@@ -1747,6 +1786,7 @@ body.light-theme .study-focus-caption,body.light-theme .study-focus-subtitle,bod
  <div class="drawer-media-page-content" id="drawerMediaPageContent"></div>
 </section>
 
+<button class="scroll-top-button" id="scrollTopButton" type="button" aria-label="الانتقال لبداية المحادثة" title="بداية المحادثة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></button>
 <button class="scroll-bottom-button" id="scrollBottomButton" type="button" aria-label="الانتقال لآخر رسالة" title="آخر رسالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></button>
 <div class="photo-editor-overlay" id="photoEditorOverlay" aria-hidden="true">
  <div class="photo-editor-dialog">
@@ -2533,6 +2573,8 @@ function refreshScrollBottomButton(){
  const distance=Math.max(0,scrollRange-target.scrollTop);
  const hasContent=!target.hidden&&target.childElementCount>0&&scrollRange>24;
  document.body.classList.toggle('show-scroll-bottom',hasContent&&distance>42);
+ const normalConversationVisible=!!(document.getElementById('app')?.classList.contains('has-chat')&&!studyIsVisible&&!conversation.hidden);
+ document.body.classList.toggle('show-scroll-top',normalConversationVisible&&conversation.scrollTop>90);
  if(scrollBottomButton){scrollBottomButton.setAttribute('aria-label',studyIsVisible?'الانتقال لآخر رسالة في دراستك':'الانتقال لآخر رسالة');scrollBottomButton.title=studyIsVisible?'آخر رسالة في دراستك':'آخر رسالة'}
 }
 
@@ -5289,6 +5331,9 @@ scrollBottomButton.addEventListener('click',()=>{
  conversationUserPausedFollow=false;scrollConversationToBottom(true);refreshScrollBottomButton();
 });
 window.addEventListener('resize',refreshScrollBottomButton);
+conversation.addEventListener('scroll',refreshScrollBottomButton,{passive:true});
+const scrollTopButton=document.getElementById('scrollTopButton');
+scrollTopButton.addEventListener('click',()=>{conversation.scrollTo({top:0,behavior:'smooth'});requestAnimationFrame(refreshScrollBottomButton);setTimeout(refreshScrollBottomButton,420)});
 newProjectButton.addEventListener('click',openProjectCreate);
 projectCreateCancel.addEventListener('click',closeProjectCreate);
 projectCreateOverlay.addEventListener('click',event=>{if(event.target===projectCreateOverlay)closeProjectCreate()});
